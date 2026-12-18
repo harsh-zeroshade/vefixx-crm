@@ -1,0 +1,296 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { AlertCircle, ArrowRight, Building2, Eye, EyeOff, Lock, Mail, Phone, ShieldCheck, Users } from 'lucide-react';
+import { Logo } from '../components/Layout';
+import { Spinner } from '../components/ui';
+import { api, endpoints, errorMessage } from '../lib/api';
+
+const INDUSTRIES = [
+  'Select industry…',
+  'Information Technology',
+  'Manufacturing',
+  'Construction',
+  'Logistics & Warehousing',
+  'Retail',
+  'Healthcare',
+  'Education',
+  'Hospitality & Food Service',
+  'Real Estate',
+  'Finance & Banking',
+  'Security Services',
+  'Facility Management',
+  'Other',
+];
+
+export default function Register() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  // Pre-fill from landing page CTA query params
+  const params   = new URLSearchParams(location.search);
+  const [form, setForm] = useState({
+    company_name: params.get('company') ?? '',
+    email:        params.get('email')   ?? '',
+    password:     '',
+    phone:        '',
+    industry:     '',
+    employee_count_estimate: 10,
+  });
+  const [showPwd, setShowPwd] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string|null>(null);
+  const [step, setStep] = useState<'form'|'verify'|'done'>('form');
+  const [verifyEmail, setVerifyEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [verifying, setVerifying] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [notice, setNotice] = useState<string|null>(null);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = window.setInterval(() => setCooldown(c => (c <= 1 ? 0 : c - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldown > 0]);
+
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement|HTMLSelectElement>) =>
+    setForm(f => ({ ...f, [k]: e.target.value }));
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!form.company_name.trim() || !form.email || !form.password) {
+      setError('Company name, email and password are required.'); return;
+    }
+    if (form.password.length < 8) { setError('Password must be at least 8 characters.'); return; }
+    setSubmitting(true);
+    try {
+      await api('/api/company/register', { method:'POST', body: JSON.stringify(form), headers:{'Content-Type':'application/json'} });
+      setVerifyEmail(form.email.trim().toLowerCase());
+      setCode('');
+      setNotice(null);
+      setStep('verify');
+      setCooldown(45);
+    } catch(err) {
+      setError(errorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleVerify = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!/^\d{6}$/.test(code.trim())) { setError('Enter the 6-digit code from your email.'); return; }
+    setVerifying(true);
+    try {
+      await endpoints.verifyEmail(verifyEmail, code.trim());
+      setStep('done');
+      setTimeout(() => navigate('/login'), 2500);
+    } catch(err) {
+      setError(errorMessage(err));
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleResend = async () => {
+    setError(null);
+    setNotice(null);
+    setResending(true);
+    try {
+      const res = await endpoints.sendVerificationCode(verifyEmail);
+      setNotice(res.message ?? 'We sent a new code to your email.');
+      setCooldown(45);
+    } catch(err) {
+      setError(errorMessage(err));
+    } finally {
+      setResending(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center px-5 py-10" style={{ background:'#060D1A' }}>
+      <motion.div initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} className="w-full max-w-[520px]">
+        <div className="mb-8 flex justify-center"><Logo /></div>
+
+        {step === 'done' ? (
+          <div className="panel p-8 text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background:'rgba(34,197,94,0.12)', border:'1px solid rgba(34,197,94,0.3)' }}>
+              <ShieldCheck className="h-7 w-7" style={{ color:'#22C55E' }} />
+            </div>
+            <h2 className="font-display text-xl font-semibold" style={{ color:'#F0F5FF' }}>Email verified!</h2>
+            <p className="mt-2 text-sm" style={{ color:'#8AA3C0' }}>Your 14-day free trial has started. Redirecting to login…</p>
+          </div>
+        ) : step === 'verify' ? (
+          <div className="panel p-8">
+            <div className="mb-6">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl" style={{ background:'rgba(59,130,246,0.12)', border:'1px solid rgba(59,130,246,0.3)' }}>
+                <Mail className="h-5 w-5" style={{ color:'#3B82F6' }} />
+              </div>
+              <h2 className="font-display text-2xl font-semibold" style={{ color:'#F0F5FF' }}>Verify your email</h2>
+              <p className="mt-1 text-sm" style={{ color:'#8AA3C0' }}>
+                We sent a 6-digit code to <span style={{ color:'#F0F5FF', fontWeight:600 }}>{verifyEmail}</span>. Enter it below to activate your account.
+              </p>
+            </div>
+
+            <form onSubmit={handleVerify} className="space-y-4" noValidate>
+              <div>
+                <label className="label" htmlFor="verify-code">Verification code</label>
+                <input
+                  id="verify-code"
+                  className="field"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  placeholder="123456"
+                  style={{ letterSpacing: '0.5em', fontSize: 20, fontWeight: 700, textAlign: 'center', fontFamily: '"JetBrains Mono",monospace' }}
+                  value={code}
+                  onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                />
+              </div>
+
+              {error && (
+                <div className="flex items-start gap-2.5 rounded-xl px-3.5 py-3 text-[13px]" style={{ background:'rgba(248,113,113,0.08)', border:'1px solid rgba(248,113,113,0.3)', color:'#FCA5A5' }}>
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" style={{ color:'#F87171' }} />
+                  <span>{error}</span>
+                </div>
+              )}
+              {notice && (
+                <div className="rounded-xl px-3.5 py-3 text-[13px]" style={{ background:'rgba(34,197,94,0.08)', border:'1px solid rgba(34,197,94,0.3)', color:'#86EFAC' }}>
+                  {notice}
+                </div>
+              )}
+
+              <button type="submit" className="btn btn-primary h-12 w-full text-[15px]" disabled={verifying || code.length !== 6}>
+                {verifying && <Spinner className="h-4 w-4" />}
+                {verifying ? 'Verifying…' : 'Verify email'}
+                {!verifying && <ArrowRight className="h-4 w-4" />}
+              </button>
+            </form>
+
+            <div className="mt-4 flex flex-col items-center gap-2 text-xs" style={{ color:'#546A85' }}>
+              <button
+                type="button"
+                onClick={handleResend}
+                disabled={resending || cooldown > 0}
+                className="font-semibold disabled:opacity-50"
+                style={{ color: '#3B82F6' }}
+              >
+                {resending ? 'Sending…' : cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
+              </button>
+              <button
+                type="button"
+                onClick={() => { setStep('form'); setError(null); setNotice(null); }}
+                className="underline"
+              >
+                Change details
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="panel p-8">
+            <div className="mb-6">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color:'#3B82F6' }}>Create your account</div>
+              <h2 className="mt-1 font-display text-2xl font-semibold" style={{ color:'#F0F5FF' }}>Start your free 14-day trial</h2>
+              <p className="mt-1 text-sm" style={{ color:'#8AA3C0' }}>No credit card required. Free forever for up to 25 employees.</p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              {/* Company name */}
+              <div>
+                <label className="label">Company Name</label>
+                <div className="relative">
+                  <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#546A85' }} />
+                  <input className="field pl-10" placeholder="Bharat Infra Services Pvt Ltd" value={form.company_name} onChange={set('company_name')} />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {/* Email */}
+                <div>
+                  <label className="label">Work Email</label>
+                  <div className="relative">
+                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#546A85' }} />
+                    <input className="field pl-10" type="email" placeholder="hr@company.in" value={form.email} onChange={set('email')} />
+                  </div>
+                </div>
+                {/* Phone */}
+                <div>
+                  <label className="label">Phone</label>
+                  <div className="relative">
+                    <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#546A85' }} />
+                    <input className="field pl-10" placeholder="+91 98000 00000" value={form.phone} onChange={set('phone')} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {/* Industry */}
+                <div>
+                  <label className="label">Industry</label>
+                  <select className="field" value={form.industry} onChange={set('industry')}>
+                    {INDUSTRIES.map(i => <option key={i}>{i}</option>)}
+                  </select>
+                </div>
+                {/* Team size */}
+                <div>
+                  <label className="label">Team Size</label>
+                  <div className="relative">
+                    <Users className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#546A85' }} />
+                    <input className="field pl-10" type="number" min="1" max="10000" placeholder="25" value={form.employee_count_estimate} onChange={set('employee_count_estimate')} />
+                  </div>
+                </div>
+              </div>
+
+              {/* Password */}
+              <div>
+                <label className="label">Password</label>
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#546A85' }} />
+                  <input className="field pl-10 pr-11" type={showPwd ? 'text' : 'password'} placeholder="Minimum 8 characters" value={form.password} onChange={set('password')} />
+                  <button type="button" onClick={() => setShowPwd(v=>!v)} className="absolute right-3 top-1/2 -translate-y-1/2 p-1" style={{ color:'#546A85' }}>
+                    {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {error && (
+                <div className="flex items-start gap-2.5 rounded-xl px-3.5 py-3 text-[13px]" style={{ background:'rgba(248,113,113,0.08)', border:'1px solid rgba(248,113,113,0.3)', color:'#FCA5A5' }}>
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" style={{ color:'#F87171' }} />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <button type="submit" className="btn btn-primary h-12 w-full text-[15px]" disabled={submitting}>
+                {submitting && <Spinner className="h-4 w-4" />}
+                {submitting ? 'Creating account…' : 'Create free account'}
+                {!submitting && <ArrowRight className="h-4 w-4" />}
+              </button>
+            </form>
+
+            <p className="mt-4 text-center text-xs" style={{ color:'#546A85' }}>
+              Already have an account?{' '}
+              <Link to="/login" className="font-semibold" style={{ color:'#3B82F6' }}>Sign in</Link>
+            </p>
+          </div>
+        )}
+
+        {/* Plan highlights */}
+        <div className="mt-6 grid grid-cols-3 gap-3">
+          {[
+            { label:'Starter', price:'Free', sub:'Up to 25 staff', color:'#22C55E' },
+            { label:'Growth', price:'₹15/emp/mo', sub:'Up to 200 staff', color:'#3B82F6' },
+            { label:'Pro', price:'₹30/emp/mo', sub:'Unlimited', color:'#8B5CF6' },
+          ].map(p => (
+            <div key={p.label} className="panel-inset p-3 text-center">
+              <div className="text-xs font-bold" style={{ color:p.color }}>{p.label}</div>
+              <div className="mt-1 text-sm font-semibold" style={{ color:'#F0F5FF' }}>{p.price}</div>
+              <div className="text-[11px]" style={{ color:'#546A85' }}>{p.sub}</div>
+            </div>
+          ))}
+        </div>
+      </motion.div>
+    </div>
+  );
+}

@@ -1,0 +1,189 @@
+import type {
+  AttendanceLog,
+  DashboardData,
+  GeofenceAlert,
+  LiveLocationsResponse,
+  PayrollData,
+  SimulateResult,
+  Site,
+  User,
+} from './types';
+
+const TOKEN_KEY = 'geopulse_token';
+
+export function getToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setToken(token: string | null): void {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export class ApiError extends Error {
+  status: number;
+  code: string;
+  body: Record<string, unknown> | null;
+
+  constructor(status: number, code: string, message: string, body: Record<string, unknown> | null = null) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.body = body;
+  }
+}
+
+export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = getToken();
+  const headers: Record<string, string> = { ...(options.headers as Record<string, string> | undefined) };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (options.body && !(options.body instanceof FormData) && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(path, { ...options, headers });
+  } catch {
+    throw new ApiError(0, 'NETWORK_ERROR', 'Network error — could not reach the API. Check your connection and retry.');
+  }
+
+  const text = await res.text();
+  let data: unknown = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = { raw: text };
+  }
+  const body = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
+
+  if (!res.ok) {
+    if (res.status === 401 && !path.includes('/api/auth/login')) {
+      setToken(null);
+      window.dispatchEvent(new Event('geopulse:unauthorized'));
+    }
+    const code = typeof body.error === 'string' ? body.error : 'REQUEST_FAILED';
+    const message =
+      typeof body.message === 'string'
+        ? body.message
+        : Array.isArray(body.details) && body.details.length
+          ? String((body.details[0] as { message?: string }).message || code)
+          : res.status === 404
+            ? 'Endpoint not found (404). Refresh the page and try again.'
+            : `Request failed (${res.status})`;
+    throw new ApiError(res.status, code, message, body);
+  }
+  return data as T;
+}
+
+export function errorMessage(err: unknown): string {
+  if (err instanceof ApiError) return err.message;
+  if (err instanceof Error) return err.message;
+  return 'Something went wrong';
+}
+
+export interface SitePayload {
+  name: string;
+  address?: string | null;
+  latitude: number;
+  longitude: number;
+  allowed_radius_meters: number;
+  standard_shift_hours?: number;
+  employee_ids?: number[];
+}
+
+export interface EmployeePayload {
+  full_name: string;
+  email: string;
+  password: string;
+  phone?: string | null;
+  employee_code?: string | null;
+  site_id?: number | null;
+  monthly_base_salary: number;
+  standard_shift_hours?: number;
+}
+
+export interface EmployeeUpdatePayload {
+  id: number;
+  full_name?: string;
+  phone?: string | null;
+  employee_code?: string | null;
+  site_id?: number | null;
+  monthly_base_salary?: number;
+  standard_shift_hours?: number;
+  is_active?: boolean;
+}
+
+export interface VerifyEmailResponse {
+  verified: boolean;
+  type: 'user' | 'company';
+  token?: string;
+  user?: User;
+}
+
+export const endpoints = {
+  login: (email: string, password: string) =>
+    api<{ token: string; user: User }>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    }),
+  me: () => api<{ user: User }>('/api/auth/me'),
+  verifyEmail: (email: string, code: string) =>
+    api<VerifyEmailResponse>('/api/auth/email/verify', {
+      method: 'POST',
+      body: JSON.stringify({ email, code }),
+    }),
+  sendVerificationCode: (email: string) =>
+    api<{ ok: boolean; sent: boolean; delivered: boolean; message?: string }>('/api/auth/email/send', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+
+  dashboard: () => api<DashboardData>('/api/admin/dashboard'),
+
+  listSites: () => api<{ sites: Site[] }>('/api/admin/sites'),
+  createSite: (payload: SitePayload) =>
+    api<{ site: Site; sites: Site[] }>('/api/admin/sites', { method: 'POST', body: JSON.stringify(payload) }),
+  updateSite: (payload: SitePayload & { id: number }) =>
+    api<{ site: Site; sites: Site[] }>('/api/admin/sites', { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteSite: (id: number) => api<{ ok: boolean }>(`/api/admin/sites?id=${id}`, { method: 'DELETE' }),
+
+  listEmployees: () => api<{ employees: User[] }>('/api/admin/employees'),
+  createEmployee: (payload: EmployeePayload) =>
+    api<{ user: User }>('/api/auth/register-employee', { method: 'POST', body: JSON.stringify(payload) }),
+  updateEmployee: (payload: EmployeeUpdatePayload) =>
+    api<{ employee: User; employees: User[] }>('/api/admin/employees', { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteEmployee: (id: number) => api<{ ok: boolean }>(`/api/admin/employees?id=${id}`, { method: 'DELETE' }),
+
+  liveLocations: () => api<LiveLocationsResponse>('/api/admin/live-locations'),
+  simulatePing: (userId: number, mode: string) =>
+    api<SimulateResult>('/api/admin/simulate-ping', {
+      method: 'POST',
+      body: JSON.stringify({ user_id: userId, mode }),
+    }),
+
+  attendanceLogs: (params: Record<string, string | number | undefined>) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+    });
+    return api<{ logs: AttendanceLog[]; count: number }>(`/api/admin/attendance-logs?${qs.toString()}`);
+  },
+  updateAttendanceLog: (payload: { id: number; break_hours: number }) =>
+    api<{ log: AttendanceLog }>('/api/admin/attendance-logs', { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteAttendanceLog: (id: number) =>
+    api<{ ok: boolean }>(`/api/admin/attendance-logs?id=${id}`, { method: 'DELETE' }),
+
+  payroll: (month: string) => api<PayrollData>(`/api/admin/payroll?month=${encodeURIComponent(month)}`),
+  geofenceAlerts: (limit = 50, scope: 'today' | 'all' = 'all') =>
+    api<{ alerts: GeofenceAlert[]; count: number }>(`/api/admin/geofence-alerts?limit=${limit}&scope=${scope}`),
+};

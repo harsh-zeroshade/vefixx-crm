@@ -1,0 +1,455 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  CalendarDays,
+  Calculator,
+  Clock,
+  Download,
+  FileSpreadsheet,
+  RefreshCw,
+  Users,
+  Wallet,
+} from 'lucide-react';
+import {
+  Avatar,
+  Badge,
+  EmptyState,
+  ErrorBanner,
+  PageHeader,
+  Skeleton,
+  Spinner,
+  useToast,
+} from '../components/ui';
+import { endpoints, errorMessage } from '../lib/api';
+import { currentMonthUTC, downloadCsv, fmtCurrency, fmtDateTimeUTC, fmtHours, fmtTimeUTC, monthLabel } from '../lib/format';
+import type { PayrollData } from '../lib/types';
+
+const FORMULAS = [
+  {
+    title: 'Hourly rate',
+    formula: 'hourly_rate = monthly_base_salary ÷ (working_days_in_month × standard_shift_hours)',
+  },
+  {
+    title: 'Net working hours',
+    formula: 'net_working_hours = (punch_out_time − punch_in_time) − break_hours',
+  },
+  {
+    title: 'Daily earned salary',
+    formula: 'daily_earned_salary = net_working_hours × hourly_rate',
+  },
+];
+
+export default function Payroll() {
+  const { push } = useToast();
+  const [month, setMonth] = useState(currentMonthUTC());
+  const [data, setData] = useState<PayrollData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(
+    async (silent = false, m: string = month) => {
+      if (!silent) setRefreshing(true);
+      try {
+        const res = await endpoints.payroll(m);
+        setData(res);
+        setError(null);
+      } catch (err) {
+        setError(errorMessage(err));
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [month]
+  );
+
+  useEffect(() => {
+    setLoading(true);
+    load(false, month);
+  }, [month, load]);
+
+  // Auto-refresh payroll every 20s so punch-outs update earnings live.
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      void load(true, month);
+    }, 20000);
+    return () => window.clearInterval(t);
+  }, [month, load]);
+
+  const maxEarned = useMemo(() => {
+    if (!data) return 0;
+    return Math.max(1, ...data.rows.map((r) => r.earned_salary));
+  }, [data]);
+
+  const exportCsv = () => {
+    if (!data) return;
+    const rows: unknown[][] = [
+      ['VeFixx payroll export'],
+      ['Month', data.month, 'Working days in month', data.working_days_in_month, 'Generated at (IST)', fmtDateTimeUTC(data.generated_at)],
+      [],
+      [
+        'Employee code',
+        'Employee',
+        'Email',
+        'Site',
+        'Monthly base salary (INR)',
+        'Working days in month',
+        'Standard shift hours',
+        'Hourly rate (INR)',
+        'Days worked',
+        'Shifts completed',
+        'Total net hours',
+        'Total break hours',
+        'Avg hours per day',
+        'Earned salary (INR)',
+      ],
+      ...data.rows.map((r) => [
+        r.employee_code || '',
+        r.full_name,
+        r.email,
+        r.site_name,
+        r.monthly_base_salary.toFixed(2),
+        r.working_days_in_month,
+        r.standard_shift_hours,
+        r.hourly_rate.toFixed(4),
+        r.days_worked,
+        r.shifts_completed,
+        r.total_net_hours.toFixed(3),
+        r.total_break_hours.toFixed(2),
+        r.avg_hours_per_day.toFixed(2),
+        r.earned_salary.toFixed(2),
+      ]),
+      [],
+      [
+        'TOTAL',
+        `${data.totals.total_employees} employees`,
+        '',
+        '',
+        data.totals.total_base_salary.toFixed(2),
+        '',
+        '',
+        '',
+        data.totals.total_days_worked,
+        '',
+        data.totals.total_net_hours.toFixed(2),
+        '',
+        '',
+        data.totals.total_earned_salary.toFixed(2),
+      ],
+    ];
+    downloadCsv(`vefixx-payroll-${data.month}.csv`, rows);
+    push({
+      tone: 'success',
+      title: 'CSV exported',
+      message: `vefixx-payroll-${data.month}.csv · ${data.rows.length} employees · ${fmtCurrency(data.totals.total_earned_salary)}`,
+    });
+  };
+
+  return (
+    <div>
+      <PageHeader
+        eyebrow="Compensation"
+        title="Monthly payroll"
+        subtitle="Earned salary is priced automatically at every punch-out and rolled up per calendar month (IST). Amounts in INR."
+        actions={
+          <>
+            <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-2 py-1.5">
+              <CalendarDays className="ml-1.5 h-4 w-4 text-[#8AA3C0]" />
+              <input
+                type="month"
+                aria-label="Payroll month"
+                className="mono bg-transparent px-1 py-1 text-sm text-[#F0F5FF] outline-none"
+                value={month}
+                onChange={(e) => {
+                  if (e.target.value) setMonth(e.target.value);
+                }}
+              />
+            </div>
+            <button type="button" className="btn btn-ghost" onClick={() => load()} disabled={refreshing}>
+              {refreshing ? <Spinner /> : <RefreshCw className="h-4 w-4" />}
+              Refresh
+            </button>
+            <button type="button" className="btn btn-primary" onClick={exportCsv} disabled={!data || loading}>
+              <Download className="h-4 w-4" />
+              Export CSV
+            </button>
+          </>
+        }
+      />
+
+      {error && <ErrorBanner message={error} onRetry={() => load()} />}
+
+      {loading || !data ? (
+        <div>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="panel p-5">
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="mt-4 h-9 w-32" />
+                <Skeleton className="mt-4 h-3 w-36" />
+              </div>
+            ))}
+          </div>
+          <div className="panel mt-5 space-y-3 p-5">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <Skeleton key={i} className="h-10 w-full" />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Summary cards */}
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="panel relative overflow-hidden p-5">
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-lime-glow/80 via-transparent to-transparent" />
+              <div className="flex items-start justify-between gap-3">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8AA3C0]">Total payroll · {monthLabel(data.month)}</div>
+                <div className="grid h-9 w-9 place-items-center rounded-xl border border-[#3B82F6]/25 bg-[#3B82F6]/10 text-[#3B82F6]">
+                  <Wallet className="h-[18px] w-[18px]" />
+                </div>
+              </div>
+              <div className="mt-3 font-display text-[34px] font-semibold leading-none tracking-tight text-[#F0F5FF]">
+                {fmtCurrency(data.totals.total_earned_salary)}
+              </div>
+              <div className="mt-3 text-xs text-[#8AA3C0]">
+                of {fmtCurrency(data.totals.total_base_salary)} full monthly base
+              </div>
+            </div>
+
+            <div className="panel relative overflow-hidden p-5">
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-cyan-glow/80 via-transparent to-transparent" />
+              <div className="flex items-start justify-between gap-3">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8AA3C0]">Net hours worked</div>
+                <div className="grid h-9 w-9 place-items-center rounded-xl border border-[#38BDF8]/25 bg-[#38BDF8]/10 text-[#38BDF8]">
+                  <Clock className="h-[18px] w-[18px]" />
+                </div>
+              </div>
+              <div className="mt-3 font-display text-[34px] font-semibold leading-none tracking-tight text-[#F0F5FF]">
+                {data.totals.total_net_hours.toFixed(2)}
+                <span className="ml-1 text-base text-[#8AA3C0]">h</span>
+              </div>
+              <div className="mt-3 text-xs text-[#8AA3C0]">
+                across {data.totals.total_days_worked} shifts · {data.totals.total_employees} staff on payroll
+              </div>
+            </div>
+
+            <div className="panel relative overflow-hidden p-5">
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-amber-glow/80 via-transparent to-transparent" />
+              <div className="flex items-start justify-between gap-3">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8AA3C0]">Working days in {monthLabel(data.month).split(' ')[0]}</div>
+                <div className="grid h-9 w-9 place-items-center rounded-xl border border-[#FBBF24]/25 bg-[#FBBF24]/10 text-[#FBBF24]">
+                  <CalendarDays className="h-[18px] w-[18px]" />
+                </div>
+              </div>
+              <div className="mt-3 font-display text-[34px] font-semibold leading-none tracking-tight text-[#F0F5FF]">
+                {data.working_days_in_month}
+              </div>
+              <div className="mt-3 text-xs text-[#8AA3C0]">Monday–Friday weekdays used as the payroll divisor</div>
+            </div>
+
+            <div className="panel relative overflow-hidden p-5">
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-violet-glow/80 via-transparent to-transparent" />
+              <div className="flex items-start justify-between gap-3">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8AA3C0]">Staff with completed shifts</div>
+                <div className="grid h-9 w-9 place-items-center rounded-xl border border-violet-glow/25 bg-violet-glow/10 text-[#A78BFA]">
+                  <Users className="h-[18px] w-[18px]" />
+                </div>
+              </div>
+              <div className="mt-3 font-display text-[34px] font-semibold leading-none tracking-tight text-[#F0F5FF]">
+                {data.totals.employees_with_shifts}
+                <span className="ml-1 text-base text-[#8AA3C0]">/ {data.totals.total_employees}</span>
+              </div>
+              <div className="mt-3 text-xs text-[#8AA3C0]">Open shifts are excluded until they are punched out</div>
+            </div>
+          </div>
+
+          {/* Formula strip */}
+          <div className="panel mt-5 p-5">
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8AA3C0]">
+              <Calculator className="h-3.5 w-3.5 text-[#3B82F6]" />
+              How each shift is priced
+            </div>
+            <div className="mt-4 grid gap-3 lg:grid-cols-3">
+              {FORMULAS.map((f, i) => (
+                <div key={f.title} className="panel-inset p-4">
+                  <div className="flex items-center gap-2">
+                    <span className="mono grid h-6 w-6 place-items-center rounded-lg bg-[#3B82F6]/10 text-[11px] font-semibold text-[#3B82F6]">
+                      {i + 1}
+                    </span>
+                    <span className="text-sm font-semibold text-[#F0F5FF]">{f.title}</span>
+                  </div>
+                  <code className="mono mt-2.5 block break-words text-[11.5px] leading-relaxed text-[#A8BDD4]">{f.formula}</code>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Payroll table */}
+          <div className="panel mt-5 overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-3 pt-5">
+              <div>
+                <h2 className="font-display text-base font-semibold text-[#F0F5FF]">Earned salary breakdown</h2>
+                <p className="mt-0.5 text-xs text-[#8AA3C0]">
+                  {monthLabel(data.month)} · generated {fmtTimeUTC(data.generated_at)}
+                </p>
+              </div>
+              <Badge tone="lime">
+                <FileSpreadsheet className="h-3 w-3" />
+                {data.rows.length} employees
+              </Badge>
+            </div>
+
+            {data.rows.length === 0 ? (
+              <EmptyState
+                icon={<Wallet className="h-5 w-5" />}
+                title="No employees on payroll"
+                message="Add field employees and assign them to a geofence site to start accruing salary."
+              />
+            ) : (
+              <>
+                <div className="hidden overflow-x-auto scroll-thin border-t border-white/[0.06] md:block">
+                  <table className="table-base min-w-[1080px]">
+                    <thead>
+                      <tr>
+                        <th>Employee</th>
+                        <th>Site</th>
+                        <th className="text-right">Base salary</th>
+                        <th className="text-right">Days × shift</th>
+                        <th className="text-right">Hourly rate</th>
+                        <th className="text-right">Days worked</th>
+                        <th className="text-right">Net hours</th>
+                        <th className="text-right">Earned salary</th>
+                        <th className="w-[150px]">Share of payroll</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.rows.map((row) => {
+                        const pct = data.totals.total_earned_salary > 0 ? (row.earned_salary / data.totals.total_earned_salary) * 100 : 0;
+                        const barPct = (row.earned_salary / maxEarned) * 100;
+                        return (
+                          <tr key={row.user_id} className={row.shifts_completed === 0 ? 'opacity-60' : ''}>
+                            <td>
+                              <div className="flex items-center gap-2.5">
+                                <Avatar name={row.full_name} size="sm" />
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2">
+                                    <span className="truncate text-sm font-medium text-[#F0F5FF]">{row.full_name}</span>
+                                    {row.active_shift_open && (
+                                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#38BDF8]">
+                                        <span className="blink h-1.5 w-1.5 rounded-full bg-[#38BDF8]" /> on shift
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="mono text-[11px] text-[#546A85]">
+                                    {row.employee_code || '—'} · {row.email}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="max-w-[170px] truncate text-[#A8BDD4]">{row.site_name}</td>
+                            <td className="mono text-right text-[#C8D8EC]">{fmtCurrency(row.monthly_base_salary)}</td>
+                            <td className="mono text-right text-[#A8BDD4]">
+                              {row.working_days_in_month} × {row.standard_shift_hours}h
+                            </td>
+                            <td className="mono text-right text-[#F0F5FF]">{fmtCurrency(row.hourly_rate)}</td>
+                            <td className="mono text-right text-[#C8D8EC]">
+                              {row.days_worked}
+                              <span className="ml-1 text-[10px] text-[#546A85]">({row.shifts_completed} shifts)</span>
+                            </td>
+                            <td className="mono text-right text-[#F0F5FF]">{fmtHours(row.total_net_hours)}</td>
+                            <td className="mono text-right text-sm font-semibold text-[#3B82F6]">{fmtCurrency(row.earned_salary)}</td>
+                            <td>
+                              <div className="flex items-center gap-2">
+                                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.07]">
+                                  <div
+                                    className="h-full rounded-full bg-gradient-to-r from-lime-deep to-lime-glow"
+                                    style={{ width: `${barPct}%` }}
+                                  />
+                                </div>
+                                <span className="mono w-10 text-right text-[11px] text-[#8AA3C0]">{pct.toFixed(1)}%</span>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                    <tfoot>
+                      <tr className="bg-white/[0.03]">
+                        <td className="px-3.5 py-3.5 text-sm font-semibold text-[#F0F5FF]" colSpan={2}>
+                          Totals · {data.totals.total_employees} employees
+                        </td>
+                        <td className="mono px-3.5 py-3.5 text-right text-[#F0F5FF]">{fmtCurrency(data.totals.total_base_salary)}</td>
+                        <td />
+                        <td />
+                        <td className="mono px-3.5 py-3.5 text-right text-[#F0F5FF]">{data.totals.total_days_worked}</td>
+                        <td className="mono px-3.5 py-3.5 text-right text-[#F0F5FF]">{fmtHours(data.totals.total_net_hours)}</td>
+                        <td className="mono px-3.5 py-3.5 text-right text-base font-semibold text-[#3B82F6]">
+                          {fmtCurrency(data.totals.total_earned_salary)}
+                        </td>
+                        <td />
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+
+                {/* Mobile cards */}
+                <div className="divide-y divide-white/[0.06] border-t border-white/[0.06] md:hidden">
+                  {data.rows.map((row) => (
+                    <div key={row.user_id} className={`p-4 ${row.shifts_completed === 0 ? 'opacity-60' : ''}`}>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <Avatar name={row.full_name} size="sm" />
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-semibold text-[#F0F5FF]">{row.full_name}</div>
+                            <div className="truncate text-[11px] text-[#8AA3C0]">
+                              {row.site_name} · {row.employee_code || '—'}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="mono text-right text-sm font-semibold text-[#3B82F6]">{fmtCurrency(row.earned_salary)}</div>
+                      </div>
+                      <div className="mt-3 grid grid-cols-3 gap-2 text-[11px]">
+                        <div className="panel-inset p-2.5">
+                          <div className="text-[10px] uppercase tracking-[0.1em] text-[#546A85]">Base</div>
+                          <div className="mono mt-0.5 text-[#F0F5FF]">{fmtCurrency(row.monthly_base_salary, 0)}</div>
+                        </div>
+                        <div className="panel-inset p-2.5">
+                          <div className="text-[10px] uppercase tracking-[0.1em] text-[#546A85]">Hourly</div>
+                          <div className="mono mt-0.5 text-[#F0F5FF]">{fmtCurrency(row.hourly_rate)}</div>
+                        </div>
+                        <div className="panel-inset p-2.5">
+                          <div className="text-[10px] uppercase tracking-[0.1em] text-[#546A85]">Net hours</div>
+                          <div className="mono mt-0.5 text-[#F0F5FF]">{row.total_net_hours.toFixed(2)} h</div>
+                        </div>
+                      </div>
+                      <div className="mt-2 text-[11px] text-[#546A85]">
+                        {row.days_worked} day{row.days_worked === 1 ? '' : 's'} worked · {row.shifts_completed} shift
+                        {row.shifts_completed === 1 ? '' : 's'} · {row.working_days_in_month} × {row.standard_shift_hours}h divisor
+                      </div>
+                    </div>
+                  ))}
+                  <div className="flex items-center justify-between gap-3 bg-white/[0.03] p-4">
+                    <span className="text-sm font-semibold text-[#F0F5FF]">Total payroll</span>
+                    <span className="mono font-display text-lg font-semibold text-[#3B82F6]">
+                      {fmtCurrency(data.totals.total_earned_salary)}
+                    </span>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+
+          <div className="mt-4 flex items-start gap-2.5 px-1 text-[11px] leading-relaxed text-[#546A85]">
+            <Calculator className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3B82F6]/70" />
+            <span>
+              Working days are counted as Monday–Friday weekdays in {monthLabel(data.month)}. Each employee&apos;s hourly rate
+              uses their own monthly base salary and standard shift hours. Open shifts accrue live on the dashboard but are
+              only added to payroll once punched out.
+            </span>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

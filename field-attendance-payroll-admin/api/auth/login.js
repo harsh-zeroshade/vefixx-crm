@@ -1,0 +1,40 @@
+import { z } from 'zod';
+import supabase from '../db-client.js';
+import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
+import { verifyPassword, signToken, publicUser } from '../../lib/api/auth.js';
+import { VerificationError, issueVerificationCode } from '../../lib/api/emailVerification.js';
+
+const schema = z.object({
+  email: z.string().min(3, 'Email is required'),
+  password: z.string().min(1, 'Password is required'),
+});
+
+export default async function handler(req, res) {
+  if (applyCors(req, res)) return;
+  if (req.method !== 'POST') return methodNotAllowed(res);
+  try {
+    const parsed = schema.safeParse(req.body || {});
+    if (!parsed.success) return sendError(res, 400, 'VALIDATION_ERROR', { details: zodDetails(parsed.error) });
+    const email = parsed.data.email.trim().toLowerCase();
+    const { data: user, error } = await supabase.from('users').select('*').eq('email', email).maybeSingle();
+    if (error) throw error;
+    const ok = user ? await verifyPassword(parsed.data.password, user.password_hash) : false;
+    if (!user || !ok) return sendError(res, 401, 'INVALID_CREDENTIALS', { message: 'Incorrect email or password' });
+    if (user.is_active === false) return sendError(res, 403, 'ACCOUNT_DISABLED', { message: 'This account has been deactivated' });
+    if (user.email_verified === false) {
+      try {
+        await issueVerificationCode(email, user.full_name);
+      } catch (error) {
+        if (!(error instanceof VerificationError)) throw error;
+      }
+      return sendError(res, 403, 'EMAIL_NOT_VERIFIED', {
+        message: `Verify your email to continue. Enter the 6-digit code we sent to ${email}.`,
+        email,
+      });
+    }
+    return res.status(200).json({ token: signToken(user), user: publicUser(user) });
+  } catch (err) {
+    console.error('[auth/login] error:', err);
+    return sendError(res, 500, 'INTERNAL_ERROR', { message: err.message });
+  }
+}

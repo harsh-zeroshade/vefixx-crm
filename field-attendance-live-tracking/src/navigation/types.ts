@@ -1,0 +1,14 @@
+import type { NavigatorScreenParams } from '@react-navigation/native';
+import type { PunchMode } from '../types';
+
+export type MainTabParamList = {
+  Home: undefined;
+  History: undefined;
+  Profile: undefined;
+};
+
+export type RootStackParamList = {
+  Login: undefined;
+  Main: NavigatorScreenParams<MainTabParamList> | undefined;
+  Selfie: { mode: PunchMode };
+};

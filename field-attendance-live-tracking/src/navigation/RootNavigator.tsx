@@ -1,0 +1,137 @@
+import React from 'react';
+import { View } from 'react-native';
+import { NavigationContainer, type Theme as NavTheme } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../theme';
+import LoginScreen from '../screens/LoginScreen';
+import HomeScreen from '../screens/HomeScreen';
+import HistoryScreen from '../screens/HistoryScreen';
+import ProfileScreen from '../screens/ProfileScreen';
+import SelfieScreen from '../screens/SelfieScreen';
+import type { RootStackParamList, MainTabParamList } from './types';
+import { useShift } from '../context/ShiftContext';
+import { BrandLoader } from '../components/Loader';
+
+const RootStack = createNativeStackNavigator<RootStackParamList>();
+const Tab = createBottomTabNavigator<MainTabParamList>();
+
+function LoadingScreen() {
+  const { colors } = useTheme();
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
+      <BrandLoader label="Loading your workspace…" />
+    </View>
+  );
+}
+
+function MainTabs() {
+  const theme = useTheme();
+  const { colors, font, radius } = theme;
+  const insets = useSafeAreaInsets();
+  const { shift } = useShift();
+
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: colors.tabBar,
+          borderTopWidth: 1,
+          borderTopColor: colors.tabBarBorder,
+          height: 68 + insets.bottom,
+          paddingBottom: insets.bottom + 4,
+          paddingTop: 6,
+        },
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textFaint,
+        tabBarLabelStyle: {
+          fontSize: font.xs,
+          lineHeight: 14,
+          fontWeight: '600',
+          marginTop: 2,
+        },
+        tabBarIcon: ({ focused, color }) => {
+          const icons: Record<string, { active: keyof typeof Ionicons.glyphMap; inactive: keyof typeof Ionicons.glyphMap }> = {
+            Home: { active: 'home', inactive: 'home-outline' },
+            History: { active: 'calendar', inactive: 'calendar-outline' },
+            Profile: { active: 'person-circle', inactive: 'person-circle-outline' },
+          };
+          const iconSet = icons[route.name] ?? icons.Home;
+          return (
+            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+              {route.name === 'Home' && shift && (
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: -2,
+                    right: -4,
+                    width: 8,
+                    height: 8,
+                    borderRadius: 4,
+                    backgroundColor: colors.success,
+                    borderWidth: 1.5,
+                    borderColor: colors.tabBar,
+                  }}
+                />
+              )}
+              <Ionicons name={focused ? iconSet.active : iconSet.inactive} size={24} color={color} />
+            </View>
+          );
+        },
+      })}
+    >
+      <Tab.Screen name="Home" component={HomeScreen} options={{ tabBarLabel: 'Shift' }} />
+      <Tab.Screen name="History" component={HistoryScreen} options={{ tabBarLabel: 'History' }} />
+      <Tab.Screen name="Profile" component={ProfileScreen} options={{ tabBarLabel: 'Profile' }} />
+    </Tab.Navigator>
+  );
+}
+
+export default function RootNavigator() {
+  const { status } = useAuth();
+  const theme = useTheme();
+  const { colors } = theme;
+
+  const navTheme: NavTheme = {
+    dark: theme.mode === 'dark',
+    colors: {
+      primary: colors.primary,
+      background: colors.background,
+      card: colors.surface,
+      text: colors.text,
+      border: colors.border,
+      notification: colors.danger,
+    },
+    fonts: {
+      regular: { fontFamily: 'System', fontWeight: '400' },
+      medium: { fontFamily: 'System', fontWeight: '500' },
+      bold: { fontFamily: 'System', fontWeight: '700' },
+      heavy: { fontFamily: 'System', fontWeight: '800' },
+    },
+  };
+
+  if (status === 'loading') return <LoadingScreen />;
+
+  return (
+    <NavigationContainer theme={navTheme}>
+      <RootStack.Navigator screenOptions={{ headerShown: false, animation: 'fade' }}>
+        {status === 'authenticated' ? (
+          <>
+            <RootStack.Screen name="Main" component={MainTabs} />
+            <RootStack.Screen
+              name="Selfie"
+              component={SelfieScreen}
+              options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+            />
+          </>
+        ) : (
+          <RootStack.Screen name="Login" component={LoginScreen} />
+        )}
+      </RootStack.Navigator>
+    </NavigationContainer>
+  );
+}

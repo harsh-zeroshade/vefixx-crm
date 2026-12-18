@@ -1,0 +1,34 @@
+# Dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+.expo/
+web-build/
+*.tsbuildinfo
+
+# Local env files and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Tooling / editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+.swp
+.freebuff/
+
+# Local-only data
+field-attendance-payroll-admin/server/uploads/
+field-attendance-live-tracking/.git-local-backup/
+field-attendance-live-tracking/android/
+field-attendance-live-tracking/ios/
+
+# Large build artifacts (GitHub rejects files over 100 MB)
+*.apk

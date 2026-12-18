@@ -1,0 +1,88 @@
+// JWT authentication + role-based access control for API routes.
+import jwt from 'jsonwebtoken';
+import bcrypt from 'bcryptjs';
+import supabase from '../../api/db-client.js';
+import { sendError } from './http.js';
+
+const JWT_SECRET = process.env.JWT_SECRET || 'geopulse-dev-secret-change-in-production';
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '12h';
+
+export function signToken(user) {
+  return jwt.sign(
+    { sub: user.id, role: user.role, email: user.email, name: user.full_name },
+    JWT_SECRET,
+    { expiresIn: JWT_EXPIRES_IN }
+  );
+}
+
+export function verifyToken(token) {
+  return jwt.verify(token, JWT_SECRET);
+}
+
+export async function hashPassword(plain) {
+  return bcrypt.hash(plain, 10);
+}
+
+export async function verifyPassword(plain, hash) {
+  return bcrypt.compare(plain, hash);
+}
+
+export function publicUser(u) {
+  return {
+    id: u.id,
+    email: u.email,
+    full_name: u.full_name,
+    role: u.role,
+    phone: u.phone ?? null,
+    employee_code: u.employee_code ?? null,
+    site_id: u.site_id ?? null,
+    monthly_base_salary: Number(u.monthly_base_salary) || 0,
+    standard_shift_hours: Number(u.standard_shift_hours) || 8,
+    is_active: u.is_active !== false,
+    created_at: u.created_at,
+  };
+}
+
+export function extractToken(req) {
+  const header = req.headers?.authorization || req.headers?.Authorization || '';
+  if (typeof header === 'string' && header.toLowerCase().startsWith('bearer ')) return header.slice(7).trim();
+  return null;
+}
+
+/** Returns { user } or { error, status, message }. */
+export async function getAuthUser(req) {
+  const token = extractToken(req);
+  if (!token) return { error: 'UNAUTHORIZED', status: 401, message: 'Missing Authorization: Bearer <token> header' };
+  let payload;
+  try {
+    payload = verifyToken(token);
+  } catch {
+    return { error: 'INVALID_TOKEN', status: 401, message: 'Invalid or expired token' };
+  }
+  const { data: user, error } = await supabase
+    .from('users')
+    .select('id, email, full_name, role, phone, employee_code, site_id, monthly_base_salary, standard_shift_hours, is_active, created_at')
+    .eq('id', payload.sub)
+    .maybeSingle();
+  if (error) return { error: 'AUTH_LOOKUP_FAILED', status: 500, message: error.message };
+  if (!user) return { error: 'UNAUTHORIZED', status: 401, message: 'User no longer exists' };
+  if (user.is_active === false) return { error: 'ACCOUNT_DISABLED', status: 403, message: 'This account has been deactivated' };
+  return { user };
+}
+
+/**
+ * Role-based middleware for serverless routes.
+ * Returns the authenticated user, or sends the error response and returns null.
+ */
+export async function requireAuth(req, res, roles = null) {
+  const result = await getAuthUser(req);
+  if (result.error) {
+    sendError(res, result.status, result.error, { message: result.message });
+    return null;
+  }
+  if (roles && !roles.includes(result.user.role)) {
+    sendError(res, 403, 'FORBIDDEN', { message: `This endpoint requires role: ${roles.join(' or ')}` });
+    return null;
+  }
+  return result.user;
+}

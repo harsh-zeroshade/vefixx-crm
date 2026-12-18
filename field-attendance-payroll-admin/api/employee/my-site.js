@@ -1,0 +1,70 @@
+import supabase from '../db-client.js';
+import { applyCors, sendError, methodNotAllowed } from '../../lib/api/http.js';
+import { requireAuth } from '../../lib/api/auth.js';
+import { getActiveShift } from '../../lib/api/attendance-core.js';
+import { getWorkingDaysInMonth, calculateHourlyRate } from '../../lib/api/salary.js';
+import { round } from '../../lib/api/geo.js';
+
+export default async function handler(req, res) {
+  if (applyCors(req, res)) return;
+  if (req.method !== 'GET') return methodNotAllowed(res);
+  try {
+    const user = await requireAuth(req, res, ['EMPLOYEE', 'ADMIN']);
+    if (!user) return;
+
+    let site = null;
+    if (user.site_id) {
+      const { data, error } = await supabase.from('geofence_sites').select('*').eq('id', user.site_id).maybeSingle();
+      if (error) throw error;
+      site = data || null;
+    }
+    const active = await getActiveShift(user.id);
+    const now = new Date();
+    const workingDays = getWorkingDaysInMonth(now.getUTCFullYear(), now.getUTCMonth() + 1);
+    const shiftHours = Number(user.standard_shift_hours) || 8;
+    const hourlyRate = calculateHourlyRate(user.monthly_base_salary, workingDays, shiftHours);
+
+    return res.status(200).json({
+      employee: {
+        id: user.id,
+        full_name: user.full_name,
+        email: user.email,
+        employee_code: user.employee_code,
+        monthly_base_salary: Number(user.monthly_base_salary) || 0,
+        standard_shift_hours: shiftHours,
+        site_id: user.site_id,
+      },
+      site: site
+        ? {
+            id: site.id,
+            name: site.name,
+            address: site.address,
+            latitude: Number(site.latitude),
+            longitude: Number(site.longitude),
+            allowed_radius_meters: Number(site.allowed_radius_meters),
+            standard_shift_hours: Number(site.standard_shift_hours) || shiftHours,
+          }
+        : null,
+      active_shift: active
+        ? {
+            id: active.id,
+            attendance_log_id: active.id,
+            punch_in_time: active.punch_in_time,
+            work_date: active.work_date,
+            punch_in_distance_meters: active.punch_in_distance_meters,
+            break_hours: Number(active.break_hours) || 0,
+          }
+        : null,
+      is_punched_in: Boolean(active),
+      hourly_rate: hourlyRate,
+      working_days_in_month: workingDays,
+      month: now.toISOString().slice(0, 7),
+      server_time: now.toISOString(),
+      max_gps_accuracy_meters: 40,
+      elapsed_hours: active ? round(Math.max(0, (now.getTime() - new Date(active.punch_in_time).getTime()) / 3600000), 2) : 0,
+    });
+  } catch (err) {
+    console.error('[employee/my-site] error:', err);
+    return sendError(res, 500, 'INTERNAL_ERROR', { message: err.message });
+  }
+}

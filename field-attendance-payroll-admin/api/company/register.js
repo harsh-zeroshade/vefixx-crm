@@ -1,0 +1,116 @@
+import { z } from 'zod';
+import supabase from '../db-client.js';
+import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
+import { hashPassword } from '../../lib/api/auth.js';
+import { VerificationError, issueVerificationCode } from '../../lib/api/emailVerification.js';
+
+const schema = z.object({
+  company_name: z.string().min(2).max(100),
+  email: z.string().email(),
+  password: z.string().min(8),
+  phone: z.string().max(20).optional(),
+  industry: z.string().max(60).optional(),
+  employee_count_estimate: z.coerce.number().int().min(1).max(10000).optional(),
+});
+
+function slugify(text) {
+  return String(text)
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .slice(0, 40);
+}
+
+// POST /api/company/register — new company signup (creates account + 14-day trial)
+export default async function handler(req, res) {
+  if (applyCors(req, res)) return;
+  if (req.method !== 'POST') return methodNotAllowed(res);
+  try {
+    const parsed = schema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return sendError(res, 400, 'VALIDATION_ERROR', { details: zodDetails(parsed.error) });
+    }
+    const { company_name, email, password, phone, industry } = parsed.data;
+    const lowerEmail = email.trim().toLowerCase();
+
+    const { data: existing, error: existingErr } = await supabase
+      .from('companies')
+      .select('id')
+      .eq('email', lowerEmail)
+      .maybeSingle();
+    if (existingErr) throw existingErr;
+    if (existing) {
+      return sendError(res, 409, 'EMAIL_EXISTS', { message: 'A company account with this email already exists.' });
+    }
+
+    const { data: starterPlan } = await supabase
+      .from('subscription_plans')
+      .select('id')
+      .eq('slug', 'starter')
+      .maybeSingle();
+
+    const passwordHash = await hashPassword(password);
+    let slug = slugify(company_name);
+
+    const { data: slugTaken } = await supabase.from('companies').select('id').eq('slug', slug).maybeSingle();
+    if (slugTaken) slug = `${slug}-${Date.now().toString(36)}`;
+
+    const now = Date.now();
+    const trialEndsAt = new Date(now + 14 * 86400000).toISOString();
+
+    const { data: company, error: insertErr } = await supabase
+      .from('companies')
+      .insert({
+        name: company_name.trim(),
+        slug,
+        email: lowerEmail,
+        password_hash: passwordHash,
+        phone: phone || null,
+        industry: industry || null,
+        plan_id: starterPlan?.id ?? null,
+        trial_ends_at: trialEndsAt,
+        plan_expires_at: trialEndsAt,
+        email_verified: false,
+      })
+      .select('id, name, slug, email, phone, industry, plan_id, trial_ends_at, is_active, created_at')
+      .single();
+    if (insertErr) throw insertErr;
+
+    // Default leave types for the new company
+    const leaveTypes = [
+      { company_id: company.id, name: 'Casual Leave', code: 'CL', max_days_per_year: 12 },
+      { company_id: company.id, name: 'Sick Leave', code: 'SL', max_days_per_year: 12 },
+      { company_id: company.id, name: 'Earned Leave', code: 'EL', max_days_per_year: 15 },
+    ];
+    const { error: leaveErr } = await supabase.from('leave_types').upsert(leaveTypes, {
+      onConflict: 'company_id,code',
+      ignoreDuplicates: true,
+    });
+    if (leaveErr) console.error('[company/register] leave types:', leaveErr.message);
+
+    let verificationSent = false;
+    try {
+      const issued = await issueVerificationCode(lowerEmail, company_name.trim());
+      verificationSent = issued.sent;
+    } catch (error) {
+      if (!(error instanceof VerificationError)) throw error;
+    }
+
+    return res.status(201).json({
+      message: 'Company registered successfully. Check your email for the 6-digit verification code.',
+      verification_required: true,
+      verification_sent: verificationSent,
+      company: {
+        id: company.id,
+        name: company.name,
+        slug: company.slug,
+        email: company.email,
+        trial_ends_at: company.trial_ends_at,
+      },
+    });
+  } catch (err) {
+    console.error('[company/register] error:', err);
+    return sendError(res, 500, 'INTERNAL_ERROR', { message: err.message });
+  }
+}

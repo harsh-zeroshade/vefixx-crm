@@ -1,0 +1,95 @@
+{
+  "expo": {
+    "name": "VeFixx",
+    "slug": "vefixx-attendance",
+    "version": "1.0.0",
+    "scheme": "vefixx",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "in.vefixx.attendance",
+      "infoPlist": {
+        "NSCameraUsageDescription": "VeFixx uses the front camera to capture a live selfie when you clock in or out. Gallery photos are never accepted.",
+        "NSLocationWhenInUseUsageDescription": "VeFixx uses your precise location to confirm you are inside your assigned site zone before you clock in or out.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "While you are clocked in, VeFixx shares your live location with your supervisor every 30 seconds, even when the app is in the background.",
+        "NSLocationAlwaysUsageDescription": "While you are clocked in, VeFixx shares your live location with your supervisor every 30 seconds.",
+        "UIBackgroundModes": [
+          "location",
+          "fetch"
+        ]
+      }
+    },
+    "android": {
+      "package": "in.vefixx.attendance",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#060D1A",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.WAKE_LOCK"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "VeFixx uses your precise location to confirm you are inside your assigned site zone before you clock in.",
+          "locationAlwaysAndWhenInUsePermission": "While you are clocked in, VeFixx shares your live location with your supervisor every 30 seconds, even in the background.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true,
+          "isIosBackgroundLocationEnabled": true
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "VeFixx uses the front camera to capture a live selfie when you clock in or out.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#060D1A",
+          "image": "./assets/splash.png",
+          "resizeMode": "contain",
+          "imageWidth": 200
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d3dd4e0d-3a76-458e-912b-7171e340e249"
+      }
+    },
+    "platforms": [
+      "android",
+      "ios",
+      "web"
+    ],
+    "owner": "harshptk"
+  }
+}
