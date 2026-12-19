@@ -1,5 +1,5 @@
 // Helpers to join attendance logs / alerts with employee + site records.
-import supabase from '../../api/db-client.js';
+import supabase from '../../handlers/db-client.js';
 
 export async function fetchUsersByIds(ids) {
   const unique = [...new Set((ids || []).filter((v) => v !== null && v !== undefined))];

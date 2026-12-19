@@ -1,0 +1,61 @@
+// Single Vercel Serverless Function that routes all /api/* requests.
+// The Hobby plan allows at most 12 functions per deployment, so every handler
+// lives in /handlers and is imported here with a static route table.
+import adminAttendanceLogs from '../handlers/admin/attendance-logs.js';
+import adminDashboard from '../handlers/admin/dashboard.js';
+import adminEmployees from '../handlers/admin/employees.js';
+import adminGeofenceAlerts from '../handlers/admin/geofence-alerts.js';
+import adminLiveLocations from '../handlers/admin/live-locations.js';
+import adminPayroll from '../handlers/admin/payroll.js';
+import adminSimulatePing from '../handlers/admin/simulate-ping.js';
+import adminSites from '../handlers/admin/sites.js';
+import attendancePunchIn from '../handlers/attendance/punch-in.js';
+import attendancePunchOut from '../handlers/attendance/punch-out.js';
+import authEmailSend from '../handlers/auth/email/send.js';
+import authEmailVerify from '../handlers/auth/email/verify.js';
+import authLogin from '../handlers/auth/login.js';
+import authMe from '../handlers/auth/me.js';
+import authRegisterEmployee from '../handlers/auth/register-employee.js';
+import companyLogin from '../handlers/company/login.js';
+import companyRegister from '../handlers/company/register.js';
+import employeeMySite from '../handlers/employee/my-site.js';
+import locationsPing from '../handlers/locations/ping.js';
+
+const routes = {
+  'admin/attendance-logs': adminAttendanceLogs,
+  'admin/dashboard': adminDashboard,
+  'admin/employees': adminEmployees,
+  'admin/geofence-alerts': adminGeofenceAlerts,
+  'admin/live-locations': adminLiveLocations,
+  'admin/payroll': adminPayroll,
+  'admin/simulate-ping': adminSimulatePing,
+  'admin/sites': adminSites,
+  'attendance/punch-in': attendancePunchIn,
+  'attendance/punch-out': attendancePunchOut,
+  'auth/email/send': authEmailSend,
+  'auth/email/verify': authEmailVerify,
+  'auth/login': authLogin,
+  'auth/me': authMe,
+  'auth/register-employee': authRegisterEmployee,
+  'company/login': companyLogin,
+  'company/register': companyRegister,
+  'employee/my-site': employeeMySite,
+  'locations/ping': locationsPing,
+};
+
+function routeKey(req) {
+  const raw = req.query?.path;
+  if (Array.isArray(raw)) return raw.join('/');
+  if (typeof raw === 'string') return raw;
+  const pathname = (req.url || '').split('?')[0] || '';
+  return pathname.replace(/^\/api\/?/, '');
+}
+
+export default async function handler(req, res) {
+  const key = routeKey(req).replace(/\/+$/, '');
+  const fn = routes[key];
+  if (!fn) {
+    return res.status(404).json({ error: 'NOT_FOUND', message: `API route not found: /api/${key}` });
+  }
+  return fn(req, res);
+}

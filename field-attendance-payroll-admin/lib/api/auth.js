@@ -1,7 +1,7 @@
 // JWT authentication + role-based access control for API routes.
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
-import supabase from '../../api/db-client.js';
+import supabase from '../../handlers/db-client.js';
 import { sendError } from './http.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'geopulse-dev-secret-change-in-production';

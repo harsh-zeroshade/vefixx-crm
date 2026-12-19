@@ -1,5 +1,5 @@
 // Core geofence + attendance validation shared by punch-in, punch-out and the device simulator.
-import supabase from '../../api/db-client.js';
+import supabase from '../../handlers/db-client.js';
 import { calculateHaversineDistance, round } from './geo.js';
 
 export const MAX_GPS_ACCURACY_METERS = 40;

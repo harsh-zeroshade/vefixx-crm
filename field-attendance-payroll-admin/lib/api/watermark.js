@@ -1,6 +1,6 @@
 // Selfie processing: Sharp resize to 600px width + burned bottom watermark banner + storage upload.
 import crypto from 'node:crypto';
-import supabase from '../../api/db-client.js';
+import supabase from '../../handlers/db-client.js';
 
 export const BANNER_HEIGHT = 64;
 export const TARGET_WIDTH = 600;

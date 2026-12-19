@@ -1,7 +1,7 @@
 // Email verification helpers for the Vercel serverless API (Supabase).
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import supabase from '../../api/db-client.js';
+import supabase from '../../handlers/db-client.js';
 
 export const CODE_TTL_MINUTES = 10;
 const RESEND_COOLDOWN_SECONDS = 45;
