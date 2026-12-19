@@ -18,7 +18,7 @@ import type {
   Site,
   TrackingMode,
 } from '../types';
-import { ApiError, apiGet, apiUpload, toApiError } from '../lib/apiClient';
+import { ApiError, apiGet, apiPost, toApiError } from '../lib/apiClient';
 import { normalizeAttendance, normalizeHistory, normalizeMySite } from '../lib/normalizers';
 import { distanceMeters } from '../lib/geo';
 import { toLocalDateKey } from '../lib/format';
@@ -493,20 +493,26 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
             ? 8
             : Math.min(currentFix.accuracy ?? 8, 38); // clamp real accuracy under 40m threshold
 
-        const payload = await apiUpload<unknown>(`/api/attendance/punch-${mode}`, {
-          fields: {
-            lat: String(currentFix.lat),
-            lng: String(currentFix.lng),
-            accuracy: String(accuracyToSend),
-            gps_accuracy: String(accuracyToSend),   // server field name
-            is_mocked: String(currentFix.mocked),
-            timestamp: String(currentFix.timestamp),
-          },
-          file: {
-            uri: photo.uri,
-            name: `selfie-punch-${mode}-${Date.now()}.jpg`,
-            type: 'image/jpeg',
-          },
+        // Convert the selfie to base64 so it can be sent as JSON (Vercel multipart
+        // uploads are not reliably available in serverless functions).
+        const selfieRes = await fetch(photo.uri);
+        const selfieBlob = await selfieRes.blob();
+        const selfieBuffer = await selfieBlob.arrayBuffer();
+        const selfieBytes = new Uint8Array(selfieBuffer);
+        let selfieBinary = '';
+        for (let i = 0; i < selfieBytes.length; i += 1) {
+          selfieBinary += String.fromCharCode(selfieBytes[i]);
+        }
+        const selfieBase64 = btoa(selfieBinary);
+
+        const payload = await apiPost<unknown>(`/api/attendance/punch-${mode}`, {
+          lat: String(currentFix.lat),
+          lng: String(currentFix.lng),
+          accuracy: String(accuracyToSend),
+          gps_accuracy: String(accuracyToSend),   // server field name
+          is_mocked: String(currentFix.mocked),
+          timestamp: String(currentFix.timestamp),
+          selfie_base64: selfieBase64,
         });
 
         const record = normalizeAttendance(payload);
