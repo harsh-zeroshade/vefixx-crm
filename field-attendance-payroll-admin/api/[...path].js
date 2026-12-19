@@ -9,6 +9,7 @@ import adminLiveLocations from '../handlers/admin/live-locations.js';
 import adminPayroll from '../handlers/admin/payroll.js';
 import adminSimulatePing from '../handlers/admin/simulate-ping.js';
 import adminSites from '../handlers/admin/sites.js';
+import attendanceHistory from '../handlers/attendance/history.js';
 import attendancePunchIn from '../handlers/attendance/punch-in.js';
 import attendancePunchOut from '../handlers/attendance/punch-out.js';
 import authEmailSend from '../handlers/auth/email/send.js';
@@ -19,6 +20,7 @@ import authRegisterEmployee from '../handlers/auth/register-employee.js';
 import companyLogin from '../handlers/company/login.js';
 import companyRegister from '../handlers/company/register.js';
 import employeeMySite from '../handlers/employee/my-site.js';
+import health from '../handlers/health.js';
 import locationsPing from '../handlers/locations/ping.js';
 
 const routes = {
@@ -30,6 +32,7 @@ const routes = {
   'admin/payroll': adminPayroll,
   'admin/simulate-ping': adminSimulatePing,
   'admin/sites': adminSites,
+  'attendance/history': attendanceHistory,
   'attendance/punch-in': attendancePunchIn,
   'attendance/punch-out': attendancePunchOut,
   'auth/email/send': authEmailSend,
@@ -40,6 +43,7 @@ const routes = {
   'company/login': companyLogin,
   'company/register': companyRegister,
   'employee/my-site': employeeMySite,
+  health,
   'locations/ping': locationsPing,
 };
 
