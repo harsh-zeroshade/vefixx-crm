@@ -8,8 +8,9 @@ export async function parseRequest(req) {
 
   if (contentType.includes('multipart/form-data')) {
     const body = req.body;
+    const debug = { bodyType: typeof body, isBuffer: Buffer.isBuffer(body) };
     if (body && typeof body === 'object' && !Buffer.isBuffer(body)) {
-      return { fields: body, file: null, fileTooLarge: false };
+      return { fields: body, file: null, fileTooLarge: false, debug };
     }
     return new Promise((resolve, reject) => {
       let bb;
@@ -38,7 +39,7 @@ export async function parseRequest(req) {
       bb.on('field', (name, value) => {
         fields[name] = value;
       });
-      bb.on('close', () => resolve({ fields, file, fileTooLarge }));
+      bb.on('close', () => resolve({ fields, file, fileTooLarge, debug }));
       bb.on('error', (err) => reject(err));
       const source = Buffer.isBuffer(body) ? Readable.from(body) : req;
       source.pipe(bb);
@@ -53,7 +54,7 @@ export async function parseRequest(req) {
       body = {};
     }
   }
-  return { fields: body && typeof body === 'object' ? body : {}, file: null, fileTooLarge: false };
+  return { fields: body && typeof body === 'object' ? body : {}, file: null, fileTooLarge: false, debug: { bodyType: typeof body, isBuffer: Buffer.isBuffer(body) } };
 }
 
 export function extractSelfieBuffer(fields, file) {
