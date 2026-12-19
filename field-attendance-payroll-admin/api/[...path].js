@@ -21,6 +21,9 @@ import companyLogin from '../handlers/company/login.js';
 import companyRegister from '../handlers/company/register.js';
 import employeeMySite from '../handlers/employee/my-site.js';
 import health from '../handlers/health.js';
+import leaveRequests from '../handlers/leave/requests.js';
+import leaveReview from '../handlers/leave/review.js';
+import leaveTypes from '../handlers/leave/types.js';
 import locationsPing from '../handlers/locations/ping.js';
 
 const routes = {
@@ -44,6 +47,9 @@ const routes = {
   'company/register': companyRegister,
   'employee/my-site': employeeMySite,
   health,
+  'leave/requests': leaveRequests,
+  'leave/review': leaveReview,
+  'leave/types': leaveTypes,
   'locations/ping': locationsPing,
 };
 

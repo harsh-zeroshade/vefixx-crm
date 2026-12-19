@@ -8,10 +8,10 @@ export type MapTheme = 'dark' | 'osm';
 
 export const TILE_LAYERS: Record<MapTheme, { url: string; attribution: string; subdomains: string; label: string }> = {
   dark: {
-    // Stadia Maps Alidade Smooth Dark — free, no API key required for localhost/dev
-    url: 'https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; <a href="https://www.stadiamaps.com/">Stadia Maps</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    subdomains: 'abc',
+    // CARTO Dark Matter — free, no API key required
+    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    subdomains: 'abcd',
     label: 'Dark',
   },
   osm: {
