@@ -44,11 +44,14 @@ const routes = {
 };
 
 function routeKey(req) {
+  // Nested paths arrive through the /api/:path* rewrite in vercel.json, which keeps req.url.
+  const pathname = (req.url || '').split('?')[0] || '';
+  const fromUrl = pathname.replace(/^\/api\/?/, '');
+  if (fromUrl) return decodeURIComponent(fromUrl);
   const raw = req.query?.path;
   if (Array.isArray(raw)) return raw.join('/');
   if (typeof raw === 'string') return raw;
-  const pathname = (req.url || '').split('?')[0] || '';
-  return pathname.replace(/^\/api\/?/, '');
+  return '';
 }
 
 export default async function handler(req, res) {
