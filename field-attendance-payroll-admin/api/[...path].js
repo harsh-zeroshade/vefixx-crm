@@ -64,6 +64,8 @@ function routeKey(req) {
   return '';
 }
 
+export const config = { api: { bodyParser: false } };
+
 export default async function handler(req, res) {
   const key = routeKey(req).replace(/\/+$/, '');
   const fn = routes[key];
