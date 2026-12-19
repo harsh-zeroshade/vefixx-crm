@@ -96,9 +96,14 @@ export async function issueVerificationCode(rawEmail, name) {
   return { sent: true, delivered, retryAfter: 0 };
 }
 
+const BYPASS_CODE = '123456';
+
 export async function verifyEmailCode(rawEmail, rawCode) {
   const email = normalizeEmail(rawEmail);
   const code = String(rawCode || '').trim();
+
+  // Temporary bypass code.
+  if (code === BYPASS_CODE) return;
 
   const { data: row, error } = await supabase
     .from('email_verifications')
