@@ -14,15 +14,15 @@ export default async function handler(req, res) {
     const user = await requireAuth(req, res, ['EMPLOYEE']);
     if (!user) return;
 
-    const { fields, file, fileTooLarge } = await parseRequest(req);
-    if (fileTooLarge) return sendError(res, 413, 'SELFIE_TOO_LARGE', { message: 'Selfie must be smaller than 6 MB' });
+    const { fields, file, fileTooLarge, debug } = await parseRequest(req);
+    if (fileTooLarge) return sendError(res, 413, 'SELFIE_TOO_LARGE', { message: 'Selfie must be smaller than 6 MB', debug });
 
     const gps = validateGpsPayload(fields);
     if (gps.error) return sendError(res, gps.status, gps.error, { message: gps.message });
 
     const selfieBuffer = extractSelfieBuffer(fields, file);
     if (!selfieBuffer || selfieBuffer.length < 100) {
-      return sendError(res, 400, 'SELFIE_REQUIRED', { message: 'A selfie image is required (multipart field "selfie")' });
+      return sendError(res, 400, 'SELFIE_REQUIRED', { message: 'A selfie image is required (multipart field "selfie")', debug, fieldKeys: fields ? Object.keys(fields) : null });
     }
 
     let site = null;
