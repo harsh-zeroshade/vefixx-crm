@@ -45,7 +45,7 @@ function DownloadSection() {
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
           {/* Android APK */}
           <a
-            href="/downloads/vefixx-employee.apk"
+            href="https://github.com/harsh-zeroshade/vefixx-crm/releases/download/v1.0.0/vefixx-employee.apk"
             download="VeFixx-Employee.apk"
             className="inline-flex items-center gap-3 rounded-2xl px-6 py-4 text-white transition glass hover:border-white/20"
           >
