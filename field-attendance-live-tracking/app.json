@@ -82,7 +82,7 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "d3dd4e0d-3a76-458e-912b-7171e340e249"
+        "projectId": "21836344-7734-4d34-9a40-fa9a60871dbd"
       }
     },
     "platforms": [
@@ -90,6 +90,6 @@
       "ios",
       "web"
     ],
-    "owner": "harshptk"
+    "owner": "harshptks-team"
   }
 }
