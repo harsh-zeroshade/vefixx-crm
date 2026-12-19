@@ -16,9 +16,33 @@ export default async function handler(req, res) {
     const parsed = schema.safeParse(req.body || {});
     if (!parsed.success) return sendError(res, 400, 'VALIDATION_ERROR', { details: zodDetails(parsed.error) });
     const email = parsed.data.email.trim().toLowerCase();
-    const { data: user, error } = await supabase.from('users').select('*').eq('email', email).maybeSingle();
+    let { data: user, error } = await supabase.from('users').select('*').eq('email', email).maybeSingle();
     if (error) throw error;
-    const ok = user ? await verifyPassword(parsed.data.password, user.password_hash) : false;
+    let ok = user ? await verifyPassword(parsed.data.password, user.password_hash) : false;
+
+    // Company accounts made before the admin user existed: create the ADMIN user on first login.
+    if (!user) {
+      const { data: company, error: companyErr } = await supabase.from('companies').select('*').eq('email', email).maybeSingle();
+      if (companyErr) throw companyErr;
+      if (company && (await verifyPassword(parsed.data.password, company.password_hash))) {
+        const { data: created, error: createErr } = await supabase
+          .from('users')
+          .insert({
+            email,
+            password_hash: company.password_hash,
+            full_name: company.name,
+            role: 'ADMIN',
+            company_id: company.id,
+            email_verified: company.email_verified === true,
+          })
+          .select('*')
+          .single();
+        if (createErr) throw createErr;
+        user = created;
+        ok = true;
+      }
+    }
+
     if (!user || !ok) return sendError(res, 401, 'INVALID_CREDENTIALS', { message: 'Incorrect email or password' });
     if (user.is_active === false) return sendError(res, 403, 'ACCOUNT_DISABLED', { message: 'This account has been deactivated' });
     if (user.email_verified === false) {

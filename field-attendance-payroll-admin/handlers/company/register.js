@@ -77,6 +77,17 @@ export default async function handler(req, res) {
       .single();
     if (insertErr) throw insertErr;
 
+    // Web admin login reads the users table, so create the company ADMIN user too.
+    const { error: adminErr } = await supabase.from('users').insert({
+      email: lowerEmail,
+      password_hash: passwordHash,
+      full_name: company_name.trim(),
+      role: 'ADMIN',
+      company_id: company.id,
+      email_verified: false,
+    });
+    if (adminErr) console.error('[company/register] admin user:', adminErr.message);
+
     // Default leave types for the new company
     const leaveTypes = [
       { company_id: company.id, name: 'Casual Leave', code: 'CL', max_days_per_year: 12 },
