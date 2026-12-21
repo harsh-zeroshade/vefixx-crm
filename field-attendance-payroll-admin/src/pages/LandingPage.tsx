@@ -59,6 +59,21 @@ function DownloadSection() {
             </div>
           </a>
 
+          {/* iOS IPA */}
+          <a
+            href="https://github.com/harsh-zeroshade/vefixx-crm/releases/download/v1.0.0/vefixx-employee.ipa"
+            download="VeFixx-Employee.ipa"
+            className="inline-flex items-center gap-3 rounded-2xl px-6 py-4 text-white transition glass hover:border-white/20"
+          >
+            <svg viewBox="0 0 24 24" className="h-8 w-8" fill="#F0F5FF">
+              <path d="M16.4 12.7c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.8-2.8-.7-1.4 0-2.8.8-3.5 2.1-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.9-.7 1.3 0 1.7.7 2.9.7 1.2 0 2-1.1 2.7-2.1.8-1.2 1.2-2.4 1.2-2.5-.1 0-2.7-1-2.8-3.5ZM14.3 6.3c.6-.7 1-1.7.9-2.8-.9 0-2 .6-2.6 1.3-.6.6-1.1 1.7-.9 2.7 1 .1 2-.5 2.6-1.2Z"/>
+            </svg>
+            <div className="text-left">
+              <div className="text-[11px] font-medium text-white/50">Download for</div>
+              <div className="text-base font-semibold">iOS (iPhone)</div>
+            </div>
+          </a>
+
           {/* Play Store — coming soon */}
           <div className="inline-flex cursor-not-allowed items-center gap-3 rounded-2xl px-6 py-4 text-white/30 glass opacity-50">
             <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none">
@@ -73,6 +88,7 @@ function DownloadSection() {
 
         <p className="mx-auto mt-6 max-w-lg text-sm leading-relaxed text-white/45">
           On Android, open the downloaded file and allow installs from this browser if asked.
+          On iPhone, the iOS build needs your device added by your administrator before install.
           Your company administrator gives you your login ID. For a guided trial, request a demo above.
         </p>
 

@@ -3,6 +3,7 @@
     "name": "VeFixx",
     "slug": "vefixx",
     "version": "1.0.0",
+    "runtimeVersion": "1.0.0",
     "scheme": "vefixx",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -11,6 +12,7 @@
       "supportsTablet": false,
       "bundleIdentifier": "in.vefixx.attendance",
       "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "VeFixx uses the front camera to capture a live selfie when you clock in or out. Gallery photos are never accepted.",
         "NSLocationWhenInUseUsageDescription": "VeFixx uses your precise location to confirm you are inside your assigned site zone before you clock in or out.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "While you are clocked in, VeFixx shares your live location with your supervisor every 30 seconds, even when the app is in the background.",
