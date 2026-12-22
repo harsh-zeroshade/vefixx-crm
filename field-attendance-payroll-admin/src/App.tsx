@@ -3,6 +3,8 @@ import { useAuth } from './contexts/AuthContext';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import LandingPage  from './pages/LandingPage';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsConditions from './pages/TermsConditions';
 import Login        from './pages/Login';
 import Register     from './pages/Register';
 import SuperAdmin   from './pages/SuperAdmin';
@@ -12,6 +14,8 @@ import Sites        from './pages/Sites';
 import Tracking     from './pages/Tracking';
 import Attendance   from './pages/Attendance';
 import Leave        from './pages/Leave';
+import Projects     from './pages/Projects';
+import DailyTasks   from './pages/DailyTasks';
 import Payroll      from './pages/Payroll';
 import { Spinner }  from './components/ui';
 
@@ -65,6 +69,8 @@ export default function App() {
       <Route path="/"            element={<LandingPage />} />
       <Route path="/login"       element={<Login />} />
       <Route path="/register"    element={<Register />} />
+      <Route path="/privacy"     element={<PrivacyPolicy />} />
+      <Route path="/terms"       element={<TermsConditions />} />
       <Route path="/super-admin" element={<SuperAdmin />} />
 
       {/* ── Protected admin dashboard ── */}
@@ -80,6 +86,8 @@ export default function App() {
         <Route path="/tracking"    element={<Tracking />} />
         <Route path="/attendance"  element={<Attendance />} />
         <Route path="/leave"       element={<Leave />} />
+        <Route path="/projects"    element={<Projects />} />
+        <Route path="/daily-tasks" element={<DailyTasks />} />
         <Route path="/payroll"     element={<Payroll />} />
         <Route path="/employees"   element={<Employees />} />
       </Route>

@@ -12,6 +12,7 @@ import HomeScreen from '../screens/HomeScreen';
 import HistoryScreen from '../screens/HistoryScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import SelfieScreen from '../screens/SelfieScreen';
+import LeaveScreen from '../screens/LeaveScreen';
 import type { RootStackParamList, MainTabParamList } from './types';
 import { useShift } from '../context/ShiftContext';
 import { BrandLoader } from '../components/Loader';
@@ -58,6 +59,7 @@ function MainTabs() {
           const icons: Record<string, { active: keyof typeof Ionicons.glyphMap; inactive: keyof typeof Ionicons.glyphMap }> = {
             Home: { active: 'home', inactive: 'home-outline' },
             History: { active: 'calendar', inactive: 'calendar-outline' },
+            Leave: { active: 'calendar-clear', inactive: 'calendar-clear-outline' },
             Profile: { active: 'person-circle', inactive: 'person-circle-outline' },
           };
           const iconSet = icons[route.name] ?? icons.Home;
@@ -86,6 +88,7 @@ function MainTabs() {
     >
       <Tab.Screen name="Home" component={HomeScreen} options={{ tabBarLabel: 'Shift' }} />
       <Tab.Screen name="History" component={HistoryScreen} options={{ tabBarLabel: 'History' }} />
+      <Tab.Screen name="Leave" component={LeaveScreen} options={{ tabBarLabel: 'Leave' }} />
       <Tab.Screen name="Profile" component={ProfileScreen} options={{ tabBarLabel: 'Profile' }} />
     </Tab.Navigator>
   );

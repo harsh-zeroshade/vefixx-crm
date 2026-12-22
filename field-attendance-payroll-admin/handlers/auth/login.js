@@ -3,6 +3,7 @@ import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
 import { verifyPassword, signToken, publicUser } from '../../lib/api/auth.js';
 import { VerificationError, issueVerificationCode } from '../../lib/api/emailVerification.js';
+import { ParentVerificationError, issueParentCode, maskPhone } from '../../lib/api/parentVerification.js';
 
 const schema = z.object({
   email: z.string().min(3, 'Email is required'),
@@ -54,6 +55,19 @@ export default async function handler(req, res) {
       return sendError(res, 403, 'EMAIL_NOT_VERIFIED', {
         message: `Verify your email to continue. Enter the 6-digit code we sent to ${email}.`,
         email,
+      });
+    }
+    if (user.parent_verified === false) {
+      const masked = maskPhone(user.parent_phone || '');
+      try {
+        if (user.parent_phone) await issueParentCode(user.parent_phone, user.full_name);
+      } catch (error) {
+        if (!(error instanceof ParentVerificationError)) throw error;
+      }
+      return sendError(res, 403, 'PARENT_VERIFICATION_REQUIRED', {
+        message: `Enter the 6-digit OTP sent to your parent/guardian number ${masked}.`,
+        email,
+        parent_phone: masked,
       });
     }
     return res.status(200).json({ token: signToken(user), user: publicUser(user) });

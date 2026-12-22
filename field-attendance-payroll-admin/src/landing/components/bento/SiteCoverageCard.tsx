@@ -25,8 +25,8 @@ export default function SiteCoverageCard() {
 
   return (
     <div>
-      <div className="flex items-center gap-5">
-        <div className="relative h-28 w-28 shrink-0">
+      <div className="flex flex-col items-center gap-4 min-[420px]:flex-row min-[420px]:items-center sm:gap-5">
+        <div className="relative h-24 w-24 shrink-0 sm:h-28 sm:w-28">
           <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
             <defs>
               <linearGradient id="covGrad" x1="0" y1="0" x2="1" y2="1">

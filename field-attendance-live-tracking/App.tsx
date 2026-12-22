@@ -12,6 +12,7 @@ import './src/lib/tracking';
 
 import { AuthProvider } from './src/context/AuthContext';
 import { ShiftProvider } from './src/context/ShiftContext';
+import { LeaveProvider } from './src/context/LeaveContext';
 import RootNavigator from './src/navigation/RootNavigator';
 import { hydrateRuntimeConfig } from './src/lib/runtimeConfig';
 import { BrandLoader } from './src/components/Loader';
@@ -63,7 +64,9 @@ export default function App() {
         <Boot>
           <AuthProvider>
             <ShiftProvider>
-              <RootNavigator />
+              <LeaveProvider>
+                <RootNavigator />
+              </LeaveProvider>
             </ShiftProvider>
           </AuthProvider>
           <StatusBar style="light" />

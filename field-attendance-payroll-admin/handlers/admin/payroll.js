@@ -1,6 +1,7 @@
 import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed } from '../../lib/api/http.js';
 import { requireAuth } from '../../lib/api/auth.js';
+import { resolveCompanyId } from '../../lib/api/company.js';
 import { parseMonth, monthRange, calculateHourlyRate, todayDateString } from '../../lib/api/salary.js';
 import { round } from '../../lib/api/geo.js';
 
@@ -11,15 +12,18 @@ export default async function handler(req, res) {
     const admin = await requireAuth(req, res, ['ADMIN']);
     if (!admin) return;
 
+    const cid = await resolveCompanyId(admin);
+    if (!cid) return sendError(res, 400, 'NO_COMPANY', { message: 'No company assigned to this account.' });
+
     const month = String(req.query?.month || todayDateString().slice(0, 7));
     if (!parseMonth(month)) return sendError(res, 400, 'INVALID_MONTH', { message: 'month must be formatted as YYYY-MM' });
     const range = monthRange(month);
 
     const [usersRes, logsRes, activeRes, sitesRes] = await Promise.all([
-      supabase.from('users').select('id, full_name, email, employee_code, site_id, monthly_base_salary, standard_shift_hours, is_active').eq('role', 'EMPLOYEE').order('full_name', { ascending: true }),
-      supabase.from('attendance_logs').select('*').gte('work_date', range.start).lte('work_date', range.end).eq('status', 'COMPLETED').order('work_date', { ascending: true }).limit(3000),
-      supabase.from('attendance_logs').select('id, user_id, work_date').eq('status', 'PUNCHED_IN').gte('work_date', range.start).lte('work_date', range.end),
-      supabase.from('geofence_sites').select('id, name'),
+      supabase.from('users').select('id, full_name, email, employee_code, site_id, monthly_base_salary, standard_shift_hours, is_active').eq('role', 'EMPLOYEE').eq('company_id', cid).order('full_name', { ascending: true }),
+      supabase.from('attendance_logs').select('*').eq('company_id', cid).gte('work_date', range.start).lte('work_date', range.end).eq('status', 'COMPLETED').order('work_date', { ascending: true }).limit(3000),
+      supabase.from('attendance_logs').select('id, user_id, work_date').eq('company_id', cid).eq('status', 'PUNCHED_IN').gte('work_date', range.start).lte('work_date', range.end),
+      supabase.from('geofence_sites').select('id, name').eq('company_id', cid),
     ]);
     if (usersRes.error) throw usersRes.error;
     if (logsRes.error) throw logsRes.error;

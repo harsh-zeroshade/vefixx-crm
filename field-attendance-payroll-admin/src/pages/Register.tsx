@@ -35,11 +35,19 @@ export default function Register() {
     phone:        '',
     industry:     '',
     employee_count_estimate: 10,
+    age:          '',
+    parent_phone: '',
   });
   const [showPwd, setShowPwd] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string|null>(null);
-  const [step, setStep] = useState<'form'|'verify'|'done'>('form');
+  const [step, setStep] = useState<'form'|'parent'|'verify'|'done'>('form');
+  const [parentCode, setParentCode] = useState('');
+  const [parentVerifying, setParentVerifying] = useState(false);
+  const [parentResending, setParentResending] = useState(false);
+  const [parentNotice, setParentNotice] = useState<string|null>(null);
+  const [parentPhoneMasked, setParentPhoneMasked] = useState('');
+  const [parentCooldown, setParentCooldown] = useState(0);
   const [verifyEmail, setVerifyEmail] = useState('');
   const [code, setCode] = useState('');
   const [verifying, setVerifying] = useState(false);
@@ -53,6 +61,12 @@ export default function Register() {
     return () => window.clearInterval(timer);
   }, [cooldown > 0]);
 
+  useEffect(() => {
+    if (parentCooldown <= 0) return;
+    const timer = window.setInterval(() => setParentCooldown(c => (c <= 1 ? 0 : c - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, [parentCooldown > 0]);
+
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement|HTMLSelectElement>) =>
     setForm(f => ({ ...f, [k]: e.target.value }));
 
@@ -63,10 +77,57 @@ export default function Register() {
       setError('Company name, email and password are required.'); return;
     }
     if (form.password.length < 8) { setError('Password must be at least 8 characters.'); return; }
+    const ageNum = Number(form.age);
+    if (!form.age || !Number.isInteger(ageNum) || ageNum < 1 || ageNum > 120) {
+      setError('Enter your age (a whole number from 1 to 120).'); return;
+    }
+    if (ageNum < 18) {
+      const digits = form.parent_phone.replace(/\D/g, '');
+      if (digits.length < 10 || digits.length > 15) {
+        setError('Parent or guardian phone number is required for age under 18.'); return;
+      }
+    }
     setSubmitting(true);
     try {
-      await api('/api/company/register', { method:'POST', body: JSON.stringify(form), headers:{'Content-Type':'application/json'} });
+      const res = await api<{
+        parent_verification_required?: boolean;
+        parent_phone?: string | null;
+      }>('/api/company/register', {
+        method:'POST',
+        body: JSON.stringify({ ...form, age: ageNum }),
+        headers:{'Content-Type':'application/json'},
+      });
       setVerifyEmail(form.email.trim().toLowerCase());
+      setCode('');
+      setNotice(null);
+      if (res.parent_verification_required) {
+        setParentPhoneMasked(res.parent_phone ?? '');
+        setParentCode('');
+        setParentNotice(null);
+        setStep('parent');
+        setParentCooldown(45);
+      } else {
+        setStep('verify');
+        setCooldown(45);
+      }
+    } catch(err) {
+      setError(errorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleParentVerify = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!/^\d{6}$/.test(parentCode.trim())) { setError('Enter the 6-digit OTP sent to the parent number.'); return; }
+    setParentVerifying(true);
+    try {
+      await api('/api/auth/parent/verify', {
+        method: 'POST',
+        body: JSON.stringify({ email: verifyEmail, code: parentCode.trim() }),
+        headers: { 'Content-Type': 'application/json' },
+      });
       setCode('');
       setNotice(null);
       setStep('verify');
@@ -74,7 +135,26 @@ export default function Register() {
     } catch(err) {
       setError(errorMessage(err));
     } finally {
-      setSubmitting(false);
+      setParentVerifying(false);
+    }
+  };
+
+  const handleParentResend = async () => {
+    setError(null);
+    setParentNotice(null);
+    setParentResending(true);
+    try {
+      const res = await api<{ message?: string }>('/api/auth/parent/send', {
+        method: 'POST',
+        body: JSON.stringify({ email: verifyEmail }),
+        headers: { 'Content-Type': 'application/json' },
+      });
+      setParentNotice(res.message ?? 'We sent a new OTP to the parent number.');
+      setParentCooldown(45);
+    } catch(err) {
+      setError(errorMessage(err));
+    } finally {
+      setParentResending(false);
     }
   };
 
@@ -84,7 +164,14 @@ export default function Register() {
     if (!/^\d{6}$/.test(code.trim())) { setError('Enter the 6-digit code from your email.'); return; }
     setVerifying(true);
     try {
-      await endpoints.verifyEmail(verifyEmail, code.trim());
+      const verified = await endpoints.verifyEmail(verifyEmail, code.trim());
+      if ((verified as { parent_verification_required?: boolean }).parent_verification_required) {
+        setParentCode('');
+        setParentNotice(null);
+        setStep('parent');
+        setParentCooldown(45);
+        return;
+      }
       setStep('done');
       setTimeout(() => navigate('/login'), 2500);
     } catch(err) {
@@ -121,6 +208,67 @@ export default function Register() {
             </div>
             <h2 className="font-display text-xl font-semibold" style={{ color:'#F0F5FF' }}>Email verified!</h2>
             <p className="mt-2 text-sm" style={{ color:'#8AA3C0' }}>Your 14-day free trial has started. Redirecting to login…</p>
+          </div>
+        ) : step === 'parent' ? (
+          <div className="panel p-6 sm:p-8">
+            <div className="mb-6">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl" style={{ background:'rgba(251,191,36,0.12)', border:'1px solid rgba(251,191,36,0.3)' }}>
+                <Phone className="h-5 w-5" style={{ color:'#FBBF24' }} />
+              </div>
+              <h2 className="font-display text-2xl font-semibold" style={{ color:'#F0F5FF' }}>Parent / guardian consent</h2>
+              <p className="mt-1 text-sm" style={{ color:'#8AA3C0' }}>
+                You entered an age under 18. We sent a 6-digit OTP to the parent/guardian number{' '}
+                <span style={{ color:'#F0F5FF', fontWeight:600 }}>{parentPhoneMasked || 'saved for this account'}</span>.
+                Ask your parent or guardian for the OTP to continue.
+              </p>
+            </div>
+
+            <form onSubmit={handleParentVerify} className="space-y-4" noValidate>
+              <div>
+                <label className="label" htmlFor="parent-code">Parent OTP</label>
+                <input
+                  id="parent-code"
+                  className="field"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  placeholder="123456"
+                  style={{ letterSpacing: '0.5em', fontSize: 20, fontWeight: 700, textAlign: 'center', fontFamily: '"JetBrains Mono",monospace' }}
+                  value={parentCode}
+                  onChange={e => setParentCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                />
+              </div>
+
+              {error && (
+                <div className="flex items-start gap-2.5 rounded-xl px-3.5 py-3 text-[13px]" style={{ background:'rgba(248,113,113,0.08)', border:'1px solid rgba(248,113,113,0.3)', color:'#FCA5A5' }}>
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" style={{ color:'#F87171' }} />
+                  <span>{error}</span>
+                </div>
+              )}
+              {parentNotice && (
+                <div className="rounded-xl px-3.5 py-3 text-[13px]" style={{ background:'rgba(34,197,94,0.08)', border:'1px solid rgba(34,197,94,0.3)', color:'#86EFAC' }}>
+                  {parentNotice}
+                </div>
+              )}
+
+              <button type="submit" className="btn btn-primary h-12 w-full text-[15px]" disabled={parentVerifying || parentCode.length !== 6}>
+                {parentVerifying && <Spinner className="h-4 w-4" />}
+                {parentVerifying ? 'Verifying…' : 'Verify parent OTP'}
+                {!parentVerifying && <ArrowRight className="h-4 w-4" />}
+              </button>
+            </form>
+
+            <div className="mt-4 flex flex-col items-center gap-2 text-xs" style={{ color:'#546A85' }}>
+              <button
+                type="button"
+                onClick={handleParentResend}
+                disabled={parentResending || parentCooldown > 0}
+                className="font-semibold disabled:opacity-50"
+                style={{ color: '#3B82F6' }}
+              >
+                {parentResending ? 'Sending…' : parentCooldown > 0 ? `Resend OTP in ${parentCooldown}s` : 'Resend parent OTP'}
+              </button>
+            </div>
           </div>
         ) : step === 'verify' ? (
           <div className="panel p-8">
@@ -243,6 +391,42 @@ export default function Register() {
                 </div>
               </div>
 
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {/* Age */}
+                <div>
+                  <label className="label" htmlFor="signup-age">Your age</label>
+                  <input
+                    id="signup-age"
+                    className="field"
+                    type="number"
+                    min="1"
+                    max="120"
+                    placeholder="e.g. 24"
+                    value={form.age}
+                    onChange={set('age')}
+                  />
+                </div>
+                {/* Parent phone (only when under 18) */}
+                {form.age !== '' && Number(form.age) > 0 && Number(form.age) < 18 && (
+                  <div>
+                    <label className="label" htmlFor="signup-parent-phone">Parent / guardian phone</label>
+                    <div className="relative">
+                      <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#546A85' }} />
+                      <input
+                        id="signup-parent-phone"
+                        className="field pl-10"
+                        placeholder="+91 98000 00000"
+                        value={form.parent_phone}
+                        onChange={set('parent_phone')}
+                      />
+                    </div>
+                    <p className="mt-1.5 text-[11px]" style={{ color:'#FBBF24' }}>
+                      Under 18: a 6-digit OTP will be sent to this number for parent consent.
+                    </p>
+                  </div>
+                )}
+              </div>
+
               {/* Password */}
               <div>
                 <label className="label">Password</label>
@@ -269,6 +453,12 @@ export default function Register() {
               </button>
             </form>
 
+            <p className="mt-3 text-center text-[11px] leading-relaxed" style={{ color:'#546A85' }}>
+              By creating an account you agree to our{' '}
+              <Link to="/terms" className="font-semibold" style={{ color:'#8AA3C0' }}>Terms &amp; Conditions</Link>
+              {' '}and{' '}
+              <Link to="/privacy" className="font-semibold" style={{ color:'#8AA3C0' }}>Privacy Policy</Link>.
+            </p>
             <p className="mt-4 text-center text-xs" style={{ color:'#546A85' }}>
               Already have an account?{' '}
               <Link to="/login" className="font-semibold" style={{ color:'#3B82F6' }}>Sign in</Link>

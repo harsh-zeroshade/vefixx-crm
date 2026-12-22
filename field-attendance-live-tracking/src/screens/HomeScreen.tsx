@@ -134,7 +134,7 @@ export default function HomeScreen({ navigation }: Props) {
           >
             <LiveDot color={socketStateColor} size={7} active={socket.state === 'connected'} />
             <Text style={{ fontSize: font.xs, fontWeight: '600', color: colors.textMuted }}>
-              {socket.state === 'connected' ? 'Live' : socket.state === 'connecting' ? 'Connecting' : 'Offline'}
+              {socket.state === 'connected' ? 'Live' : socket.state === 'connecting' ? 'Connecting' : 'Cloud'}
             </Text>
           </View>
         </View>

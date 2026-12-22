@@ -46,7 +46,7 @@ export default function EventsCard() {
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex rounded-full border border-white/10 bg-white/[0.03] p-1">
           {(['shift', 'event'] as const).map((k) => (
             <button

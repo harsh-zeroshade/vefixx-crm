@@ -198,14 +198,14 @@ function StageVisual({ step, index }: { step: PipelineStep; index: number }) {
   const pct = Math.min(100, Math.max(8, numeric ? Math.round(parseFloat(numeric[0])) : 60));
 
   return (
-    <div className="grid gap-6 sm:grid-cols-12 sm:items-center">
+    <div className="grid gap-4 sm:grid-cols-12 sm:items-center sm:gap-6">
       <div className="sm:col-span-6">
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-volt/30 bg-volt/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-volt">
           <Icon className="h-3.5 w-3.5" />
           {step.kicker}
         </div>
         <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/40">{step.sample_label}</div>
-        <div className="mt-2 font-display text-3xl font-bold tracking-tight text-gradient sm:text-4xl">
+        <div className="mt-2 break-words font-display text-2xl font-bold tracking-tight text-gradient sm:text-4xl">
           {step.sample_value}
         </div>
         <div className="mt-3 flex items-center gap-2 font-mono text-[11px] text-white/45">
@@ -267,7 +267,7 @@ function PipelineTrack({
                 {i < active ? <Check className="h-3.5 w-3.5" /> : i + 1}
               </span>
               <span
-                className={`mt-2.5 max-w-[96px] font-mono text-[10px] uppercase leading-[1.3] tracking-[0.14em] transition-colors ${
+                className={`mt-2 max-w-full break-words px-0.5 text-center font-mono text-[8px] uppercase leading-[1.25] tracking-[0.06em] transition-colors sm:mt-2.5 sm:max-w-[96px] sm:text-[10px] sm:tracking-[0.14em] ${
                   i === active ? 'text-white' : 'text-white/35'
                 }`}
               >
@@ -471,14 +471,14 @@ export default function Walkthrough() {
 
           <div className="mt-10 space-y-5">
             {steps.map((s, i) => (
-              <div key={s.id} data-step-card className="relative pl-11">
+              <div key={s.id} data-step-card className="relative pl-9 sm:pl-11">
                 {i < steps.length - 1 && (
                   <span className="absolute bottom-[-20px] left-[15px] top-8 w-px bg-gradient-to-b from-volt/50 to-white/5" />
                 )}
                 <span className="absolute left-0 top-1 flex h-8 w-8 items-center justify-center rounded-full border border-volt/40 bg-volt/10 font-mono text-xs text-volt">
                   {i + 1}
                 </span>
-                <div className="glass rounded-3xl p-5">
+                <div className="glass overflow-hidden rounded-3xl p-4 sm:p-5">
                   <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">{s.kicker}</div>
                   <h3 className="mt-1 font-display text-xl font-semibold">{s.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-white/60">{s.description}</p>

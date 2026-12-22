@@ -62,6 +62,31 @@ export type PunchMode = 'in' | 'out';
 
 export type LoginField = 'email' | 'employee_id' | 'username';
 
+// ─── Leave ───────────────────────────────────────────────────────────────────
+
+export type LeaveType = 'sick' | 'casual' | 'earned' | 'unpaid' | 'other';
+
+export type LeaveStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
+
+export interface LeaveApplication {
+  id: string;
+  leaveType: LeaveType;
+  startDate: string; // YYYY-MM-DD
+  endDate: string;   // YYYY-MM-DD
+  totalDays: number;
+  reason: string;
+  status: LeaveStatus;
+  appliedAt: string; // ISO timestamp
+  reviewedAt?: string | null;
+  reviewerNote?: string | null;
+}
+
+export interface LeaveBalance {
+  sick: number;
+  casual: number;
+  earned: number;
+}
+
 export interface RuntimeConfig {
   baseUrl: string;
   socketPath: string;

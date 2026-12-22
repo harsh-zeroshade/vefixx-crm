@@ -20,15 +20,15 @@ export default function ConversionBanner() {
   };
 
   return (
-    <section id="demo" className="relative py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-5">
-        <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#07080d] px-6 py-20 text-center sm:px-12 sm:py-28">
+    <section id="demo" className="relative py-16 sm:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-5">
+        <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#07080d] px-4 py-16 text-center sm:px-12 sm:py-28">
           <HorizonCanvas />
           <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#07080d] to-transparent" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-[#07080d] via-[#07080d]/85 to-transparent" />
 
           <div className="relative z-10 mx-auto max-w-3xl">
-            <div className="inline-flex items-center gap-2 whitespace-nowrap rounded-full glass px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-volt sm:text-[11px] sm:tracking-[0.22em]">
+            <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full glass px-3 py-1.5 font-mono text-[9px] uppercase leading-relaxed tracking-[0.1em] text-volt sm:px-3.5 sm:text-[11px] sm:tracking-[0.22em]">
               <span className="h-1.5 w-1.5 rounded-full bg-volt animate-ping" />
               14-day free trial — no credit card
             </div>
@@ -37,7 +37,7 @@ export default function ConversionBanner() {
               as="h2"
               text="Bring your whole workforce into one live network"
               highlight={['network']}
-              className="mt-5 font-display text-[clamp(2.1rem,5.6vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.04em]"
+              className="mt-5 font-display text-[clamp(1.75rem,7vw,4.5rem)] font-bold leading-[1.05] tracking-[-0.04em] sm:leading-[1.02]"
             />
 
             <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/60 sm:text-lg">
@@ -68,7 +68,7 @@ export default function ConversionBanner() {
                 />
                 <button
                   type="submit"
-                  className="btn-volt inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold"
+                  className="btn-volt inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold sm:w-auto"
                 >
                   Start free trial <ArrowRight className="h-4 w-4" />
                 </button>

@@ -1,6 +1,7 @@
 import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed } from '../../lib/api/http.js';
 import { requireAuth } from '../../lib/api/auth.js';
+import { resolveCompanyId } from '../../lib/api/company.js';
 import { fetchUsersByIds, fetchSitesByIds } from '../../lib/api/enrich.js';
 import { calculateHaversineDistance, round } from '../../lib/api/geo.js';
 import { todayDateString } from '../../lib/api/salary.js';
@@ -12,6 +13,9 @@ export default async function handler(req, res) {
     const admin = await requireAuth(req, res, ['ADMIN']);
     if (!admin) return;
 
+    const cid = await resolveCompanyId(admin);
+    if (!cid) return sendError(res, 400, 'NO_COMPANY', { message: 'No company assigned to this account.' });
+
     const now = new Date();
     const startOfToday = `${todayDateString(now)}T00:00:00.000Z`;
 
@@ -19,6 +23,7 @@ export default async function handler(req, res) {
       .from('attendance_logs')
       .select('*')
       .eq('status', 'PUNCHED_IN')
+      .eq('company_id', cid)
       .order('punch_in_time', { ascending: false });
     if (activeErr) throw activeErr;
 

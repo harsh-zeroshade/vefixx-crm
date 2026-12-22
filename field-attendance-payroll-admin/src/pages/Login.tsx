@@ -5,7 +5,7 @@ import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, Shield, Sh
 import { Logo } from '../components/Layout';
 import { Spinner } from '../components/ui';
 import { useAuth } from '../contexts/AuthContext';
-import { ApiError, endpoints, errorMessage } from '../lib/api';
+import { api, ApiError, endpoints, errorMessage } from '../lib/api';
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -19,6 +19,7 @@ export default function Login() {
   const [error, setError]       = useState<string | null>(null);
   const [busy, setBusy]         = useState(false);
   const [verifyEmail, setVerifyEmail] = useState<string | null>(null);
+  const [verifyKind, setVerifyKind] = useState<'email' | 'parent'>('email');
   const [code, setCode]         = useState('');
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
@@ -46,8 +47,9 @@ export default function Login() {
       }
       navigate(from, { replace: true });
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'EMAIL_NOT_VERIFIED') {
+      if (err instanceof ApiError && (err.code === 'EMAIL_NOT_VERIFIED' || err.code === 'PARENT_VERIFICATION_REQUIRED')) {
         const body = err.body as { email?: string } | null;
+        setVerifyKind(err.code === 'PARENT_VERIFICATION_REQUIRED' ? 'parent' : 'email');
         setVerifyEmail(String(body?.email ?? email.trim().toLowerCase()));
         setCode('');
         setNotice(null);
@@ -64,10 +66,27 @@ export default function Login() {
     e.preventDefault();
     if (!verifyEmail) return;
     setError(null);
-    if (!/^\d{6}$/.test(code.trim())) { setError('Enter the 6-digit code from your email.'); return; }
+    if (!/^\d{6}$/.test(code.trim())) {
+      setError(verifyKind === 'parent' ? 'Enter the 6-digit parent OTP.' : 'Enter the 6-digit code from your email.');
+      return;
+    }
     setVerifying(true);
     try {
-      await endpoints.verifyEmail(verifyEmail, code.trim());
+      if (verifyKind === 'parent') {
+        await api('/api/auth/parent/verify', {
+          method: 'POST',
+          body: JSON.stringify({ email: verifyEmail, code: code.trim() }),
+        });
+      } else {
+        const verified = await endpoints.verifyEmail(verifyEmail, code.trim());
+        if ((verified as { parent_verification_required?: boolean }).parent_verification_required) {
+          setVerifyKind('parent');
+          setCode('');
+          setNotice(null);
+          setCooldown(45);
+          return;
+        }
+      }
       const u = await login(verifyEmail, password);
       if (u.role !== 'ADMIN') {
         setVerifyEmail(null);
@@ -88,8 +107,13 @@ export default function Login() {
     setNotice(null);
     setResending(true);
     try {
-      const res = await endpoints.sendVerificationCode(verifyEmail);
-      setNotice(res.message ?? 'We sent a new code to your email.');
+      const res = verifyKind === 'parent'
+        ? await api<{ message?: string }>('/api/auth/parent/send', {
+            method: 'POST',
+            body: JSON.stringify({ email: verifyEmail }),
+          })
+        : await endpoints.sendVerificationCode(verifyEmail);
+      setNotice(res.message ?? 'We sent a new code.');
       setCooldown(45);
     } catch (err) {
       setError(errorMessage(err));
@@ -273,13 +297,20 @@ export default function Login() {
               }}>
                 <ShieldCheck style={{ width: 18, height: 18, flexShrink: 0, marginTop: 1, color: '#3B82F6' }} />
                 <div style={{ fontSize: 13, lineHeight: 1.6, color: '#A8BDD4' }}>
-                  <div style={{ fontWeight: 600, color: '#F0F5FF', marginBottom: 2 }}>Verify your email</div>
-                  We sent a 6-digit code to <span style={{ color: '#F0F5FF', fontWeight: 600 }}>{verifyEmail}</span>. Enter it below to sign in.
+                  <div style={{ fontWeight: 600, color: '#F0F5FF', marginBottom: 2 }}>
+                    {verifyKind === 'parent' ? 'Parent / guardian consent' : 'Verify your email'}
+                  </div>
+                  {verifyKind === 'parent' ? (
+                    <>A 6-digit OTP was sent to the parent/guardian number saved for{' '}
+                    <span style={{ color: '#F0F5FF', fontWeight: 600 }}>{verifyEmail}</span>. Ask your parent or guardian for it to sign in.</>
+                  ) : (
+                    <>We sent a 6-digit code to <span style={{ color: '#F0F5FF', fontWeight: 600 }}>{verifyEmail}</span>. Enter it below to sign in.</>
+                  )}
                 </div>
               </div>
 
               <div>
-                <label className="label" htmlFor="login-code">Verification code</label>
+                <label className="label" htmlFor="login-code">{verifyKind === 'parent' ? 'Parent OTP' : 'Verification code'}</label>
                 <input
                   id="login-code"
                   className="field"

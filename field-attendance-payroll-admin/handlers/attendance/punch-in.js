@@ -61,6 +61,7 @@ export default async function handler(req, res) {
       .insert({
         user_id: user.id,
         site_id: site.id,
+        company_id: user.company_id ?? site.company_id ?? null,
         work_date: todayDateString(now),
         status: 'PUNCHED_IN',
         punch_in_time: now.toISOString(),

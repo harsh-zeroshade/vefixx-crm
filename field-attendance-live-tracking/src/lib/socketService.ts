@@ -118,6 +118,9 @@ async function persistQueue(): Promise<void> {
 
 let socket: SocketLike | null = null;
 let activeToken: string | null = null;
+// Hosted serverless APIs (Vercel) do not run a Socket.io server. On those hosts
+// we skip the socket handshake and send every ping over HTTPS right away.
+let httpOnly = false;
 
 function recordServerEvent(event: string, payload: unknown) {
   publish({
@@ -165,7 +168,7 @@ async function sendViaHttp(record: PingRecord): Promise<boolean> {
 }
 
 function send(record: PingRecord) {
-  if (!socket || !socket.connected) return false;
+  if (httpOnly || !socket || !socket.connected) return false;
 
   updatePing(record.id, { status: 'sent' });
   publish({ lastEmitAt: Date.now() });
@@ -204,11 +207,24 @@ function send(record: PingRecord) {
 }
 
 async function flushQueue() {
-  if (!queue.length || !socket?.connected) return;
+  if (!queue.length) return;
+  if (!httpOnly && !socket?.connected) return;
   const pending = [...queue];
   queue = [];
   await persistQueue();
-  pending.forEach((record) => send(record));
+  pending.forEach((record) => {
+    if (httpOnly) {
+      updatePing(record.id, { status: 'sent' });
+      void sendViaHttp(record).then((ok) => {
+        if (!ok) {
+          queue.push(record);
+          void persistQueue();
+        }
+      });
+    } else {
+      send(record);
+    }
+  });
 }
 
 export function connectSocket(): void {
@@ -216,6 +232,10 @@ export function connectSocket(): void {
   const token = authStore.accessToken;
   if (!token) return;
 
+  if (httpOnly && activeToken === token) {
+    publish({ state: 'connected', transport: 'live' });
+    return;
+  }
   if (socket && activeToken === token) {
     if (!socket.connected) socket.connect();
     return;
@@ -230,6 +250,16 @@ export function connectSocket(): void {
     publish({ state: 'disconnected', transport: 'live', error: 'No backend URL configured' });
     return;
   }
+
+  // Serverless hosts answer the REST API only — there is no Socket.io server.
+  if (/\.vercel\.app$/i.test(origin) || /\.onrender\.com$/i.test(origin) || /\.trycloudflare\.com$/i.test(origin)) {
+    httpOnly = true;
+    socket = null;
+    publish({ state: 'connected', transport: 'live', url: origin, error: null });
+    void loadQueue().then(() => flushQueue());
+    return;
+  }
+  httpOnly = false;
 
   publish({ state: 'connecting', transport: 'live', url: origin, error: null });
 
@@ -265,6 +295,7 @@ export function connectSocket(): void {
 }
 
 export function disconnectSocket(): void {
+  httpOnly = false;
   if (socket) {
     try {
       socket.disconnect();

@@ -2,11 +2,13 @@
 // The Hobby plan allows at most 12 functions per deployment, so every handler
 // lives in /handlers and is imported here with a static route table.
 import adminAttendanceLogs from '../handlers/admin/attendance-logs.js';
+import adminDailyTasks from '../handlers/admin/daily-tasks.js';
 import adminDashboard from '../handlers/admin/dashboard.js';
 import adminEmployees from '../handlers/admin/employees.js';
 import adminGeofenceAlerts from '../handlers/admin/geofence-alerts.js';
 import adminLiveLocations from '../handlers/admin/live-locations.js';
 import adminPayroll from '../handlers/admin/payroll.js';
+import adminProjects from '../handlers/admin/projects.js';
 import adminSimulatePing from '../handlers/admin/simulate-ping.js';
 import adminSites from '../handlers/admin/sites.js';
 import attendanceHistory from '../handlers/attendance/history.js';
@@ -16,6 +18,8 @@ import authEmailSend from '../handlers/auth/email/send.js';
 import authEmailVerify from '../handlers/auth/email/verify.js';
 import authLogin from '../handlers/auth/login.js';
 import authMe from '../handlers/auth/me.js';
+import authParentSend from '../handlers/auth/parent/send.js';
+import authParentVerify from '../handlers/auth/parent/verify.js';
 import authRegisterEmployee from '../handlers/auth/register-employee.js';
 import companyLogin from '../handlers/company/login.js';
 import companyRegister from '../handlers/company/register.js';
@@ -24,15 +28,20 @@ import health from '../handlers/health.js';
 import leaveRequests from '../handlers/leave/requests.js';
 import leaveReview from '../handlers/leave/review.js';
 import leaveTypes from '../handlers/leave/types.js';
+import leavesIndex from '../handlers/leaves/index.js';
+import leavesBalance from '../handlers/leaves/balance.js';
+import leavesCancel from '../handlers/leaves/cancel.js';
 import locationsPing from '../handlers/locations/ping.js';
 
 const routes = {
   'admin/attendance-logs': adminAttendanceLogs,
+  'admin/daily-tasks': adminDailyTasks,
   'admin/dashboard': adminDashboard,
   'admin/employees': adminEmployees,
   'admin/geofence-alerts': adminGeofenceAlerts,
   'admin/live-locations': adminLiveLocations,
   'admin/payroll': adminPayroll,
+  'admin/projects': adminProjects,
   'admin/simulate-ping': adminSimulatePing,
   'admin/sites': adminSites,
   'attendance/history': attendanceHistory,
@@ -42,6 +51,8 @@ const routes = {
   'auth/email/verify': authEmailVerify,
   'auth/login': authLogin,
   'auth/me': authMe,
+  'auth/parent/send': authParentSend,
+  'auth/parent/verify': authParentVerify,
   'auth/register-employee': authRegisterEmployee,
   'company/login': companyLogin,
   'company/register': companyRegister,
@@ -50,6 +61,8 @@ const routes = {
   'leave/requests': leaveRequests,
   'leave/review': leaveReview,
   'leave/types': leaveTypes,
+  leaves: leavesIndex,
+  'leaves/balance': leavesBalance,
   'locations/ping': locationsPing,
 };
 
@@ -66,7 +79,14 @@ function routeKey(req) {
 
 export default async function handler(req, res) {
   const key = routeKey(req).replace(/\/+$/, '');
-  const fn = routes[key];
+  let fn = routes[key];
+  if (!fn) {
+    const cancelMatch = key.match(/^leaves\/(\d+)\/cancel$/);
+    if (cancelMatch) {
+      req.leaveId = cancelMatch[1];
+      fn = leavesCancel;
+    }
+  }
   if (!fn) {
     return res.status(404).json({ error: 'NOT_FOUND', message: `API route not found: /api/${key}` });
   }

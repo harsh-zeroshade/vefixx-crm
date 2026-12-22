@@ -60,7 +60,7 @@ export default function SelfieScreen({ route, navigation }: Props) {
     if (capturing || !cameraRef.current) return;
     setCapturing(true);
     try {
-      const result = await cameraRef.current.takePictureAsync({ quality: 0.78, exif: false });
+      const result = await cameraRef.current.takePictureAsync({ quality: 0.5, exif: false });
       if (result) {
         setPhoto({ uri: result.uri, width: result.width, height: result.height, capturedAt: Date.now() });
       }

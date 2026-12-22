@@ -2,6 +2,7 @@ import { z } from 'zod';
 import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
 import { requireAuth } from '../../lib/api/auth.js';
+import { resolveCompanyId } from '../../lib/api/company.js';
 import { enrichLogs, enrichLog, fetchUsersByIds, fetchSitesByIds } from '../../lib/api/enrich.js';
 import { parseMonth, monthRange, computeSalaryBreakdown } from '../../lib/api/salary.js';
 import { round } from '../../lib/api/geo.js';
@@ -17,9 +18,12 @@ export default async function handler(req, res) {
     const admin = await requireAuth(req, res, ['ADMIN']);
     if (!admin) return;
 
+    const cid = await resolveCompanyId(admin);
+    if (!cid) return sendError(res, 400, 'NO_COMPANY', { message: 'No company assigned to this account.' });
+
     if (req.method === 'GET') {
       const { from, to, employee_id, site_id, status, month, limit } = req.query || {};
-      let query = supabase.from('attendance_logs').select('*').order('punch_in_time', { ascending: false });
+      let query = supabase.from('attendance_logs').select('*').eq('company_id', cid).order('punch_in_time', { ascending: false });
 
       if (month) {
         const range = monthRange(String(month));
@@ -45,7 +49,7 @@ export default async function handler(req, res) {
       if (!parsed.success) return sendError(res, 400, 'VALIDATION_ERROR', { details: zodDetails(parsed.error) });
       const { id, break_hours } = parsed.data;
 
-      const { data: log, error: logErr } = await supabase.from('attendance_logs').select('*').eq('id', id).maybeSingle();
+      const { data: log, error: logErr } = await supabase.from('attendance_logs').select('*').eq('id', id).eq('company_id', cid).maybeSingle();
       if (logErr) throw logErr;
       if (!log) return sendError(res, 404, 'LOG_NOT_FOUND', { message: 'Attendance log not found' });
 
@@ -65,7 +69,7 @@ export default async function handler(req, res) {
         updates.daily_earned_salary = breakdown.daily_earned_salary;
       }
 
-      const { data: updated, error: updateErr } = await supabase.from('attendance_logs').update(updates).eq('id', id).select('*').single();
+      const { data: updated, error: updateErr } = await supabase.from('attendance_logs').update(updates).eq('id', id).eq('company_id', cid).select('*').single();
       if (updateErr) throw updateErr;
       const [users, sites] = await Promise.all([fetchUsersByIds([updated.user_id]), fetchSitesByIds([updated.site_id])]);
       return res.status(200).json({ log: enrichLog(updated, users, sites) });
@@ -74,7 +78,7 @@ export default async function handler(req, res) {
     if (req.method === 'DELETE') {
       const id = Number(req.query?.id ?? req.body?.id);
       if (!Number.isInteger(id) || id <= 0) return sendError(res, 400, 'VALIDATION_ERROR', { message: 'A valid log id is required' });
-      const { error } = await supabase.from('attendance_logs').delete().eq('id', id);
+      const { error } = await supabase.from('attendance_logs').delete().eq('id', id).eq('company_id', cid);
       if (error) throw error;
       return res.status(200).json({ ok: true, id });
     }

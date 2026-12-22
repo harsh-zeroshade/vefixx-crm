@@ -218,6 +218,43 @@ export interface PayrollData {
   };
 }
 
+export type ProjectStatus = 'planning' | 'active' | 'on_hold' | 'completed';
+
+export interface Project {
+  id: number;
+  name: string;
+  code: string | null;
+  description: string | null;
+  site_id: number | null;
+  site_name?: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  status: ProjectStatus;
+  task_count?: number;
+  completed_task_count?: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export type DailyTaskStatus = 'pending' | 'in_progress' | 'completed';
+
+export interface DailyTask {
+  id: number;
+  project_id: number | null;
+  project_name?: string | null;
+  project_code?: string | null;
+  assigned_to: number | null;
+  employee_name?: string | null;
+  employee_code?: string | null;
+  title: string;
+  description: string | null;
+  task_date: string;
+  status: DailyTaskStatus;
+  completed_at: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface SimulateResult {
   simulated: boolean;
   mode: string;

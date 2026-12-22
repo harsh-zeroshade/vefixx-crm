@@ -4,6 +4,7 @@ import { z } from 'zod';
 import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
 import { requireAuth } from '../../lib/api/auth.js';
+import { resolveCompanyId } from '../../lib/api/company.js';
 import { evaluatePunchAttempt } from '../../lib/api/attendance-core.js';
 import { offsetCoordinate, calculateHaversineDistance, round } from '../../lib/api/geo.js';
 
@@ -23,19 +24,22 @@ export default async function handler(req, res) {
     const admin = await requireAuth(req, res, ['ADMIN']);
     if (!admin) return;
 
+    const cid = await resolveCompanyId(admin);
+    if (!cid) return sendError(res, 400, 'NO_COMPANY', { message: 'No company assigned to this account.' });
+
     const parsed = schema.safeParse(req.body || {});
     if (!parsed.success) return sendError(res, 400, 'VALIDATION_ERROR', { details: zodDetails(parsed.error) });
     const { user_id, mode } = parsed.data;
 
     const [activeRes, userRes] = await Promise.all([
-      supabase.from('attendance_logs').select('*').eq('user_id', user_id).eq('status', 'PUNCHED_IN').order('punch_in_time', { ascending: false }).limit(1).maybeSingle(),
-      supabase.from('users').select('*').eq('id', user_id).maybeSingle(),
+      supabase.from('attendance_logs').select('*').eq('user_id', user_id).eq('company_id', cid).eq('status', 'PUNCHED_IN').order('punch_in_time', { ascending: false }).limit(1).maybeSingle(),
+      supabase.from('users').select('*').eq('id', user_id).eq('company_id', cid).maybeSingle(),
     ]);
     if (activeRes.error) throw activeRes.error;
     if (userRes.error) throw userRes.error;
     const activeLog = activeRes.data;
     const user = userRes.data;
-    if (!user) return sendError(res, 404, 'EMPLOYEE_NOT_FOUND', { message: 'Employee not found' });
+    if (!user || user.role !== 'EMPLOYEE') return sendError(res, 404, 'EMPLOYEE_NOT_FOUND', { message: 'Employee not found' });
     if (!activeLog) return sendError(res, 409, 'NO_ACTIVE_SHIFT', { message: 'Employee is not currently punched in.' });
 
     const { data: site, error: siteErr } = await supabase.from('geofence_sites').select('*').eq('id', activeLog.site_id).maybeSingle();

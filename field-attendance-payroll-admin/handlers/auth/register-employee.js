@@ -2,6 +2,7 @@ import { z } from 'zod';
 import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
 import { requireAuth, hashPassword, publicUser } from '../../lib/api/auth.js';
+import { resolveCompanyId } from '../../lib/api/company.js';
 
 const schema = z.object({
   email: z.string().regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Enter a valid email address'),
@@ -22,6 +23,9 @@ export default async function handler(req, res) {
     const admin = await requireAuth(req, res, ['ADMIN']);
     if (!admin) return;
 
+    const cid = await resolveCompanyId(admin);
+    if (!cid) return sendError(res, 400, 'NO_COMPANY', { message: 'No company assigned to this account.' });
+
     const parsed = schema.safeParse(req.body || {});
     if (!parsed.success) return sendError(res, 400, 'VALIDATION_ERROR', { details: zodDetails(parsed.error) });
     const input = parsed.data;
@@ -32,7 +36,7 @@ export default async function handler(req, res) {
     if (existing) return sendError(res, 409, 'EMAIL_EXISTS', { message: 'A user with this email already exists' });
 
     if (input.site_id) {
-      const { data: site, error: siteErr } = await supabase.from('geofence_sites').select('id').eq('id', input.site_id).maybeSingle();
+      const { data: site, error: siteErr } = await supabase.from('geofence_sites').select('id').eq('id', input.site_id).eq('company_id', cid).maybeSingle();
       if (siteErr) throw siteErr;
       if (!site) return sendError(res, 400, 'SITE_NOT_FOUND', { message: 'The selected geofence site does not exist' });
     }
@@ -45,6 +49,7 @@ export default async function handler(req, res) {
         password_hash,
         full_name: input.full_name.trim(),
         role: input.role || 'EMPLOYEE',
+        company_id: cid,
         phone: input.phone || null,
         employee_code: input.employee_code || null,
         site_id: input.site_id || null,

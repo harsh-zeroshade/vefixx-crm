@@ -156,8 +156,7 @@ export default function Hero() {
         {/* Phase 1 — headline */}
         <div
           ref={introRef}
-          className="relative z-10 mx-auto flex h-full max-w-6xl flex-col items-center px-5 text-center"
-          style={{ justifyContent: 'center', paddingTop: 80, paddingBottom: 80 }}
+          className="relative z-10 mx-auto flex h-full max-w-6xl flex-col items-center justify-center px-4 pb-28 pt-24 text-center sm:px-5 sm:pb-20 sm:pt-20"
         >
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -214,7 +213,7 @@ export default function Hero() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 1.2, delay: 1.1 }}
-            className="no-scrollbar mt-8 flex w-full max-w-full flex-nowrap gap-2 overflow-x-auto px-2 sm:mt-12 sm:flex-wrap sm:justify-center sm:overflow-visible"
+            className="mt-6 flex w-full max-w-full flex-wrap justify-center gap-2 px-1 sm:mt-12 sm:gap-2.5"
           >
             {modules.length
               ? modules.map((m) => {
@@ -222,7 +221,7 @@ export default function Hero() {
                   return (
                     <span
                       key={m.id}
-                      className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/8 bg-white/[0.03] px-3 py-1.5 text-xs text-white/65"
+                      className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/8 bg-white/[0.03] px-2.5 py-1.5 text-[11px] text-white/65 sm:gap-2 sm:px-3 sm:text-xs"
                     >
                       <Icon className="h-3.5 w-3.5 text-volt" />
                       {m.name}
@@ -239,23 +238,23 @@ export default function Hero() {
         <div
           ref={netRef}
           style={{ opacity: 0 }}
-          className="absolute inset-0 z-10 flex flex-col items-center justify-center px-5 text-center"
+          className="absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center sm:px-5"
         >
           <div className="mb-5 inline-flex items-center gap-2.5 rounded-full glass px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.22em] text-volt">
             <span className="h-1.5 w-1.5 rounded-full bg-volt animate-ping" />
             Network online
           </div>
-          <h2 className="max-w-4xl font-display text-[clamp(2rem,5.4vw,5rem)] font-bold leading-[0.98] tracking-[-0.04em] drop-shadow-[0_4px_40px_rgba(5,5,7,0.95)]">
+          <h2 className="max-w-4xl font-display text-[clamp(1.7rem,6.8vw,5rem)] font-bold leading-[1.02] tracking-[-0.04em] drop-shadow-[0_4px_40px_rgba(5,5,7,0.95)] sm:leading-[0.98]">
             Every site. Every shift.
             <br />
             <span className="text-gradient">Every payout.</span> One network.
           </h2>
-          <div className="mt-8 grid grid-cols-3 gap-4 sm:mt-12 sm:gap-12">
+          <div className="mt-8 grid w-full max-w-lg grid-cols-3 gap-2 sm:mt-12 sm:max-w-none sm:gap-12">
             <div>
               <div className="font-display text-3xl font-bold sm:text-5xl">
                 <CountUp value={String(sites.length)} start={netOn} />
               </div>
-              <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-white/50 sm:text-xs">
+              <div className="mt-1 font-mono text-[9px] uppercase leading-tight tracking-[0.12em] text-white/50 sm:text-xs sm:tracking-[0.18em]">
                 Sites connected
               </div>
             </div>
@@ -263,7 +262,7 @@ export default function Hero() {
               <div className="font-display text-3xl font-bold text-gradient sm:text-5xl">
                 <CountUp value={totalIn.toLocaleString('en-IN')} start={netOn} />
               </div>
-              <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-white/50 sm:text-xs">
+              <div className="mt-1 font-mono text-[9px] uppercase leading-tight tracking-[0.12em] text-white/50 sm:text-xs sm:tracking-[0.18em]">
                 People on site
               </div>
             </div>
@@ -271,7 +270,7 @@ export default function Hero() {
               <div className="font-display text-3xl font-bold sm:text-5xl">
                 <CountUp value={`${coverage.toFixed(1)}%`} start={netOn} />
               </div>
-              <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-white/50 sm:text-xs">
+              <div className="mt-1 font-mono text-[9px] uppercase leading-tight tracking-[0.12em] text-white/50 sm:text-xs sm:tracking-[0.18em]">
                 Coverage live
               </div>
             </div>

@@ -55,7 +55,7 @@ export default function PayrollCard() {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-1">
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">Payout ticker</span>
         <span className="font-mono text-[10px] text-white/45">
           {paidCount} paid · {pendingCount} queued · {formatMoney(totalNet)}
@@ -112,8 +112,8 @@ export default function PayrollCard() {
 
           <div className="mt-4 space-y-2 text-xs">
             <Row label="Base pay" value={formatMoney(selected.base)} />
-            <div className="flex items-center justify-between gap-4">
-              <label htmlFor="ot-range" className="text-white/55">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              <label htmlFor="ot-range" className="min-w-0 text-white/55">
                 Overtime{' '}
                 <span className="font-mono text-white/35">
                   · {otHours}h × {formatMoney(rate)}/h

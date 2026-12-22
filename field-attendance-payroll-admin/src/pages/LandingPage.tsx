@@ -18,8 +18,8 @@ import { Smartphone } from 'lucide-react';
 /** App download section */
 function DownloadSection() {
   return (
-    <section id="download" className="py-20 sm:py-28">
-      <div className="mx-auto max-w-4xl px-5 text-center">
+    <section id="download" className="py-16 sm:py-28">
+      <div className="mx-auto max-w-4xl px-4 text-center sm:px-5">
         <div
           className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.2em] mb-6"
           style={{ background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.25)', color: '#3B82F6' }}
@@ -42,12 +42,12 @@ function DownloadSection() {
         </p>
 
         {/* Download buttons */}
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:gap-4">
           {/* Android APK */}
           <a
             href="https://github.com/harsh-zeroshade/vefixx-crm/releases/download/v1.0.0/vefixx-employee.apk"
             download="VeFixx-Employee.apk"
-            className="inline-flex items-center gap-3 rounded-2xl px-6 py-4 text-white transition glass hover:border-white/20"
+            className="inline-flex w-full max-w-xs items-center justify-center gap-3 rounded-2xl px-5 py-4 text-white transition glass hover:border-white/20 sm:w-auto sm:max-w-none sm:px-6"
           >
             <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none">
               <path d="M6 17.5A9 9 0 1 1 18 17.5" stroke="#22C55E" strokeWidth="1.5" strokeLinecap="round"/>
@@ -63,7 +63,7 @@ function DownloadSection() {
           <a
             href="https://github.com/harsh-zeroshade/vefixx-crm/releases/download/v1.0.0/vefixx-employee.ipa"
             download="VeFixx-Employee.ipa"
-            className="inline-flex items-center gap-3 rounded-2xl px-6 py-4 text-white transition glass hover:border-white/20"
+            className="inline-flex w-full max-w-xs items-center justify-center gap-3 rounded-2xl px-5 py-4 text-white transition glass hover:border-white/20 sm:w-auto sm:max-w-none sm:px-6"
           >
             <svg viewBox="0 0 24 24" className="h-8 w-8" fill="#F0F5FF">
               <path d="M16.4 12.7c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.8-2.8-.7-1.4 0-2.8.8-3.5 2.1-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.9-.7 1.3 0 1.7.7 2.9.7 1.2 0 2-1.1 2.7-2.1.8-1.2 1.2-2.4 1.2-2.5-.1 0-2.7-1-2.8-3.5ZM14.3 6.3c.6-.7 1-1.7.9-2.8-.9 0-2 .6-2.6 1.3-.6.6-1.1 1.7-.9 2.7 1 .1 2-.5 2.6-1.2Z"/>
@@ -75,7 +75,7 @@ function DownloadSection() {
           </a>
 
           {/* Play Store — coming soon */}
-          <div className="inline-flex cursor-not-allowed items-center gap-3 rounded-2xl px-6 py-4 text-white/30 glass opacity-50">
+          <div className="inline-flex w-full max-w-xs cursor-not-allowed items-center justify-center gap-3 rounded-2xl px-5 py-4 text-white/30 glass opacity-50 sm:w-auto sm:max-w-none sm:px-6">
             <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none">
               <path d="M5 3l14 9-14 9V3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
             </svg>
@@ -93,7 +93,7 @@ function DownloadSection() {
         </p>
 
         {/* Feature chips */}
-        <div className="mx-auto mt-10 grid max-w-2xl grid-cols-2 gap-3 text-left sm:grid-cols-3">
+        <div className="mx-auto mt-8 grid max-w-2xl grid-cols-1 gap-2.5 text-left min-[420px]:grid-cols-2 sm:mt-10 sm:grid-cols-3 sm:gap-3">
           {['Selfie clock-in / out', 'Geofence verification', 'Live GPS tracking', 'Offline support', 'Payslip viewer', 'Leave requests'].map(f => (
             <div key={f} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 glass">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-volt" />
@@ -109,7 +109,7 @@ function DownloadSection() {
 export default function LandingPage() {
   return (
     <AppProvider>
-      <div className="relative min-h-screen bg-obsidian text-ink">
+      <div className="relative min-h-screen overflow-x-hidden bg-obsidian text-ink">
         <Navbar />
         <main>
           <Hero />

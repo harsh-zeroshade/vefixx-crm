@@ -26,7 +26,7 @@ export default function Navbar() {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-3 z-50 px-4 sm:top-4">
+    <header className="fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-4">
       <motion.nav
         initial={{ y: -28, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -37,7 +37,7 @@ export default function Navbar() {
             : 'border border-white/8 bg-white/[0.035] backdrop-blur-md'
         }`}
       >
-        <a href="#top" className="flex items-center gap-2.5 pl-2" aria-label="VeFixx home">
+        <a href="#top" className="flex min-w-0 items-center gap-2 pl-1.5 sm:gap-2.5 sm:pl-2" aria-label="VeFixx home">
           <Logo />
           <span className="font-display text-lg font-bold tracking-tight">VeFixx</span>
         </a>

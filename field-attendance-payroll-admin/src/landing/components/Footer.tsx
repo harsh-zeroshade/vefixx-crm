@@ -4,16 +4,16 @@ import { useApp } from '../context/AppContext';
 export default function Footer() {
   const { landing, focusModule, openInfo } = useApp();
   const modules = landing?.modules ?? [];
-  const legal: { label: string; slug: string }[] = [
-    { label: 'Privacy Policy', slug: 'privacy' },
-    { label: 'Terms of Service', slug: 'terms' },
+  const legal: { label: string; slug: string; href?: string }[] = [
+    { label: 'Privacy Policy', slug: 'privacy', href: '/privacy' },
+    { label: 'Terms & Conditions', slug: 'terms', href: '/terms' },
     { label: 'Security', slug: 'security' },
     { label: 'Support', slug: 'support' },
   ];
 
   return (
     <footer className="relative border-t border-white/8 bg-[#040406]">
-      <div className="mx-auto max-w-7xl px-5 py-16">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-5 sm:py-16">
         <div className="grid gap-10 md:grid-cols-12">
 
           {/* Brand */}
@@ -68,13 +68,19 @@ export default function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm">
               {legal.map((l) => (
                 <li key={l.slug}>
-                  <button
-                    type="button"
-                    onClick={() => openInfo(l.slug)}
-                    className="text-white/60 transition-colors hover:text-white"
-                  >
-                    {l.label}
-                  </button>
+                  {l.href ? (
+                    <a href={l.href} className="text-white/60 transition-colors hover:text-white">
+                      {l.label}
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openInfo(l.slug)}
+                      className="text-white/60 transition-colors hover:text-white"
+                    >
+                      {l.label}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>

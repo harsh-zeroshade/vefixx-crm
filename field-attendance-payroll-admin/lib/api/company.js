@@ -5,11 +5,23 @@ export async function resolveCompanyId(user) {
   if (!user) return null;
   const { data: row, error } = await supabase
     .from('users')
-    .select('company_id, email, role')
+    .select('company_id, email, role, site_id')
     .eq('id', user.id)
     .maybeSingle();
   if (error) throw error;
   if (row?.company_id) return row.company_id;
+
+  // Employee rows created before company_id was stored: use the company of the assigned site.
+  if (row?.site_id) {
+    const { data: site, error: siteErr } = await supabase
+      .from('geofence_sites')
+      .select('company_id')
+      .eq('id', row.site_id)
+      .maybeSingle();
+    if (siteErr) throw siteErr;
+    if (site?.company_id) return site.company_id;
+  }
+
   // Old admin accounts made before company_id was stored on users.
   if (row?.role === 'ADMIN' || user.role === 'ADMIN') {
     const { data: company, error: companyErr } = await supabase

@@ -55,6 +55,9 @@ export default async function handler(req, res) {
     if (user.is_active === false) {
       return sendError(res, 403, 'ACCOUNT_DISABLED', { message: 'This account has been deactivated' });
     }
+    if (user.parent_verified === false) {
+      return res.status(200).json({ verified: true, type: 'user', email, parent_verification_required: true });
+    }
     return res.status(200).json({
       verified: true,
       type: 'user',

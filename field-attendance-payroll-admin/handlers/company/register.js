@@ -3,6 +3,13 @@ import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
 import { hashPassword } from '../../lib/api/auth.js';
 import { VerificationError, issueVerificationCode } from '../../lib/api/emailVerification.js';
+import {
+  ParentVerificationError,
+  isValidPhone,
+  issueParentCode,
+  maskPhone,
+  normalizePhone,
+} from '../../lib/api/parentVerification.js';
 
 const schema = z.object({
   company_name: z.string().min(2).max(100),
@@ -11,6 +18,8 @@ const schema = z.object({
   phone: z.string().max(20).optional(),
   industry: z.string().max(60).optional(),
   employee_count_estimate: z.coerce.number().int().min(1).max(10000).optional(),
+  age: z.coerce.number().int('Age must be a whole number').min(1, 'Age must be at least 1').max(120, 'Age must be 120 or less').optional(),
+  parent_phone: z.string().max(20).optional().nullable(),
 });
 
 function slugify(text) {
@@ -31,8 +40,16 @@ export default async function handler(req, res) {
     if (!parsed.success) {
       return sendError(res, 400, 'VALIDATION_ERROR', { details: zodDetails(parsed.error) });
     }
-    const { company_name, email, password, phone, industry } = parsed.data;
+    const { company_name, email, password, phone, industry, age } = parsed.data;
     const lowerEmail = email.trim().toLowerCase();
+    const needsParent = typeof age === 'number' && age < 18;
+    if (needsParent && !isValidPhone(parsed.data.parent_phone)) {
+      return sendError(res, 400, 'PARENT_PHONE_REQUIRED', {
+        message: 'A parent or guardian phone number is required when the signup age is under 18.',
+      });
+    }
+    const parentPhone = needsParent ? normalizePhone(parsed.data.parent_phone) : null;
+    const parentVerified = !needsParent;
 
     const { data: existing, error: existingErr } = await supabase
       .from('companies')
@@ -72,6 +89,9 @@ export default async function handler(req, res) {
         trial_ends_at: trialEndsAt,
         plan_expires_at: trialEndsAt,
         email_verified: false,
+        age: typeof age === 'number' ? age : null,
+        parent_phone: parentPhone,
+        parent_verified: parentVerified,
       })
       .select('id, name, slug, email, phone, industry, plan_id, trial_ends_at, is_active, created_at')
       .single();
@@ -85,6 +105,9 @@ export default async function handler(req, res) {
       role: 'ADMIN',
       company_id: company.id,
       email_verified: false,
+      age: typeof age === 'number' ? age : null,
+      parent_phone: parentPhone,
+      parent_verified: parentVerified,
     });
     if (adminErr) console.error('[company/register] admin user:', adminErr.message);
 
@@ -108,10 +131,27 @@ export default async function handler(req, res) {
       if (!(error instanceof VerificationError)) throw error;
     }
 
+    let parentVerificationSent = false;
+    let parentPhoneMasked = null;
+    if (needsParent && parentPhone) {
+      parentPhoneMasked = maskPhone(parentPhone);
+      try {
+        const parentIssued = await issueParentCode(parentPhone, company_name.trim());
+        parentVerificationSent = parentIssued.sent;
+      } catch (error) {
+        if (!(error instanceof ParentVerificationError)) throw error;
+      }
+    }
+
     return res.status(201).json({
-      message: 'Company registered successfully. Check your email for the 6-digit verification code.',
+      message: needsParent
+        ? 'Company registered. Verify the parent/guardian OTP to continue.'
+        : 'Company registered successfully. Check your email for the 6-digit verification code.',
       verification_required: true,
       verification_sent: verificationSent,
+      parent_verification_required: needsParent,
+      parent_verification_sent: parentVerificationSent,
+      parent_phone: parentPhoneMasked,
       company: {
         id: company.id,
         name: company.name,

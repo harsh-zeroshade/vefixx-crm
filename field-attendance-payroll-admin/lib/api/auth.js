@@ -61,7 +61,7 @@ export async function getAuthUser(req) {
   }
   const { data: user, error } = await supabase
     .from('users')
-    .select('id, email, full_name, role, phone, employee_code, site_id, monthly_base_salary, standard_shift_hours, is_active, created_at')
+    .select('id, email, full_name, role, phone, employee_code, site_id, company_id, monthly_base_salary, standard_shift_hours, is_active, email_verified, parent_verified, created_at')
     .eq('id', payload.sub)
     .maybeSingle();
   if (error) return { error: 'AUTH_LOOKUP_FAILED', status: 500, message: error.message };

@@ -36,11 +36,12 @@ export function validateGpsPayload(fields = {}) {
   };
 }
 
-export async function logGeofenceAlert({ userId, siteId, lat, lng, distanceMeters, allowedRadius, reason, gpsAccuracy }) {
+export async function logGeofenceAlert({ userId, siteId, lat, lng, distanceMeters, allowedRadius, reason, gpsAccuracy, companyId }) {
   try {
     await supabase.from('geofence_alerts').insert({
       user_id: userId,
       site_id: siteId ?? null,
+      company_id: companyId ?? null,
       lat: lat ?? null,
       lng: lng ?? null,
       distance_meters: distanceMeters ?? null,
@@ -61,6 +62,7 @@ export async function logGeofenceAlert({ userId, siteId, lat, lng, distanceMeter
  *   4. distance > allowed_radius     -> 403 OUT_OF_GEOFENCE { distance_meters, allowed_radius }
  */
 export async function evaluatePunchAttempt({ user, site, gps }) {
+  const companyId = user?.company_id ?? site?.company_id ?? null;
   const distanceToSite = site
     ? round(calculateHaversineDistance(gps.lat, gps.lng, Number(site.latitude), Number(site.longitude)), 2)
     : null;
@@ -75,6 +77,7 @@ export async function evaluatePunchAttempt({ user, site, gps }) {
       allowedRadius: site?.allowed_radius_meters ?? null,
       reason: 'MOCKED_LOCATION',
       gpsAccuracy: gps.accuracy,
+      companyId,
     });
     return {
       ok: false,
@@ -96,6 +99,7 @@ export async function evaluatePunchAttempt({ user, site, gps }) {
       allowedRadius: site?.allowed_radius_meters ?? null,
       reason: 'LOW_GPS_ACCURACY',
       gpsAccuracy: gps.accuracy,
+      companyId,
     });
     return {
       ok: false,
@@ -127,6 +131,7 @@ export async function evaluatePunchAttempt({ user, site, gps }) {
       allowedRadius: site.allowed_radius_meters,
       reason: 'OUT_OF_GEOFENCE',
       gpsAccuracy: gps.accuracy,
+      companyId,
     });
     return {
       ok: false,

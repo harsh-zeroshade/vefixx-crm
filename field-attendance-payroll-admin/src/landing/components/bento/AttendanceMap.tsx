@@ -26,7 +26,7 @@ export default function AttendanceMap() {
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
         <div className="inline-flex rounded-full border border-white/10 bg-white/[0.03] p-1">
           {(['checkin', 'coverage'] as const).map((m) => (
             <button
@@ -48,7 +48,7 @@ export default function AttendanceMap() {
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
+        <div className="flex min-w-0 items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-white/45 sm:text-[10px] sm:tracking-[0.18em]">
           <span className="h-1.5 w-1.5 rounded-full bg-volt animate-ping" />
           Live · geo-fence verified
         </div>
@@ -198,7 +198,7 @@ export default function AttendanceMap() {
       </div>
 
       {active && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/8 bg-white/[0.03] px-4 py-3">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/8 bg-white/[0.03] px-3.5 py-3 sm:px-4">
           <div className="flex min-w-0 items-center gap-3">
             <span className="h-2 w-2 shrink-0 rounded-full bg-volt animate-pulse" />
             <div className="min-w-0">
@@ -211,7 +211,7 @@ export default function AttendanceMap() {
               <div className="font-mono text-[11px] text-white/45">Last ping {timeAgo(active.last_ping)}</div>
             </div>
           </div>
-          <div className="flex items-center gap-5">
+          <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-start sm:gap-5">
             <div>
               <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">On site</div>
               <div className="font-display text-sm font-semibold">
@@ -219,7 +219,7 @@ export default function AttendanceMap() {
                 <span className="text-white/40">/{active.required}</span>
               </div>
             </div>
-            <div className="w-28">
+            <div className="w-28 min-w-0 flex-1 sm:w-28 sm:flex-none">
               <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
                 <span>Coverage</span>
                 <span className="text-white/70">{pct}%</span>

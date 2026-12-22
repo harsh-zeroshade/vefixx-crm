@@ -21,6 +21,8 @@ export default defineConfig(async ({ mode }) => {
 
   return {
     plugins,
+    // Use relative base so the built app works when loaded from file:// in Electron
+    base: process.env.ELECTRON_BUILD ? './' : '/',
     server: {
       host: true,
       allowedHosts: true as const,

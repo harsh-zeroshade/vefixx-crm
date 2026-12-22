@@ -1,7 +1,8 @@
 import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed } from '../../lib/api/http.js';
 import { requireAuth } from '../../lib/api/auth.js';
-import { enrichLogs, enrichAlerts, fetchUsersByIds, fetchSitesByIds } from '../../lib/api/enrich.js';
+import { resolveCompanyId } from '../../lib/api/company.js';
+import { enrichLogs, enrichAlerts } from '../../lib/api/enrich.js';
 import { calculateHaversineDistance, round } from '../../lib/api/geo.js';
 import { getWorkingDaysInMonth, calculateHourlyRate, todayDateString } from '../../lib/api/salary.js';
 
@@ -12,6 +13,9 @@ export default async function handler(req, res) {
     const admin = await requireAuth(req, res, ['ADMIN']);
     if (!admin) return;
 
+    const cid = await resolveCompanyId(admin);
+    if (!cid) return sendError(res, 400, 'NO_COMPANY', { message: 'No company assigned to this account.' });
+
     const now = new Date();
     const today = todayDateString(now);
     const startOfToday = `${today}T00:00:00.000Z`;
@@ -19,16 +23,15 @@ export default async function handler(req, res) {
     const monthStart = `${month}-01`;
     const workingDays = getWorkingDaysInMonth(now.getUTCFullYear(), now.getUTCMonth() + 1);
 
-    const [usersRes, activeRes, alertsRes, todayLogsRes, monthLogsRes, sitesRes, pingsRes] = await Promise.all([
-      supabase.from('users').select('id, full_name, email, employee_code, site_id, monthly_base_salary, standard_shift_hours, is_active').eq('role', 'EMPLOYEE'),
-      supabase.from('attendance_logs').select('*').eq('status', 'PUNCHED_IN').order('punch_in_time', { ascending: false }),
-      supabase.from('geofence_alerts').select('*').gte('created_at', startOfToday).order('created_at', { ascending: false }).limit(100),
-      supabase.from('attendance_logs').select('*').eq('work_date', today).order('punch_in_time', { ascending: false }),
-      supabase.from('attendance_logs').select('user_id, daily_earned_salary, status, net_working_hours').gte('work_date', monthStart).lte('work_date', today).eq('status', 'COMPLETED').limit(3000),
-      supabase.from('geofence_sites').select('*').order('name', { ascending: true }),
-      supabase.from('location_pings').select('*').gte('recorded_at', startOfToday).order('recorded_at', { ascending: true }).limit(3000),
+    const [usersRes, activeRes, alertsRes, todayLogsRes, monthLogsRes, sitesRes] = await Promise.all([
+      supabase.from('users').select('id, full_name, email, employee_code, site_id, monthly_base_salary, standard_shift_hours, is_active').eq('role', 'EMPLOYEE').eq('company_id', cid),
+      supabase.from('attendance_logs').select('*').eq('status', 'PUNCHED_IN').eq('company_id', cid).order('punch_in_time', { ascending: false }),
+      supabase.from('geofence_alerts').select('*').eq('company_id', cid).gte('created_at', startOfToday).order('created_at', { ascending: false }).limit(100),
+      supabase.from('attendance_logs').select('*').eq('company_id', cid).eq('work_date', today).order('punch_in_time', { ascending: false }),
+      supabase.from('attendance_logs').select('user_id, daily_earned_salary, status, net_working_hours').eq('company_id', cid).gte('work_date', monthStart).lte('work_date', today).eq('status', 'COMPLETED').limit(3000),
+      supabase.from('geofence_sites').select('*').eq('company_id', cid).order('name', { ascending: true }),
     ]);
-    for (const r of [usersRes, activeRes, alertsRes, todayLogsRes, monthLogsRes, sitesRes, pingsRes]) {
+    for (const r of [usersRes, activeRes, alertsRes, todayLogsRes, monthLogsRes, sitesRes]) {
       if (r.error) throw r.error;
     }
 
@@ -37,7 +40,20 @@ export default async function handler(req, res) {
     const todayLogs = todayLogsRes.data || [];
     const sites = sitesRes.data || [];
     const alerts = alertsRes.data || [];
-    const pings = pingsRes.data || [];
+    const employeeIds = employees.map((u) => u.id);
+    let pings = [];
+    if (employeeIds.length) {
+      const pingsRes = await supabase
+        .from('location_pings')
+        .select('*')
+        .in('user_id', employeeIds)
+        .gte('recorded_at', startOfToday)
+        .order('recorded_at', { ascending: true })
+        .limit(3000);
+      if (pingsRes.error) throw pingsRes.error;
+      pings = pingsRes.data || [];
+    }
+
     const userMap = new Map(employees.map((u) => [u.id, u]));
     const siteMap = new Map(sites.map((s) => [s.id, s]));
     const activeStaff = employees.filter((u) => u.is_active !== false);

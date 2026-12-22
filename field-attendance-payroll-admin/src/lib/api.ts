@@ -1,9 +1,13 @@
 import type {
   AttendanceLog,
+  DailyTask,
+  DailyTaskStatus,
   DashboardData,
   GeofenceAlert,
   LiveLocationsResponse,
   PayrollData,
+  Project,
+  ProjectStatus,
   SimulateResult,
   Site,
   User,
@@ -123,6 +127,27 @@ export interface EmployeeUpdatePayload {
   is_active?: boolean;
 }
 
+export interface ProjectPayload {
+  id?: number;
+  name: string;
+  code?: string | null;
+  description?: string | null;
+  site_id?: number | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  status?: ProjectStatus;
+}
+
+export interface DailyTaskPayload {
+  id?: number;
+  title: string;
+  description?: string | null;
+  project_id?: number | null;
+  assigned_to?: number | null;
+  task_date?: string | null;
+  status?: DailyTaskStatus;
+}
+
 export interface VerifyEmailResponse {
   verified: boolean;
   type: 'user' | 'company';
@@ -182,6 +207,27 @@ export const endpoints = {
     api<{ log: AttendanceLog }>('/api/admin/attendance-logs', { method: 'PUT', body: JSON.stringify(payload) }),
   deleteAttendanceLog: (id: number) =>
     api<{ ok: boolean }>(`/api/admin/attendance-logs?id=${id}`, { method: 'DELETE' }),
+
+  listProjects: () => api<{ projects: Project[] }>('/api/admin/projects'),
+  createProject: (payload: ProjectPayload) =>
+    api<{ project: Project; projects: Project[] }>('/api/admin/projects', { method: 'POST', body: JSON.stringify(payload) }),
+  updateProject: (payload: ProjectPayload & { id: number }) =>
+    api<{ project: Project; projects: Project[] }>('/api/admin/projects', { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteProject: (id: number) => api<{ ok: boolean }>(`/api/admin/projects?id=${id}`, { method: 'DELETE' }),
+
+  listDailyTasks: (params: Record<string, string | number | undefined> = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+    });
+    const q = qs.toString();
+    return api<{ tasks: DailyTask[] }>(`/api/admin/daily-tasks${q ? `?${q}` : ''}`);
+  },
+  createDailyTask: (payload: DailyTaskPayload) =>
+    api<{ task: DailyTask; tasks: DailyTask[] }>('/api/admin/daily-tasks', { method: 'POST', body: JSON.stringify(payload) }),
+  updateDailyTask: (payload: Partial<DailyTaskPayload> & { id: number }) =>
+    api<{ task: DailyTask; tasks: DailyTask[] }>('/api/admin/daily-tasks', { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteDailyTask: (id: number) => api<{ ok: boolean }>(`/api/admin/daily-tasks?id=${id}`, { method: 'DELETE' }),
 
   payroll: (month: string) => api<PayrollData>(`/api/admin/payroll?month=${encodeURIComponent(month)}`),
   geofenceAlerts: (limit = 50, scope: 'today' | 'all' = 'all') =>

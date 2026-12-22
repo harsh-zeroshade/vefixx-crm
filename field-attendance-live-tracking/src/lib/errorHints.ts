@@ -16,6 +16,8 @@ const CODE_HINTS: Record<string, string> = {
     'A fake GPS / mock location provider is active. Turn off mock location apps and retry.',
   LOW_GPS_ACCURACY:
     'Your GPS reading is too coarse. Step outdoors and wait for a stronger signal.',
+  GPS_ACCURACY_TOO_LOW:
+    'Your GPS reading is too coarse. Step outdoors and wait for a stronger signal.',
   ALREADY_PUNCHED_IN: 'You already have an active shift. Punch out before starting a new one.',
   NOT_PUNCHED_IN: 'There is no active shift to close.',
   SELFIE_REQUIRED: 'A live selfie is mandatory for every punch.',

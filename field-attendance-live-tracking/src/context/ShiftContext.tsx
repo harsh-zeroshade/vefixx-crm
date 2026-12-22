@@ -25,6 +25,7 @@ import { toLocalDateKey } from '../lib/format';
 import { MAX_ACCEPTABLE_ACCURACY_M, MAX_ACCEPTABLE_ACCURACY_WEB_M } from '../lib/config';
 import { STORAGE_KEYS, storageDelete, storageGet, storageSet } from '../lib/storage';
 import { isWeb } from '../lib/runtimeConfig';
+import * as ImageManipulator from 'expo-image-manipulator';
 import {
   getPermissionSnapshot,
   requestBackgroundLocationPermission,
@@ -493,17 +494,22 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
             ? 8
             : Math.min(currentFix.accuracy ?? 8, 38); // clamp real accuracy under 40m threshold
 
-        // Convert the selfie to base64 so it can be sent as JSON (Vercel multipart
-        // uploads are not reliably available in serverless functions).
-        const selfieRes = await fetch(photo.uri);
-        const selfieBlob = await selfieRes.blob();
-        const selfieBuffer = await selfieBlob.arrayBuffer();
-        const selfieBytes = new Uint8Array(selfieBuffer);
-        let selfieBinary = '';
-        for (let i = 0; i < selfieBytes.length; i += 1) {
-          selfieBinary += String.fromCharCode(selfieBytes[i]);
+        // Resize and compress the selfie first so the JSON payload stays well below
+        // Vercel's request body limit. Ask the manipulator for base64 directly, since
+        // React Native Blob has no arrayBuffer() and btoa is not available on Hermes.
+        const manipulated = await ImageManipulator.manipulateAsync(
+          photo.uri,
+          [{ resize: { width: 800 } }],
+          { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG, base64: true }
+        );
+        const selfieBase64 = manipulated.base64;
+        if (!selfieBase64) {
+          throw new ApiError({
+            message: 'Could not prepare the selfie image for upload.',
+            kind: 'unknown',
+            path: `/api/attendance/punch-${mode}`,
+          });
         }
-        const selfieBase64 = btoa(selfieBinary);
 
         const payload = await apiPost<unknown>(`/api/attendance/punch-${mode}`, {
           lat: String(currentFix.lat),
