@@ -12,7 +12,7 @@ export default async function handler(req, res) {
   if (applyCors(req, res)) return;
   if (req.method !== 'GET' && req.method !== 'POST') return methodNotAllowed(res);
   try {
-    const user = await requireAuth(req, res, ['EMPLOYEE']);
+    const user = await requireAuth(req, res, ['EMPLOYEE', 'ADMIN']);
     if (!user) return;
 
     if (req.method === 'GET') {
