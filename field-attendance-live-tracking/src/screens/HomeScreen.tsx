@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import {
   RefreshControl,
   ScrollView,
@@ -12,6 +12,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useAuth } from '../context/AuthContext';
+import { apiGet, apiPut } from '../lib/apiClient';
 import { useShift } from '../context/ShiftContext';
 import { isWeb } from '../lib/runtimeConfig';
 import { formatCurrency, formatDistance, formatDuration, formatAccuracy, formatRelativeAgo, formatTime } from '../lib/format';
@@ -40,6 +41,21 @@ function getGreeting(): string {
   return 'Good evening';
 }
 
+type DailyTask = {
+  id: number;
+  title: string;
+  description?: string | null;
+  status: 'pending' | 'in_progress' | 'completed';
+  task_date: string;
+  project_name?: string | null;
+  project_code?: string | null;
+};
+
+function todayKey(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export default function HomeScreen({ navigation }: Props) {
   const { employee } = useAuth();
   const theme = useTheme();
@@ -60,12 +76,53 @@ export default function HomeScreen({ navigation }: Props) {
   } = useShift();
 
   const [refreshing, setRefreshing] = React.useState(false);
+  const [tasks, setTasks] = React.useState<DailyTask[]>([]);
+  const [tasksLoading, setTasksLoading] = React.useState(true);
+  const [taskBusyId, setTaskBusyId] = React.useState<number | null>(null);
+  const [taskError, setTaskError] = React.useState<string | null>(null);
+
+  const loadTasks = useCallback(async () => {
+    setTaskError(null);
+    try {
+      const payload = await apiGet<{ tasks?: DailyTask[] }>('/api/employee/daily-tasks', { timeoutMs: 15_000 });
+      setTasks(Array.isArray(payload?.tasks) ? payload.tasks : []);
+    } catch {
+      setTaskError('Could not load tasks.');
+    } finally {
+      setTasksLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadTasks();
+  }, [loadTasks]);
+
+  const toggleTask = useCallback(async (task: DailyTask) => {
+    const next: DailyTask['status'] = task.status === 'completed' ? 'pending' : 'completed';
+    setTaskError(null);
+    setTaskBusyId(task.id);
+    setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: next } : t)));
+    try {
+      const payload = await apiPut<{ task?: DailyTask }>('/api/employee/daily-tasks', { id: task.id, status: next });
+      if (payload?.task) {
+        setTasks((prev) => prev.map((t) => (t.id === task.id ? (payload.task as DailyTask) : t)));
+      }
+    } catch {
+      setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: task.status } : t)));
+      setTaskError('Could not update task. Try again.');
+    } finally {
+      setTaskBusyId(null);
+    }
+  }, []);
+
+  const today = todayKey();
+  const visibleTasks = tasks.filter((t) => t.task_date === today || (t.task_date < today && t.status !== 'completed'));
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await Promise.all([refreshSite(true), refreshHistory()]);
+    await Promise.all([refreshSite(true), refreshHistory(), loadTasks()]);
     setRefreshing(false);
-  }, [refreshSite, refreshHistory]);
+  }, [refreshSite, refreshHistory, loadTasks]);
 
   const initials = employee?.name
     ? employee.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
@@ -324,6 +381,72 @@ export default function HomeScreen({ navigation }: Props) {
               tone="info"
             />
           </View>
+        </Card>
+
+        {/* ── Daily Tasks Card ── */}
+        <Card style={{ marginBottom: 14 }}>
+          <SectionLabel label="Today's Tasks" />
+          {tasksLoading && !tasks.length ? (
+            <Text style={{ fontSize: font.sm, color: colors.textFaint }}>Loading tasks…</Text>
+          ) : visibleTasks.length === 0 ? (
+            <Text style={{ fontSize: font.sm, color: colors.textFaint }}>No tasks assigned for today.</Text>
+          ) : (
+            <View style={{ gap: 8 }}>
+              {visibleTasks.map((task) => {
+                const done = task.status === 'completed';
+                const busy = taskBusyId === task.id;
+                return (
+                  <TouchableOpacity
+                    key={task.id}
+                    activeOpacity={0.7}
+                    disabled={busy}
+                    onPress={() => toggleTask(task)}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'flex-start',
+                      gap: 10,
+                      backgroundColor: colors.surfaceAlt,
+                      borderRadius: radius.md,
+                      padding: 10,
+                      borderWidth: 1,
+                      borderColor: colors.border,
+                      opacity: busy ? 0.6 : 1,
+                    }}
+                  >
+                    <Ionicons
+                      name={done ? 'checkbox' : 'square-outline'}
+                      size={20}
+                      color={done ? colors.success : colors.textFaint}
+                    />
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text
+                        style={{
+                          fontSize: font.sm,
+                          fontWeight: '600',
+                          color: done ? colors.textMuted : colors.text,
+                          textDecorationLine: done ? 'line-through' : 'none',
+                        }}
+                      >
+                        {task.title}
+                      </Text>
+                      {task.description ? (
+                        <Text style={{ fontSize: font.xs, color: colors.textMuted }} numberOfLines={2}>
+                          {task.description}
+                        </Text>
+                      ) : null}
+                      <Text style={{ fontSize: font.xs, color: colors.textFaint }}>
+                        {task.project_name ? `${task.project_name} · ` : ''}
+                        {task.task_date === today ? 'Today' : task.task_date}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
+          {taskError ? (
+            <Text style={{ fontSize: font.xs, color: colors.danger, marginTop: 8 }}>{taskError}</Text>
+          ) : null}
         </Card>
 
         {/* ── Site / Map Card ── */}

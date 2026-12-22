@@ -38,7 +38,7 @@ function DownloadSection() {
 
         <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/55">
           The VeFixx employee app handles geofenced selfie clock-in, live GPS pings to your admin console,
-          payslip viewing in rupees and leave requests — made for Indian field teams.
+          daily tasks assigned by your admin, payslip viewing in rupees and leave requests — made for Indian field teams.
         </p>
 
         {/* Download buttons */}
@@ -94,7 +94,7 @@ function DownloadSection() {
 
         {/* Feature chips */}
         <div className="mx-auto mt-8 grid max-w-2xl grid-cols-1 gap-2.5 text-left min-[420px]:grid-cols-2 sm:mt-10 sm:grid-cols-3 sm:gap-3">
-          {['Selfie clock-in / out', 'Geofence verification', 'Live GPS tracking', 'Offline support', 'Payslip viewer', 'Leave requests'].map(f => (
+          {['Selfie clock-in / out', 'Geofence verification', 'Live GPS tracking', 'Daily tasks', 'Offline support', 'Payslip viewer', 'Leave requests'].map(f => (
             <div key={f} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 glass">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-volt" />
               <span className="text-sm text-white/65">{f}</span>
@@ -109,7 +109,7 @@ function DownloadSection() {
 export default function LandingPage() {
   return (
     <AppProvider>
-      <div className="relative min-h-screen overflow-x-hidden bg-obsidian text-ink">
+      <div className="relative min-h-screen overflow-x-clip bg-obsidian text-ink">
         <Navbar />
         <main>
           <Hero />

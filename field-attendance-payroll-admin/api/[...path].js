@@ -23,6 +23,7 @@ import authParentVerify from '../handlers/auth/parent/verify.js';
 import authRegisterEmployee from '../handlers/auth/register-employee.js';
 import companyLogin from '../handlers/company/login.js';
 import companyRegister from '../handlers/company/register.js';
+import employeeDailyTasks from '../handlers/employee/daily-tasks.js';
 import employeeMySite from '../handlers/employee/my-site.js';
 import health from '../handlers/health.js';
 import leaveRequests from '../handlers/leave/requests.js';
@@ -56,6 +57,7 @@ const routes = {
   'auth/register-employee': authRegisterEmployee,
   'company/login': companyLogin,
   'company/register': companyRegister,
+  'employee/daily-tasks': employeeDailyTasks,
   'employee/my-site': employeeMySite,
   health,
   'leave/requests': leaveRequests,
