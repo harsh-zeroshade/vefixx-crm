@@ -223,13 +223,21 @@ export default function HomeScreen({ navigation }: Props) {
           <View style={{ marginBottom: 10 }}>
             <StatusBanner
               testID={geo.inside ? 'banner-inside' : 'banner-outside'}
-              tone={geo.inside ? 'success' : 'danger'}
+              tone={geo.inside ? 'success' : geo.lunchBreak ? 'warning' : 'danger'}
               icon={geo.inside ? 'shield-checkmark' : 'shield-outline'}
-              title={geo.inside ? 'Inside Geofence Zone' : 'Outside Geofence Zone'}
+              title={
+                geo.inside
+                  ? 'Inside Geofence Zone'
+                  : geo.lunchBreak
+                    ? 'Lunch Break — Outside Zone Allowed'
+                    : 'Outside Geofence Zone'
+              }
               subtitle={
                 geo.inside
                   ? `${site?.name ?? 'Site'} · ${formatDistance(geo.distance ?? 0)} from centre`
-                  : `${formatDistance(geo.outsideBy)} beyond allowed radius`
+                  : geo.lunchBreak
+                    ? 'Allowed until 2:15 PM. Return to the zone to punch.'
+                    : `${formatDistance(geo.outsideBy)} beyond allowed radius`
               }
             />
           </View>
@@ -510,7 +518,7 @@ export default function HomeScreen({ navigation }: Props) {
                 label="Distance to centre"
                 value={geo.distance !== null ? formatDistance(geo.distance) : '—'}
                 icon="navigate-outline"
-                tone={geo.inside ? 'success' : geo.distance !== null ? 'danger' : 'default'}
+                tone={geo.inside ? 'success' : geo.distance !== null ? (geo.lunchBreak ? 'warning' : 'danger') : 'default'}
               />
               <InfoRow
                 label="Allowed radius"

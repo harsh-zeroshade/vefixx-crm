@@ -5,6 +5,7 @@ import { resolveCompanyId } from '../../lib/api/company.js';
 import { enrichLogs, enrichAlerts } from '../../lib/api/enrich.js';
 import { calculateHaversineDistance, round } from '../../lib/api/geo.js';
 import { getWorkingDaysInMonth, calculateHourlyRate, todayDateString } from '../../lib/api/salary.js';
+import { isLunchBreak } from '../../lib/api/attendance-core.js';
 
 export default async function handler(req, res) {
   if (applyCors(req, res)) return;
@@ -17,6 +18,7 @@ export default async function handler(req, res) {
     if (!cid) return sendError(res, 400, 'NO_COMPANY', { message: 'No company assigned to this account.' });
 
     const now = new Date();
+    const lunchBreak = isLunchBreak(now);
     const today = todayDateString(now);
     const startOfToday = `${today}T00:00:00.000Z`;
     const month = today.slice(0, 7);
@@ -84,7 +86,7 @@ export default async function handler(req, res) {
       const lat = last ? Number(last.lat) : Number(log.punch_in_lat);
       const lng = last ? Number(last.lng) : Number(log.punch_in_lng);
       const distance = site ? round(calculateHaversineDistance(lat, lng, Number(site.latitude), Number(site.longitude)), 1) : null;
-      const outside = site && distance !== null ? distance > Number(site.allowed_radius_meters) : false;
+      const outside = site && distance !== null ? !lunchBreak && distance > Number(site.allowed_radius_meters) : false;
       if (outside) activeOutsideZone += 1;
       liveStaff.push({
         attendance_id: log.id,

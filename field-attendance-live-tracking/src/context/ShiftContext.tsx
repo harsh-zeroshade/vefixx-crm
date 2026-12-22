@@ -21,7 +21,7 @@ import type {
 import { ApiError, apiGet, apiPost, toApiError } from '../lib/apiClient';
 import { normalizeAttendance, normalizeHistory, normalizeMySite } from '../lib/normalizers';
 import { distanceMeters } from '../lib/geo';
-import { toLocalDateKey } from '../lib/format';
+import { isLunchBreak, toLocalDateKey } from '../lib/format';
 import { MAX_ACCEPTABLE_ACCURACY_M, MAX_ACCEPTABLE_ACCURACY_WEB_M } from '../lib/config';
 import { STORAGE_KEYS, storageDelete, storageGet, storageSet } from '../lib/storage';
 import { isWeb } from '../lib/runtimeConfig';
@@ -43,6 +43,7 @@ export interface GeoState {
   hasFix: boolean;
   distance: number | null;
   inside: boolean;
+  lunchBreak: boolean;
   outsideBy: number;
   accuracyOk: boolean;
   mocked: boolean;
@@ -417,6 +418,7 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
           currentFix.accuracy <= (isWeb ? MAX_ACCEPTABLE_ACCURACY_WEB_M : MAX_ACCEPTABLE_ACCURACY_M))
     );
     const mocked = Boolean(currentFix?.mocked);
+    const lunchBreak = isLunchBreak();
 
     let blockCode: GeoState['blockCode'] = null;
     let blockReason: string | null = null;
@@ -438,13 +440,16 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
       blockReason = 'Waiting for stronger GPS signal...';
     } else if (!inside) {
       blockCode = 'outside';
-      blockReason = `Outside Zone by ${Math.round((distance ?? 0) - currentSite.allowedRadiusMeters)} meters — Move closer to Punch`;
+      blockReason = lunchBreak
+        ? 'Lunch break (1:30–2:15 PM) — outside zone allowed. Move inside the zone to punch.'
+        : `Outside Zone by ${Math.round((distance ?? 0) - currentSite.allowedRadiusMeters)} meters — Move closer to Punch`;
     }
 
     return {
       hasFix,
       distance,
       inside,
+      lunchBreak,
       outsideBy: distance !== null && currentSite ? Math.max(0, distance - currentSite.allowedRadiusMeters) : 0,
       accuracyOk,
       mocked,

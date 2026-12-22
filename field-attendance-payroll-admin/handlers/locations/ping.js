@@ -3,7 +3,8 @@ import { z } from 'zod';
 import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
 import { requireAuth } from '../../lib/api/auth.js';
-import { getActiveShift, parseBool } from '../../lib/api/attendance-core.js';
+import { getActiveShift, parseBool, isLunchBreak, maybeLogOutsideAlert } from '../../lib/api/attendance-core.js';
+import { calculateHaversineDistance, round } from '../../lib/api/geo.js';
 
 const schema = z.object({
   lat: z.coerce.number().min(-90).max(90),
@@ -51,7 +52,48 @@ export default async function handler(req, res) {
       .single();
     if (error) throw error;
 
-    return res.status(201).json({ ok: true, ping });
+    // Geofence check for live tracking: log an outside-zone alert when the
+    // employee leaves the site radius (not during the 1:30–2:15 PM lunch break).
+    const lunchBreak = isLunchBreak();
+    let distance = null;
+    let allowedRadius = null;
+    let outside = false;
+    let alert = { logged: false, reason: 'INSIDE' };
+    if (active.site_id) {
+      const { data: site, error: siteErr } = await supabase
+        .from('geofence_sites')
+        .select('*')
+        .eq('id', active.site_id)
+        .maybeSingle();
+      if (siteErr) throw siteErr;
+      if (site) {
+        allowedRadius = Number(site.allowed_radius_meters);
+        distance = round(calculateHaversineDistance(input.lat, input.lng, Number(site.latitude), Number(site.longitude)), 1);
+        outside = distance > allowedRadius;
+        if (outside) {
+          alert = await maybeLogOutsideAlert({
+            user,
+            site,
+            lat: input.lat,
+            lng: input.lng,
+            distanceMeters: distance,
+            allowedRadius,
+            gpsAccuracy: input.accuracy ?? null,
+            companyId: active.company_id ?? user.company_id ?? site.company_id ?? null,
+          });
+        }
+      }
+    }
+
+    return res.status(201).json({
+      ok: true,
+      ping,
+      distance_meters: distance,
+      allowed_radius: allowedRadius,
+      outside_geofence: outside && !lunchBreak,
+      lunch_break: lunchBreak,
+      alert_logged: Boolean(alert.logged),
+    });
   } catch (err) {
     console.error('[locations/ping] error:', err);
     return sendError(res, 500, 'INTERNAL_ERROR', { message: err.message });

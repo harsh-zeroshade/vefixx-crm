@@ -80,6 +80,17 @@ export function formatRelativeAgo(timestamp: number): string {
   return `${Math.floor(diff / 86400)}d ago`;
 }
 
+/** Minutes since midnight in IST (UTC+5:30). */
+export function istMinutesOfDay(date: Date = new Date()): number {
+  return (date.getUTCHours() * 60 + date.getUTCMinutes() + 330) % 1440;
+}
+
+/** True during the daily 1:30 PM – 2:15 PM IST lunch break (outside zone allowed). */
+export function isLunchBreak(date: Date = new Date()): boolean {
+  const m = istMinutesOfDay(date);
+  return m >= 13 * 60 + 30 && m < 14 * 60 + 15;
+}
+
 export function toLocalDateKey(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');

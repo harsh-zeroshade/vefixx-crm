@@ -270,7 +270,7 @@ export default function Dashboard() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard label="Total staff"            value={String(kpis.total_staff)}              sub={<>Active across <span style={{color:'#F0F5FF'}}>{kpis.total_sites}</span> geofenced sites</>}                                                                       icon={<Users      className="h-[18px] w-[18px]" />} accent="blue"  delay={0}    onClick={() => navigate('/employees')} />
         <KpiCard label="Punched in now"         value={String(kpis.punched_in_now)}           sub={kpis.active_outside_zone > 0 ? <span style={{color:'#FCA5A5'}}>{kpis.active_outside_zone} outside geofence</span> : <span style={{color:'#86EFAC'}}>All inside geofence</span>} icon={<Activity   className="h-[18px] w-[18px]" />} accent="cyan"  delay={0.05} onClick={() => navigate('/tracking')}  />
-        <KpiCard label="Outside-zone alerts"    value={String(kpis.alerts_today)}             sub={<>Rejected punch attempts today</>}                                                                                                                                             icon={<ShieldAlert className="h-[18px] w-[18px]" />} accent="coral" delay={0.1}  onClick={openAlerts}                  />
+        <KpiCard label="Outside-zone alerts"    value={String(kpis.alerts_today)}             sub={<>Rejected punches and outside-zone pings today</>}                                                                                                                                             icon={<ShieldAlert className="h-[18px] w-[18px]" />} accent="coral" delay={0.1}  onClick={openAlerts}                  />
         <KpiCard label="Today's accrued payroll" value={fmtCurrency(kpis.today_accrued_payroll)} sub={<>{kpis.completed_today} completed shift{kpis.completed_today===1?'':'s'} + live accrual <span style={{color:'#546A85'}}>· {monthLabel(data.month)}: {fmtCurrency(kpis.month_earned)}</span></>} icon={<Wallet className="h-[18px] w-[18px]" />} accent="amber" delay={0.15} onClick={() => navigate('/payroll')}   />
       </div>
 
@@ -354,7 +354,7 @@ export default function Dashboard() {
           <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-base font-semibold text-[#F0F5FF]">Outside-zone alerts</h2>
-              <p className="mt-0.5 text-xs text-[#8AA3C0]">Rejected punch attempts today</p>
+              <p className="mt-0.5 text-xs text-[#8AA3C0]">Rejected punches and outside-zone pings today</p>
             </div>
             <div className="grid h-9 w-9 place-items-center rounded-xl border border-[#F87171]/25 bg-[#F87171]/10 text-[#F87171]">
               <BellRing className="h-[18px] w-[18px]" />

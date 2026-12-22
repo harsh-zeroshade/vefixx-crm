@@ -5,6 +5,7 @@ import { resolveCompanyId } from '../../lib/api/company.js';
 import { fetchUsersByIds, fetchSitesByIds } from '../../lib/api/enrich.js';
 import { calculateHaversineDistance, round } from '../../lib/api/geo.js';
 import { todayDateString } from '../../lib/api/salary.js';
+import { isLunchBreak } from '../../lib/api/attendance-core.js';
 
 export default async function handler(req, res) {
   if (applyCors(req, res)) return;
@@ -17,6 +18,7 @@ export default async function handler(req, res) {
     if (!cid) return sendError(res, 400, 'NO_COMPANY', { message: 'No company assigned to this account.' });
 
     const now = new Date();
+    const lunchBreak = isLunchBreak(now);
     const startOfToday = `${todayDateString(now)}T00:00:00.000Z`;
 
     const { data: activeLogs, error: activeErr } = await supabase
@@ -94,7 +96,7 @@ export default async function handler(req, res) {
           : null,
         latest_position: { lat: latestLat, lng: latestLng },
         distance_from_site_meters: distance,
-        outside_geofence: distance !== null && allowed !== null ? distance > allowed : false,
+        outside_geofence: distance !== null && allowed !== null ? !lunchBreak && distance > allowed : false,
         ping_count: pings.length,
         route,
       };

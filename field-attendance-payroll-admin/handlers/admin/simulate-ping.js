@@ -5,7 +5,7 @@ import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
 import { requireAuth } from '../../lib/api/auth.js';
 import { resolveCompanyId } from '../../lib/api/company.js';
-import { evaluatePunchAttempt } from '../../lib/api/attendance-core.js';
+import { evaluatePunchAttempt, isLunchBreak, maybeLogOutsideAlert } from '../../lib/api/attendance-core.js';
 import { offsetCoordinate, calculateHaversineDistance, round } from '../../lib/api/geo.js';
 
 const schema = z.object({
@@ -89,13 +89,29 @@ export default async function handler(req, res) {
         .single();
       if (error) throw error;
       const distance = round(calculateHaversineDistance(lat, lng, siteLat, siteLng), 1);
+      const outside = distance > radius;
+      const lunchBreak = isLunchBreak();
+      const alert = outside
+        ? await maybeLogOutsideAlert({
+            user,
+            site,
+            lat,
+            lng,
+            distanceMeters: distance,
+            allowedRadius: radius,
+            gpsAccuracy: 8,
+            companyId: activeLog.company_id ?? cid,
+          })
+        : { logged: false };
       return res.status(201).json({
         simulated: true,
         mode,
         ping,
         distance_meters: distance,
         allowed_radius: radius,
-        outside_geofence: distance > radius,
+        outside_geofence: outside && !lunchBreak,
+        lunch_break: lunchBreak,
+        alert_logged: Boolean(alert.logged),
       });
     }
 

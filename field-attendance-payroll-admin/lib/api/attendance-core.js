@@ -4,6 +4,74 @@ import { calculateHaversineDistance, round } from './geo.js';
 
 export const MAX_GPS_ACCURACY_METERS = 40;
 
+// Lunch window: 1:30 PM – 2:15 PM IST (45 minutes). Employees may be outside
+// the geofence during this window without an outside-zone alert.
+export const LUNCH_START_MINUTES = 13 * 60 + 30; // 13:30 IST
+export const LUNCH_END_MINUTES = 14 * 60 + 15; // 14:15 IST
+const IST_OFFSET_MINUTES = 330;
+const MINUTES_PER_DAY = 24 * 60;
+
+/** Minutes since midnight in IST (UTC+5:30) for the given instant. */
+export function istMinutesOfDay(date = new Date()) {
+  const utcMinutes = date.getUTCHours() * 60 + date.getUTCMinutes();
+  return (utcMinutes + IST_OFFSET_MINUTES) % MINUTES_PER_DAY;
+}
+
+/** True when the instant falls inside the daily 1:30 PM – 2:15 PM IST lunch break. */
+export function isLunchBreak(date = new Date()) {
+  const minutes = istMinutesOfDay(date);
+  return minutes >= LUNCH_START_MINUTES && minutes < LUNCH_END_MINUTES;
+}
+
+export const OUTSIDE_ALERT_THROTTLE_MINUTES = 5;
+
+/**
+ * Logs an OUT_OF_GEOFENCE alert for a live location ping. Skips the lunch
+ * window and throttles repeated alerts so one outside trip creates one alert
+ * every few minutes instead of one per ping.
+ */
+export async function maybeLogOutsideAlert({
+  user,
+  site,
+  lat,
+  lng,
+  distanceMeters,
+  allowedRadius,
+  gpsAccuracy,
+  companyId,
+  at = new Date(),
+  throttleMinutes = OUTSIDE_ALERT_THROTTLE_MINUTES,
+}) {
+  if (isLunchBreak(at)) return { logged: false, reason: 'LUNCH_BREAK' };
+  try {
+    const since = new Date(at.getTime() - throttleMinutes * 60_000).toISOString();
+    const { data: recent, error: recentErr } = await supabase
+      .from('geofence_alerts')
+      .select('id')
+      .eq('user_id', user.id)
+      .eq('reason', 'OUT_OF_GEOFENCE')
+      .gte('created_at', since)
+      .limit(1);
+    if (recentErr) throw recentErr;
+    if (recent && recent.length) return { logged: false, reason: 'THROTTLED' };
+    await logGeofenceAlert({
+      userId: user.id,
+      siteId: site?.id ?? null,
+      lat,
+      lng,
+      distanceMeters,
+      allowedRadius: allowedRadius ?? site?.allowed_radius_meters ?? null,
+      reason: 'OUT_OF_GEOFENCE',
+      gpsAccuracy,
+      companyId: companyId ?? user?.company_id ?? site?.company_id ?? null,
+    });
+    return { logged: true };
+  } catch (err) {
+    console.warn('[attendance-core] outside alert failed:', err.message);
+    return { logged: false, reason: 'ERROR' };
+  }
+}
+
 export function parseBool(value) {
   return value === true || value === 'true' || value === '1' || value === 1;
 }
@@ -36,7 +104,7 @@ export function validateGpsPayload(fields = {}) {
   };
 }
 
-export async function logGeofenceAlert({ userId, siteId, lat, lng, distanceMeters, allowedRadius, reason, gpsAccuracy, companyId }) {
+async function logGeofenceAlert({ userId, siteId, lat, lng, distanceMeters, allowedRadius, reason, gpsAccuracy, companyId }) {
   try {
     await supabase.from('geofence_alerts').insert({
       user_id: userId,
