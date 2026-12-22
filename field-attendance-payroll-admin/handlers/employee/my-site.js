@@ -33,6 +33,8 @@ export default async function handler(req, res) {
         monthly_base_salary: Number(user.monthly_base_salary) || 0,
         standard_shift_hours: shiftHours,
         site_id: user.site_id,
+        face_enrolled: Array.isArray(user.face_descriptor) && user.face_descriptor.length > 0,
+        face_enrolled_at: user.face_enrolled_at ?? null,
       },
       site: site
         ? {

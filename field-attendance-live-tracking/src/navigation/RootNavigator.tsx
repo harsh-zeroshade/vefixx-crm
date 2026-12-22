@@ -12,6 +12,7 @@ import HomeScreen from '../screens/HomeScreen';
 import HistoryScreen from '../screens/HistoryScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import SelfieScreen from '../screens/SelfieScreen';
+import FaceSetupScreen from '../screens/FaceSetupScreen';
 import LeaveScreen from '../screens/LeaveScreen';
 import type { RootStackParamList, MainTabParamList } from './types';
 import { useShift } from '../context/ShiftContext';
@@ -20,11 +21,11 @@ import { BrandLoader } from '../components/Loader';
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
-function LoadingScreen() {
+function LoadingScreen({ label = 'Loading your workspace…' }: { label?: string }) {
   const { colors } = useTheme();
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
-      <BrandLoader label="Loading your workspace…" />
+      <BrandLoader label={label} />
     </View>
   );
 }
@@ -96,6 +97,7 @@ function MainTabs() {
 
 export default function RootNavigator() {
   const { status } = useAuth();
+  const { faceEnrolled } = useShift();
   const theme = useTheme();
   const { colors } = theme;
 
@@ -118,19 +120,26 @@ export default function RootNavigator() {
   };
 
   if (status === 'loading') return <LoadingScreen />;
+  if (status === 'authenticated' && faceEnrolled === null) {
+    return <LoadingScreen label="Checking face verification…" />;
+  }
 
   return (
     <NavigationContainer theme={navTheme}>
       <RootStack.Navigator screenOptions={{ headerShown: false, animation: 'fade' }}>
         {status === 'authenticated' ? (
-          <>
-            <RootStack.Screen name="Main" component={MainTabs} />
-            <RootStack.Screen
-              name="Selfie"
-              component={SelfieScreen}
-              options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
-            />
-          </>
+          faceEnrolled ? (
+            <>
+              <RootStack.Screen name="Main" component={MainTabs} />
+              <RootStack.Screen
+                name="Selfie"
+                component={SelfieScreen}
+                options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+              />
+            </>
+          ) : (
+            <RootStack.Screen name="FaceSetup" component={FaceSetupScreen} />
+          )
         ) : (
           <RootStack.Screen name="Login" component={LoginScreen} />
         )}

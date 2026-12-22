@@ -30,6 +30,11 @@ const CODE_HINTS: Record<string, string> = {
   VERIFICATION_NOT_FOUND: 'No code is active for this email. Request a new code.',
   TOO_MANY_ATTEMPTS: 'Too many wrong attempts. Request a new code.',
   ALREADY_VERIFIED: 'This email is already verified. Please sign in.',
+  FACE_NOT_ENROLLED: 'Face verification is not set up yet. Complete face setup with your selfie first.',
+  FACE_ALREADY_ENROLLED: 'Face verification is already set up. Ask your admin to reset it before enrolling again.',
+  FACE_NOT_DETECTED: 'No clear face was found. Look straight at the camera in good light and try again.',
+  FACE_MISMATCH: 'This selfie does not match your verified face. Only the registered employee can punch.',
+  FACE_CHECK_FAILED: 'The server could not check your face. Try again in a moment.',
 };
 
 export function presentError(error: ApiError): ErrorPresentation {

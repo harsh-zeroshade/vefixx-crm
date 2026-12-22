@@ -6,6 +6,7 @@ import { validateGpsPayload, evaluatePunchAttempt, getActiveShift, parseNumber }
 import { watermarkSelfie, uploadSelfie } from '../../lib/api/watermark.js';
 import { computeSalaryBreakdown } from '../../lib/api/salary.js';
 import { round } from '../../lib/api/geo.js';
+import { verifyFaceSelfie } from '../../lib/api/face.js';
 
 export default async function handler(req, res) {
   if (applyCors(req, res)) return;
@@ -51,6 +52,10 @@ export default async function handler(req, res) {
       return sendError(res, 400, 'INVALID_PUNCH_OUT_TIME', { message: 'Punch-out time must be after punch-in time' });
     }
 
+    // Face verification: the selfie must match the employee's enrolled face.
+    const face = await verifyFaceSelfie(selfieBuffer, user);
+    if (!face.ok) return res.status(face.status).json(face.body);
+
     const processed = await watermarkSelfie(selfieBuffer, {
       employeeName: user.full_name,
       siteName: site.name,
@@ -81,6 +86,8 @@ export default async function handler(req, res) {
         punch_out_distance_meters: evaluation.distance_meters,
         punch_out_accuracy: round(gps.accuracy, 2),
         punch_out_selfie_url: selfieUrl,
+        punch_out_face_verified: true,
+        punch_out_face_score: face.distance,
         break_hours: breakdown.break_hours,
         net_working_hours: breakdown.net_working_hours,
         hourly_rate: breakdown.hourly_rate,
@@ -104,6 +111,8 @@ export default async function handler(req, res) {
       allowed_radius: evaluation.allowed_radius,
       selfie_url: selfieUrl,
       watermarked: processed.watermarked,
+      face_verified: true,
+      face_match_distance: face.distance,
     });
   } catch (err) {
     console.error('[attendance/punch-out] error:', err);

@@ -125,6 +125,7 @@ export interface EmployeeUpdatePayload {
   monthly_base_salary?: number;
   standard_shift_hours?: number;
   is_active?: boolean;
+  reset_face?: boolean;
 }
 
 export interface ProjectPayload {
@@ -188,6 +189,8 @@ export const endpoints = {
   updateEmployee: (payload: EmployeeUpdatePayload) =>
     api<{ employee: User; employees: User[] }>('/api/admin/employees', { method: 'PUT', body: JSON.stringify(payload) }),
   deleteEmployee: (id: number) => api<{ ok: boolean }>(`/api/admin/employees?id=${id}`, { method: 'DELETE' }),
+  resetEmployeeFace: (id: number) =>
+    api<{ employee: User; employees: User[] }>('/api/admin/employees', { method: 'PUT', body: JSON.stringify({ id, reset_face: true }) }),
 
   liveLocations: () => api<LiveLocationsResponse>('/api/admin/live-locations'),
   simulatePing: (userId: number, mode: string) =>

@@ -6,6 +6,7 @@ import { validateGpsPayload, evaluatePunchAttempt, getActiveShift } from '../../
 import { watermarkSelfie, uploadSelfie } from '../../lib/api/watermark.js';
 import { todayDateString } from '../../lib/api/salary.js';
 import { round } from '../../lib/api/geo.js';
+import { verifyFaceSelfie } from '../../lib/api/face.js';
 
 export default async function handler(req, res) {
   if (applyCors(req, res)) return;
@@ -46,6 +47,10 @@ export default async function handler(req, res) {
       });
     }
 
+    // Face verification: the selfie must match the employee's enrolled face.
+    const face = await verifyFaceSelfie(selfieBuffer, user);
+    if (!face.ok) return res.status(face.status).json(face.body);
+
     const now = new Date();
     const processed = await watermarkSelfie(selfieBuffer, {
       employeeName: user.full_name,
@@ -70,6 +75,8 @@ export default async function handler(req, res) {
         punch_in_distance_meters: evaluation.distance_meters,
         punch_in_accuracy: round(gps.accuracy, 2),
         punch_in_selfie_url: selfieUrl,
+        punch_in_face_verified: true,
+        punch_in_face_score: face.distance,
         break_hours: 0,
       })
       .select('*')
@@ -83,6 +90,8 @@ export default async function handler(req, res) {
       allowed_radius: evaluation.allowed_radius,
       selfie_url: selfieUrl,
       watermarked: processed.watermarked,
+      face_verified: true,
+      face_match_distance: face.distance,
       site: {
         id: site.id,
         name: site.name,

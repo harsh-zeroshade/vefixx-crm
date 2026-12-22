@@ -1,5 +1,11 @@
 {
   "installCommand": "npm install --ignore-scripts",
+  "functions": {
+    "api/[...path].js": {
+      "maxDuration": 30,
+      "includeFiles": "node_modules/@vladmandic/face-api/model/**"
+    }
+  },
   "rewrites": [
     {
       "source": "/api/:path*",

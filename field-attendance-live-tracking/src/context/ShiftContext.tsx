@@ -94,6 +94,10 @@ interface ShiftContextValue {
   trackingMode: TrackingMode;
   upgradeTracking: () => Promise<boolean>;
 
+  /** True when the employee has an enrolled reference face; null while loading. */
+  faceEnrolled: boolean | null;
+  enrollFace: (photo: SelfiePhoto) => Promise<void>;
+
   socket: SocketSnapshot;
 }
 
@@ -102,6 +106,22 @@ const DEFAULT_PERMISSIONS: PermissionSnapshot = {
   locationForeground: 'undetermined',
   locationBackground: 'undetermined',
 };
+
+/** Resize + compress a selfie and return it as base64 JPEG. */
+async function photoToBase64(uri: string): Promise<string> {
+  const manipulated = await ImageManipulator.manipulateAsync(
+    uri,
+    [{ resize: { width: 800 } }],
+    { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG, base64: true }
+  );
+  if (!manipulated.base64) {
+    throw new ApiError({
+      message: 'Could not prepare the selfie image for upload.',
+      kind: 'unknown',
+    });
+  }
+  return manipulated.base64;
+}
 
 const ShiftContext = createContext<ShiftContextValue | null>(null);
 
@@ -128,6 +148,7 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
   const [permissions, setPermissions] = useState<PermissionSnapshot>(DEFAULT_PERMISSIONS);
   const [punch, setPunch] = useState<PunchState>({ loading: false, mode: null, error: null });
   const [trackingWarning, setTrackingWarning] = useState<string | null>(null);
+  const [faceEnrolled, setFaceEnrolled] = useState<boolean | null>(employee?.faceEnrolled ?? null);
 
   const fixRef = useRef<LocationFix | null>(null);
   const siteRef = useRef<Site | null>(null);
@@ -164,7 +185,11 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
     setSiteError(null);
     try {
       const payload = await apiGet<unknown>('/api/employee/my-site', { timeoutMs: 15_000 });
-      const { site: nextSite, hourlyRate: rate, employee: siteEmployee, activeShift } = normalizeMySite(payload);
+      const { site: nextSite, hourlyRate: rate, employee: siteEmployee, activeShift, faceEnrolled: serverFaceEnrolled } = normalizeMySite(payload);
+      if (typeof serverFaceEnrolled === 'boolean') {
+        setFaceEnrolled(serverFaceEnrolled);
+        patchEmployee({ faceEnrolled: serverFaceEnrolled });
+      }
       if (nextSite) setSite(nextSite);
       else {
         setSiteError(
@@ -254,6 +279,7 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
       setGpsStatus('idle');
       setPunch({ loading: false, mode: null, error: null });
       setTrackingWarning(null);
+      setFaceEnrolled(null);
       return;
     }
 
@@ -502,19 +528,7 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
         // Resize and compress the selfie first so the JSON payload stays well below
         // Vercel's request body limit. Ask the manipulator for base64 directly, since
         // React Native Blob has no arrayBuffer() and btoa is not available on Hermes.
-        const manipulated = await ImageManipulator.manipulateAsync(
-          photo.uri,
-          [{ resize: { width: 800 } }],
-          { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG, base64: true }
-        );
-        const selfieBase64 = manipulated.base64;
-        if (!selfieBase64) {
-          throw new ApiError({
-            message: 'Could not prepare the selfie image for upload.',
-            kind: 'unknown',
-            path: `/api/attendance/punch-${mode}`,
-          });
-        }
+        const selfieBase64 = await photoToBase64(photo.uri);
 
         const payload = await apiPost<unknown>(`/api/attendance/punch-${mode}`, {
           lat: String(currentFix.lat),
@@ -559,18 +573,41 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
       } catch (error) {
         const apiError = toApiError(error);
 
+        const errCode = apiError.code?.toUpperCase();
+
         // Server says the shift is already closed — clear stale local state.
-        if (mode === 'out' && apiError.code?.toUpperCase() === 'NOT_PUNCHED_IN') {
+        if (mode === 'out' && errCode === 'NOT_PUNCHED_IN') {
           await stopShiftTracking();
           setShift(null);
           await storageDelete(STORAGE_KEYS.shift);
+        }
+
+        // Face setup missing — send the employee to the face setup screen.
+        if (errCode === 'FACE_NOT_ENROLLED') {
+          setFaceEnrolled(false);
+          patchEmployee({ faceEnrolled: false });
         }
 
         setPunch({ loading: false, mode, error: apiError });
         throw apiError;
       }
     },
-    [refreshHistory]
+    [refreshHistory, patchEmployee]
+  );
+
+  /** Enrolls the employee's reference face from a live selfie. */
+  const enrollFace = useCallback(
+    async (photo: SelfiePhoto): Promise<void> => {
+      const selfieBase64 = await photoToBase64(photo.uri);
+      await apiPost<unknown>(
+        '/api/employee/face',
+        { selfie_base64: selfieBase64 },
+        { timeoutMs: 60_000 }
+      );
+      setFaceEnrolled(true);
+      patchEmployee({ faceEnrolled: true });
+    },
+    [patchEmployee]
   );
 
   const clearPunchError = useCallback(() => {
@@ -624,6 +661,8 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
       dismissTrackingWarning,
       trackingMode: shift?.trackingMode ?? 'none',
       upgradeTracking,
+      faceEnrolled,
+      enrollFace,
       socket,
     }),
     [
@@ -652,6 +691,8 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
       trackingWarning,
       dismissTrackingWarning,
       upgradeTracking,
+      faceEnrolled,
+      enrollFace,
       socket,
     ]
   );

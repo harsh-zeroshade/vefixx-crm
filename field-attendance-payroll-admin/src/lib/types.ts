@@ -17,6 +17,8 @@ export interface User {
   site_name?: string | null;
   active_shift_id?: number | null;
   active_punch_in_time?: string | null;
+  face_enrolled?: boolean;
+  face_enrolled_at?: string | null;
 }
 
 export interface AssignedEmployee {

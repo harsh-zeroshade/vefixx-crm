@@ -198,6 +198,19 @@ export async function watermarkSelfie(inputBuffer, meta) {
   return { buffer: out, width, height, watermarked: true, contentType: 'image/jpeg' };
 }
 
+/** Upload the enrolled reference face photo to the public `selfies` bucket. */
+export async function uploadFacePhoto(buffer, { userId }) {
+  const fileName = `faces/face-${userId}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.jpg`;
+  const { error } = await supabase.storage.from('selfies').upload(fileName, buffer, {
+    contentType: 'image/jpeg',
+    upsert: false,
+    cacheControl: '31536000',
+  });
+  if (error) throw new Error(`Face photo upload failed: ${error.message}`);
+  const { data } = supabase.storage.from('selfies').getPublicUrl(fileName);
+  return data.publicUrl;
+}
+
 /** Upload a processed selfie to the public `selfies` storage bucket and return its public URL. */
 export async function uploadSelfie(buffer, { userId, kind = 'in' }) {
   const fileName = `attendance/${kind}-${userId}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.jpg`;

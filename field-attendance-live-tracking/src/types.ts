@@ -6,6 +6,7 @@ export interface Employee {
   role?: string;
   phone?: string;
   hourlyRate: number;
+  faceEnrolled?: boolean;
 }
 
 export interface Site {

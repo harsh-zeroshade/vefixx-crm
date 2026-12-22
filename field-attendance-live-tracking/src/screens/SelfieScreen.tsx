@@ -317,7 +317,7 @@ export default function SelfieScreen({ route, navigation }: Props) {
         }}
       >
         <Text style={{ fontSize: font.sm, color: 'rgba(255,255,255,0.65)', textAlign: 'center' }}>
-          Position your face within the guide and tap the button
+          Look straight at the camera. Your selfie must match your verified face.
         </Text>
 
         {/* Shutter button */}

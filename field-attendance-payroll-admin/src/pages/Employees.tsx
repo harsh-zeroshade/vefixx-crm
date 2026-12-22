@@ -65,6 +65,8 @@ export default function Employees() {
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [resetTarget, setResetTarget] = useState<User | null>(null);
+  const [resetting, setResetting] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -197,6 +199,25 @@ export default function Employees() {
     }
   };
 
+  const confirmResetFace = async () => {
+    if (!resetTarget) return;
+    setResetting(true);
+    try {
+      await endpoints.resetEmployeeFace(resetTarget.id);
+      push({
+        tone: 'success',
+        title: 'Face verification reset',
+        message: `${resetTarget.full_name} must set up their face again in the app before punching.`,
+      });
+      setResetTarget(null);
+      await load();
+    } catch (err) {
+      push({ tone: 'error', title: 'Reset failed', message: errorMessage(err) });
+    } finally {
+      setResetting(false);
+    }
+  };
+
   return (
     <div>
       <PageHeader
@@ -287,6 +308,7 @@ export default function Employees() {
                     <th>Assigned site</th>
                     <th className="text-right">Monthly base</th>
                     <th className="text-right">Shift</th>
+                    <th>Face</th>
                     <th>Status</th>
                     <th className="text-right">Actions</th>
                   </tr>
@@ -320,6 +342,20 @@ export default function Employees() {
                       <td className="mono text-right text-[#F0F5FF]">{fmtCurrency(emp.monthly_base_salary)}</td>
                       <td className="mono text-right text-[#A8BDD4]">{emp.standard_shift_hours} h</td>
                       <td>
+                        {emp.face_enrolled ? (
+                          <>
+                            <Badge tone="lime">
+                              <BadgeCheck className="h-3 w-3" /> Verified
+                            </Badge>
+                            {emp.face_enrolled_at && (
+                              <div className="mono mt-1 text-[10px] text-[#546A85]">{fmtTimeUTC(emp.face_enrolled_at)}</div>
+                            )}
+                          </>
+                        ) : (
+                          <Badge tone="amber">Not set up</Badge>
+                        )}
+                      </td>
+                      <td>
                         <div className="flex flex-wrap items-center gap-1.5">
                           {emp.is_active ? <Badge tone="lime">Active</Badge> : <Badge tone="muted">Disabled</Badge>}
                           {emp.active_shift_id && (
@@ -334,6 +370,16 @@ export default function Employees() {
                       </td>
                       <td>
                         <div className="flex items-center justify-end gap-1">
+                          {emp.face_enrolled && (
+                            <button
+                              type="button"
+                              className="rounded-lg px-2 py-1.5 text-[11px] font-semibold text-[#8AA3C0] transition hover:bg-amber-400/10 hover:text-amber-300"
+                              onClick={() => setResetTarget(emp)}
+                              title="Reset face verification"
+                            >
+                              Reset face
+                            </button>
+                          )}
                           <button
                             type="button"
                             className="rounded-lg p-2 text-[#8AA3C0] transition hover:bg-white/5 hover:text-[#3B82F6]"
@@ -375,6 +421,7 @@ export default function Employees() {
                     </div>
                     <div className="flex flex-col items-end gap-1">
                       {emp.is_active ? <Badge tone="lime">Active</Badge> : <Badge tone="muted">Disabled</Badge>}
+                      {emp.face_enrolled ? <Badge tone="lime">Face verified</Badge> : <Badge tone="amber">Face not set up</Badge>}
                       {emp.active_shift_id && <Badge tone="cyan">On shift</Badge>}
                     </div>
                   </div>
@@ -390,6 +437,15 @@ export default function Employees() {
                       Shift <span className="mono text-[#F0F5FF]">{emp.standard_shift_hours} h</span>
                     </span>
                     <span className="ml-auto flex items-center gap-1">
+                      {emp.face_enrolled && (
+                        <button
+                          type="button"
+                          className="rounded-lg px-2 py-1.5 text-[11px] font-semibold text-[#8AA3C0] hover:bg-amber-400/10 hover:text-amber-300"
+                          onClick={() => setResetTarget(emp)}
+                        >
+                          Reset face
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="rounded-lg p-2 text-[#8AA3C0] hover:bg-white/5 hover:text-[#3B82F6]"
@@ -623,6 +679,20 @@ export default function Employees() {
         loading={deleting}
         onConfirm={confirmDelete}
         onClose={() => setDeleteTarget(null)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(resetTarget)}
+        title="Reset face verification?"
+        message={
+          resetTarget
+            ? `${resetTarget.full_name} will need to capture a new face selfie in the app before they can punch in or out. Punch history stays intact.`
+            : ''
+        }
+        confirmLabel="Reset face"
+        loading={resetting}
+        onConfirm={confirmResetFace}
+        onClose={() => setResetTarget(null)}
       />
 
       <div className="mt-4 flex items-start gap-2.5 px-1 text-[11px] leading-relaxed text-[#546A85]">

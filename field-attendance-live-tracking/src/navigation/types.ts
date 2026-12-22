@@ -12,4 +12,5 @@ export type RootStackParamList = {
   Login: undefined;
   Main: NavigatorScreenParams<MainTabParamList> | undefined;
   Selfie: { mode: PunchMode };
+  FaceSetup: undefined;
 };

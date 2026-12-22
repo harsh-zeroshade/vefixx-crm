@@ -69,6 +69,10 @@ export function normalizeEmployee(raw: unknown, fallback?: Partial<Employee>): E
         pick(source, ['hourly_rate', 'hourlyRate', 'rate_per_hour', 'ratePerHour', 'wage']),
         fallback?.hourlyRate
       ) ?? 0,
+    faceEnrolled:
+      typeof pick(source, ['face_enrolled', 'faceEnrolled']) === 'boolean'
+        ? pick(source, ['face_enrolled', 'faceEnrolled'])
+        : fallback?.faceEnrolled,
   };
 }
 
@@ -124,6 +128,8 @@ export interface MySiteResult {
   site: Site | null;
   hourlyRate: number | null;
   employee: Employee | null;
+  /** True when the employee has an enrolled reference face; null when the backend did not say. */
+  faceEnrolled: boolean | null;
   /** Open shift reported by the backend, if any (keeps mobile state in sync). */
   activeShift: { id: string | null; punchInAt: string } | null;
 }
@@ -146,10 +152,12 @@ export function normalizeMySite(payload: unknown): MySiteResult {
       activeShift = { id: idRaw != null ? String(idRaw) : null, punchInAt: when.toISOString() };
     }
   }
+  const faceEnrolledRaw = pick(employeeRaw, ['face_enrolled', 'faceEnrolled']);
   return {
     site,
     hourlyRate,
     employee: employeeRaw ? normalizeEmployee(employeeRaw) : null,
+    faceEnrolled: typeof faceEnrolledRaw === 'boolean' ? faceEnrolledRaw : null,
     activeShift,
   };
 }

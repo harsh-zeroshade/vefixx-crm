@@ -12,6 +12,7 @@ const updateSchema = z.object({
   monthly_base_salary: z.coerce.number().min(0).max(10000000).optional(),
   standard_shift_hours: z.coerce.number().min(1).max(16).optional(),
   is_active: z.boolean().optional(),
+  reset_face: z.boolean().optional(),
 });
 
 async function listEmployees(cid) {
@@ -61,6 +62,11 @@ export default async function handler(req, res) {
       const updates = {};
       for (const key of ['full_name', 'phone', 'employee_code', 'site_id', 'monthly_base_salary', 'standard_shift_hours', 'is_active']) {
         if (input[key] !== undefined) updates[key] = input[key];
+      }
+      if (input.reset_face === true) {
+        updates.face_descriptor = null;
+        updates.face_photo_url = null;
+        updates.face_enrolled_at = null;
       }
       if (Object.keys(updates).length === 0) return sendError(res, 400, 'VALIDATION_ERROR', { message: 'No fields to update' });
       if (updates.site_id) {
