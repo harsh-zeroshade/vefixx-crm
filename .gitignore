@@ -5,6 +5,7 @@ dist-ssr/
 .expo/
 web-build/
 *.tsbuildinfo
+field-attendance-payroll-admin/.office-build-src/
 
 # Local env files and secrets
 .env

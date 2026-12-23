@@ -9,7 +9,7 @@
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/build-office.mjs",
     "build:electron": "cross-env ELECTRON_BUILD=true tsc -b && cross-env ELECTRON_BUILD=true vite build",
     "lint": "eslint .",
     "preview": "vite preview",

@@ -1,0 +1,73 @@
+/* ============================================================
+   VEFIXX — app layer: mobile refinements and contact
+   ============================================================ */
+
+/* ---------------------------------------------- contact */
+.cgct-channels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0 0 26px; }
+.cgct-ch {
+  display: block;
+  padding: 18px 20px;
+  color: inherit;
+  text-decoration: none;
+  background: color-mix(in srgb, var(--cg-cloud) 4%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cg-cloud) 14%, transparent);
+  transition: box-shadow 0.3s, translate 0.45s var(--ease-out);
+}
+.cgct-ch:hover { box-shadow: inset 0 0 0 1px var(--cg-brass); translate: 0 -3px; }
+.cgct-ch b {
+  display: block;
+  font-family: var(--font-d);
+  font-weight: 500;
+  font-stretch: 115%;
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.cgct-ch p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: color-mix(in srgb, var(--cg-cloud) 68%, transparent); }
+.cgct-ch span {
+  font-family: var(--font-m);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--cg-brass);
+  word-break: break-all;
+}
+.cgct-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+@media (max-width: 699px) {
+  .cgct-channels { grid-template-columns: 1fr; }
+  .cgct-actions .cg-btn { width: 100%; }
+}
+
+/* ---------------------------------------------- industries */
+.cgcl-cell.is-text .cgcl-logo {
+  font-family: var(--font-d);
+  font-weight: 500;
+  font-stretch: 115%;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  font-size: clamp(15px, 1.5vw, 21px);
+  text-align: center;
+  white-space: normal;
+  line-height: 1.15;
+}
+
+/* ---------------------------------------------- mobile refinements */
+@media (max-width: 699px) {
+  .cgcl-cell.is-text .cgcl-logo { font-size: 12.5px; letter-spacing: 0; line-height: 1.2; }
+  .cgc-obj { width: min(58vw, 300px); margin: 0 auto 22px; }
+  .cgc { padding: 70px 0; }
+  .cgft-status { flex-direction: column; gap: 6px; }
+}
+@media (max-width: 699px) {
+  .cgh-foot { padding-bottom: 20px; }
+  .cgh-stats { width: 100%; flex-wrap: wrap; row-gap: 16px; }
+  .cgh-stat { padding: 0 14px; }
+  .cgh-stat:first-child { padding-left: 0; }
+  .cgsv-idx { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cgwk-prog { top: 74px; left: 20px; }
+  .cgwk-body { padding-bottom: 24px; gap: 20px; }
+  .cgwk-stat b { font-size: 54px; }
+  .cgft-mail i { width: 42px; height: 42px; }
+  .cgcl-cell { height: 118px; }
+  .cg-sec-pad { padding: 60px 0; }
+  .cg-top { margin-bottom: 28px; }
+  .cgps-board { grid-template-columns: 1fr; }
+}

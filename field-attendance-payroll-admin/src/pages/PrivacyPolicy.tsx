@@ -84,11 +84,11 @@ export default function PrivacyPolicy() {
     <div className="min-h-screen bg-[#060D1A] px-4 py-8 sm:px-6 sm:py-12">
       <div className="mx-auto w-full max-w-3xl">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-2.5">
+          <Link to="/crm" className="flex items-center gap-2.5">
             <Logo />
             <span className="font-display text-lg font-bold tracking-tight text-[#F0F5FF]">VeFixx</span>
           </Link>
-          <Link to="/" className="btn btn-ghost btn-sm">
+          <Link to="/crm" className="btn btn-ghost btn-sm">
             <ArrowLeft className="h-4 w-4" /> Back to home
           </Link>
         </div>

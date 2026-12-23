@@ -37,8 +37,16 @@
       "destination": "/api/[...path]"
     },
     {
-      "source": "/((?!api/).*)",
-      "destination": "/index.html"
+      "source": "/",
+      "destination": "/office.html"
+    },
+    {
+      "source": "/crm",
+      "destination": "/crm.html"
+    },
+    {
+      "source": "/((?!api/|office-assets/|office-favicon\\.svg|images/|office\\.html|crm\\.html).*)",
+      "destination": "/crm.html"
     }
   ]
 }
