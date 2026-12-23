@@ -5,6 +5,7 @@ import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/ap
 import { requireAuth } from '../../lib/api/auth.js';
 import { getActiveShift, parseBool, isLunchBreak, maybeLogOutsideAlert } from '../../lib/api/attendance-core.js';
 import { calculateHaversineDistance, round } from '../../lib/api/geo.js';
+import { checkRateLimit, rateLimitResponse } from '../../lib/api/rateLimit.js';
 
 const schema = z.object({
   lat: z.coerce.number().min(-90).max(90),
@@ -21,6 +22,9 @@ export default async function handler(req, res) {
   try {
     const user = await requireAuth(req, res, ['EMPLOYEE']);
     if (!user) return;
+
+    const limit = checkRateLimit(`ping:${user.id}`, { windowMs: 60_000, max: 120 });
+    if (!limit.allowed) return rateLimitResponse(res, limit.retryAfter, 'Too many location updates.');
 
     const parsed = schema.safeParse(req.body || {});
     if (!parsed.success) return sendError(res, 400, 'VALIDATION_ERROR', { details: zodDetails(parsed.error) });

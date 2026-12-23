@@ -5,6 +5,7 @@ import {
   findAccount,
   issueVerificationCode,
 } from '../../../lib/api/emailVerification.js';
+import { clientIp, checkRateLimit, rateLimitResponse } from '../../../lib/api/rateLimit.js';
 
 const schema = z.object({ email: z.string().email() });
 
@@ -21,6 +22,8 @@ export default async function handler(req, res) {
       });
     }
     const email = parsed.data.email.trim().toLowerCase();
+    const limit = checkRateLimit(`email-send:${clientIp(req)}:${email}`, { windowMs: 600_000, max: 6 });
+    if (!limit.allowed) return rateLimitResponse(res, limit.retryAfter, 'Too many code requests. Try again later.');
     const account = await findAccount(email);
     if (!account) {
       return sendError(res, 404, 'ACCOUNT_NOT_FOUND', { message: 'No account exists for this email.' });

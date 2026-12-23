@@ -4,19 +4,27 @@ import bcrypt from 'bcryptjs';
 import supabase from '../../handlers/db-client.js';
 import { sendError } from './http.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'geopulse-dev-secret-change-in-production';
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '12h';
+
+function getJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  // Never fall back to a well-known default secret in production.
+  if (!secret || secret.length < 16) {
+    throw new Error('JWT_SECRET is not configured or is too short');
+  }
+  return secret;
+}
 
 export function signToken(user) {
   return jwt.sign(
     { sub: user.id, role: user.role, email: user.email, name: user.full_name },
-    JWT_SECRET,
-    { expiresIn: JWT_EXPIRES_IN }
+    getJwtSecret(),
+    { expiresIn: JWT_EXPIRES_IN, algorithm: 'HS256' }
   );
 }
 
 export function verifyToken(token) {
-  return jwt.verify(token, JWT_SECRET);
+  return jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] });
 }
 
 export async function hashPassword(plain) {

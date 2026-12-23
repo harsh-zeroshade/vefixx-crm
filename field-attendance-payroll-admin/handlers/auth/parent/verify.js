@@ -4,6 +4,7 @@ import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../../lib
 import { signToken, publicUser } from '../../../lib/api/auth.js';
 import { findAccount } from '../../../lib/api/emailVerification.js';
 import { ParentVerificationError, verifyParentCode } from '../../../lib/api/parentVerification.js';
+import { clientIp, checkRateLimit, rateLimitResponse } from '../../../lib/api/rateLimit.js';
 
 const schema = z.object({
   email: z.string().email(),
@@ -20,6 +21,8 @@ export default async function handler(req, res) {
       return sendError(res, 400, 'VALIDATION_ERROR', { message: 'Enter the 6-digit OTP sent to the parent number.', details: zodDetails(parsed.error) });
     }
     const email = parsed.data.email.trim().toLowerCase();
+    const limit = checkRateLimit(`parent-verify:${clientIp(req)}:${email}`, { windowMs: 600_000, max: 12 });
+    if (!limit.allowed) return rateLimitResponse(res, limit.retryAfter, 'Too many verification attempts. Try again later.');
     const account = await findAccount(email);
     if (!account) return sendError(res, 404, 'ACCOUNT_NOT_FOUND', { message: 'No account exists for this email.' });
 

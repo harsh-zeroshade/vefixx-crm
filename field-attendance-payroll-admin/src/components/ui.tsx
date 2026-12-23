@@ -32,8 +32,8 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0">
+    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0 sm:flex-1">
         {eyebrow && (
           <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.2em]"
             style={{ color: '#3B82F6' }}>{eyebrow}</div>
@@ -42,7 +42,7 @@ export function PageHeader({
           style={{ color: '#F0F5FF' }}>{title}</h1>
         {subtitle && <div className="mt-1.5 text-sm" style={{ color: '#8AA3C0' }}>{subtitle}</div>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 md:shrink-0 md:flex-nowrap">{actions}</div>}
     </div>
   );
 }
@@ -158,7 +158,7 @@ export function Modal({
           <motion.div
             role="dialog"
             aria-modal="true"
-            className={`scroll-thin relative max-h-[92vh] w-full overflow-y-auto rounded-t-3xl border border-white/10 bg-[#0A1424] shadow-2xl sm:rounded-3xl ${maxWidth}`}
+            className={`scroll-thin relative max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-white/10 bg-[#0A1424] shadow-2xl sm:rounded-3xl ${maxWidth}`}
             initial={{ y: 28, opacity: 0, scale: 0.98 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 18, opacity: 0, scale: 0.98 }}

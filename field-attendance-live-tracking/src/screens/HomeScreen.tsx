@@ -13,7 +13,7 @@ import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useAuth } from '../context/AuthContext';
 import { apiGet, apiPut } from '../lib/apiClient';
-import { useShift } from '../context/ShiftContext';
+import { useShift, useShiftTimer } from '../context/ShiftContext';
 import { isWeb } from '../lib/runtimeConfig';
 import { formatCurrency, formatDistance, formatDuration, formatAccuracy, formatRelativeAgo, formatTime } from '../lib/format';
 import { useTheme } from '../theme';
@@ -27,7 +27,7 @@ import LiveDot from '../components/LiveDot';
 import PunchButton from '../components/PunchButton';
 import SiteRadar from '../components/SiteRadar';
 import Button from '../components/Button';
-import { SkeletonCard } from '../components/Skeleton';
+import Skeleton, { SkeletonCard } from '../components/Skeleton';
 
 type Props = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'Home'>,
@@ -65,7 +65,7 @@ export default function HomeScreen({ navigation }: Props) {
   const {
     site, siteLoading, siteError, refreshSite, refreshHistory,
     fix, gpsStatus, geo,
-    shift, shiftElapsedSeconds, todayWorkedHours, estimatedDailyPay, hourlyRate,
+    shift, todayWorkedHours, hourlyRate,
     history,
     permissions, refreshPermissions,
     punch,
@@ -75,6 +75,7 @@ export default function HomeScreen({ navigation }: Props) {
     trackingWarning, dismissTrackingWarning,
   } = useShift();
 
+  const { shiftElapsedSeconds, estimatedDailyPay } = useShiftTimer();
   const [refreshing, setRefreshing] = React.useState(false);
   const [tasks, setTasks] = React.useState<DailyTask[]>([]);
   const [tasksLoading, setTasksLoading] = React.useState(true);
@@ -395,7 +396,10 @@ export default function HomeScreen({ navigation }: Props) {
         <Card style={{ marginBottom: 14 }}>
           <SectionLabel label="Today's Tasks" />
           {tasksLoading && !tasks.length ? (
-            <Text style={{ fontSize: font.sm, color: colors.textFaint }}>Loading tasks…</Text>
+            <View style={{ gap: 8 }}>
+              <Skeleton height={52} />
+              <Skeleton height={52} />
+            </View>
           ) : visibleTasks.length === 0 ? (
             <Text style={{ fontSize: font.sm, color: colors.textFaint }}>No tasks assigned for today.</Text>
           ) : (

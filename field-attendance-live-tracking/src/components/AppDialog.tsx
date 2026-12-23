@@ -31,6 +31,8 @@ interface AppDialogProps {
   actions?: DialogAction[];
   onRequestClose?: () => void;
   children?: React.ReactNode;
+  /** Render inside the current screen instead of a native Modal (needed on full-screen modal screens). */
+  inline?: boolean;
 }
 
 export default function AppDialog({
@@ -44,6 +46,7 @@ export default function AppDialog({
   actions = [],
   onRequestClose,
   children,
+  inline = false,
 }: AppDialogProps) {
   const { colors, radius, font, shadow } = useTheme();
 
@@ -63,14 +66,7 @@ export default function AppDialog({
     info: 'information-circle',
   };
 
-  return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      onRequestClose={onRequestClose}
-    >
+  const overlay = (
       <Pressable
         style={{ flex: 1, backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center', padding: 24 }}
         onPress={onRequestClose}
@@ -197,6 +193,37 @@ export default function AppDialog({
           </View>
         </Pressable>
       </Pressable>
+  );
+
+  if (inline) {
+    if (!visible) return null;
+    return (
+      <View
+        pointerEvents="auto"
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          zIndex: 100,
+          elevation: 100,
+        }}
+      >
+        {overlay}
+      </View>
+    );
+  }
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      statusBarTranslucent
+      onRequestClose={onRequestClose}
+    >
+      {overlay}
     </Modal>
   );
 }

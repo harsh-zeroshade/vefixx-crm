@@ -197,7 +197,7 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-5 py-10" style={{ background:'#060D1A' }}>
+    <div className="min-h-screen flex items-center justify-center px-5 py-10" style={{ background:'#060D1A', minHeight:'100dvh' }}>
       <motion.div initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} className="w-full max-w-[520px]">
         <div className="mb-8 flex justify-center"><Logo /></div>
 
@@ -467,13 +467,13 @@ export default function Register() {
         )}
 
         {/* Plan highlights */}
-        <div className="mt-6 grid grid-cols-3 gap-3">
+        <div className="mt-6 grid grid-cols-1 gap-3 min-[420px]:grid-cols-3">
           {[
             { label:'Starter', price:'Free', sub:'Up to 25 staff', color:'#22C55E' },
             { label:'Growth', price:'₹15/emp/mo', sub:'Up to 200 staff', color:'#3B82F6' },
             { label:'Pro', price:'₹30/emp/mo', sub:'Unlimited', color:'#8B5CF6' },
           ].map(p => (
-            <div key={p.label} className="panel-inset p-3 text-center">
+            <div key={p.label} className="panel-inset min-w-0 p-3 text-center">
               <div className="text-xs font-bold" style={{ color:p.color }}>{p.label}</div>
               <div className="mt-1 text-sm font-semibold" style={{ color:'#F0F5FF' }}>{p.price}</div>
               <div className="text-[11px]" style={{ color:'#546A85' }}>{p.sub}</div>

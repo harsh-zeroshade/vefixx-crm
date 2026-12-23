@@ -123,8 +123,8 @@ export default function Login() {
   };
 
   return (
-    /* Exact viewport height, no scroll at all */
-    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: '#060D1A' }}>
+    /* Full viewport height; scrolls safely when iPad keyboard shrinks the view */
+    <div style={{ display: 'flex', minHeight: '100dvh', background: '#060D1A' }}>
 
       {/* ── LEFT PANEL — decorative, hidden on small screens ── */}
       <div
@@ -134,10 +134,12 @@ export default function Login() {
           position: 'relative',
           flexDirection: 'column',
           justifyContent: 'space-between',
+          gap: 16,
           overflow: 'hidden',
+          height: '100dvh',
           background: 'linear-gradient(135deg, #0A1424 0%, #060D1A 100%)',
           borderRight: '1px solid rgba(255,255,255,0.07)',
-          padding: '44px 52px',
+          padding: 'clamp(20px, 4vh, 44px) clamp(24px, 4vw, 52px)',
         }}
       >
         {/* Grid noise */}
@@ -214,7 +216,7 @@ export default function Login() {
           </p>
 
           {/* Feature bullets */}
-          <div style={{ marginTop: 28, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="login-features" style={{ marginTop: 28, display: 'flex', flexDirection: 'column', gap: 14 }}>
             {[
               { color: '#3B82F6', title: 'Geofenced selfie punch-in', text: 'Haversine GPS · 40 m ceiling · mock-location rejection' },
               { color: '#22C55E', title: 'Live field tracking',        text: 'Real-time positions · battery · daily route replay' },
@@ -253,9 +255,9 @@ export default function Login() {
       {/* ── RIGHT PANEL — form, always full height, centered ── */}
       <div style={{
         flex: 1,
+        minWidth: 0,
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
+        flexDirection: 'column',
         overflowY: 'auto',
         padding: '32px 24px',
       }}>
@@ -263,7 +265,7 @@ export default function Login() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          style={{ width: '100%', maxWidth: 400 }}
+          style={{ width: '100%', maxWidth: 400, margin: 'auto' }}
         >
           {/* Mobile logo */}
           <div className="mb-6 lg:hidden">

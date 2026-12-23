@@ -10,7 +10,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
-import { useShift } from '../context/ShiftContext';
+import { useShift, useShiftTimer } from '../context/ShiftContext';
 import { useRuntimeConfig, updateRuntimeConfig } from '../lib/runtimeConfig';
 import { apiGet } from '../lib/apiClient';
 import { getRequestLog, subscribeRequestLog } from '../lib/apiClient';
@@ -27,8 +27,9 @@ export default function ProfileScreen() {
   const { employee, logout } = useAuth();
   const config = useRuntimeConfig();
   const insets = useSafeAreaInsets();
+  const { shiftElapsedSeconds } = useShiftTimer();
   const {
-    shift, shiftElapsedSeconds,
+    shift,
     hourlyRate,
     permissions, refreshPermissions,
     socket,

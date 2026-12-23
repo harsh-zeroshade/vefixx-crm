@@ -23,6 +23,27 @@ export default defineConfig(async ({ mode }) => {
     plugins,
     // Use relative base so the built app works when loaded from file:// in Electron
     base: process.env.ELECTRON_BUILD ? './' : '/',
+    build: {
+      target: 'es2020',
+      cssCodeSplit: true,
+      sourcemap: false,
+      rollupOptions: {
+        output: {
+          // Split large vendor libraries so pages that do not use them
+          // (maps, landing animations) load much faster.
+          manualChunks(id: string) {
+            if (!id.includes('node_modules')) return undefined;
+            if (id.includes('/three/')) return 'vendor-three';
+            if (id.includes('leaflet')) return 'vendor-leaflet';
+            if (id.includes('framer-motion') || id.includes('motion-dom') || id.includes('motion-utils')) return 'vendor-motion';
+            if (id.includes('gsap')) return 'vendor-gsap';
+            if (id.includes('lucide-react')) return 'vendor-icons';
+            if (id.includes('react-router') || id.includes('/react-dom/') || id.includes('/react/') || id.includes('/scheduler/')) return 'vendor-react';
+            return 'vendor';
+          },
+        },
+      },
+    },
     server: {
       host: true,
       allowedHosts: true as const,

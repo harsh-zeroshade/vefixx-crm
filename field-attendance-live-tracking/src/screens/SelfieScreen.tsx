@@ -228,6 +228,7 @@ export default function SelfieScreen({ route, navigation }: Props) {
 
         {/* Failure dialog */}
         <AppDialog
+          inline
           visible={!!failure}
           tone="danger"
           icon="alert-circle"
@@ -354,6 +355,7 @@ export default function SelfieScreen({ route, navigation }: Props) {
 
       {/* Success dialog */}
       <AppDialog
+        inline
         visible={success}
         tone="success"
         icon="checkmark-circle"

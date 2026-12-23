@@ -73,9 +73,7 @@ interface ShiftContextValue {
   geo: GeoState;
 
   shift: ShiftState | null;
-  shiftElapsedSeconds: number;
   todayWorkedHours: number;
-  estimatedDailyPay: number;
 
   history: AttendanceRecord[];
   historyLoading: boolean;
@@ -139,7 +137,6 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
   const [gpsError, setGpsError] = useState<string | null>(null);
 
   const [shift, setShift] = useState<ShiftState | null>(null);
-  const [shiftElapsedSeconds, setShiftElapsedSeconds] = useState(0);
 
   const [history, setHistory] = useState<AttendanceRecord[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
@@ -320,9 +317,10 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
     const refresh = () => {
       if (AppState.currentState !== 'active') return;
       void refreshSite(true);
-      void refreshHistory();
+      // History only changes during a shift; avoid extra requests while idle.
+      if (shiftRef.current) void refreshHistory();
     };
-    const poll = setInterval(refresh, 15_000);
+    const poll = setInterval(refresh, 20_000);
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') refresh();
     });
@@ -404,22 +402,6 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
     };
   }, [authenticated, gpsSource, applyFix]);
 
-  /* ---------------- shift timer ---------------- */
-
-  useEffect(() => {
-    if (!shift) {
-      setShiftElapsedSeconds(0);
-      return;
-    }
-    const start = new Date(shift.punchInAt).getTime();
-    const update = () => {
-      setShiftElapsedSeconds(Math.max(0, Math.floor((Date.now() - start) / 1000)));
-    };
-    update();
-    const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
-  }, [shift]);
-
   /* ---------------- derived geofence state ---------------- */
 
   const geo = useMemo<GeoState>(() => {
@@ -491,11 +473,6 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
       .filter((record) => record.date === today && record.status === 'completed')
       .reduce((sum, record) => sum + record.totalHours, 0);
   }, [history]);
-
-  const estimatedDailyPay = useMemo(
-    () => (todayWorkedHours + shiftElapsedSeconds / 3600) * hourlyRate,
-    [todayWorkedHours, shiftElapsedSeconds, hourlyRate]
-  );
 
   /* ---------------- punch ---------------- */
 
@@ -645,9 +622,7 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
       gpsError,
       geo,
       shift,
-      shiftElapsedSeconds,
       todayWorkedHours,
-      estimatedDailyPay,
       history,
       historyLoading,
       historyError,
@@ -676,9 +651,7 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
       gpsError,
       geo,
       shift,
-      shiftElapsedSeconds,
       todayWorkedHours,
-      estimatedDailyPay,
       history,
       historyLoading,
       historyError,
@@ -697,13 +670,74 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
     ]
   );
 
-  return <ShiftContext.Provider value={value}>{children}</ShiftContext.Provider>;
+  return (
+    <ShiftContext.Provider value={value}>
+      <ShiftTimerProvider shift={shift} hourlyRate={hourlyRate} todayWorkedHours={todayWorkedHours}>
+        {children}
+      </ShiftTimerProvider>
+    </ShiftContext.Provider>
+  );
+}
+
+/**
+ * Separate 1-second ticker so only screens that show the live timer re-render
+ * every second (the rest of the app uses the stable ShiftContext value).
+ */
+interface ShiftTimerValue {
+  shiftElapsedSeconds: number;
+  estimatedDailyPay: number;
+}
+
+const ShiftTimerContext = createContext<ShiftTimerValue>({ shiftElapsedSeconds: 0, estimatedDailyPay: 0 });
+
+function ShiftTimerProvider({
+  shift,
+  hourlyRate,
+  todayWorkedHours,
+  children,
+}: {
+  shift: ShiftState | null;
+  hourlyRate: number;
+  todayWorkedHours: number;
+  children: React.ReactNode;
+}) {
+  const [shiftElapsedSeconds, setShiftElapsedSeconds] = useState(0);
+
+  useEffect(() => {
+    if (!shift) {
+      setShiftElapsedSeconds(0);
+      return;
+    }
+    const start = new Date(shift.punchInAt).getTime();
+    const update = () => {
+      setShiftElapsedSeconds(Math.max(0, Math.floor((Date.now() - start) / 1000)));
+    };
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, [shift]);
+
+  const estimatedDailyPay = useMemo(
+    () => (todayWorkedHours + shiftElapsedSeconds / 3600) * hourlyRate,
+    [todayWorkedHours, shiftElapsedSeconds, hourlyRate]
+  );
+
+  const timerValue = useMemo(
+    () => ({ shiftElapsedSeconds, estimatedDailyPay }),
+    [shiftElapsedSeconds, estimatedDailyPay]
+  );
+
+  return <ShiftTimerContext.Provider value={timerValue}>{children}</ShiftTimerContext.Provider>;
 }
 
 export function useShift(): ShiftContextValue {
   const ctx = useContext(ShiftContext);
   if (!ctx) throw new Error('useShift must be used inside ShiftProvider');
   return ctx;
+}
+
+export function useShiftTimer(): ShiftTimerValue {
+  return useContext(ShiftTimerContext);
 }
 
 

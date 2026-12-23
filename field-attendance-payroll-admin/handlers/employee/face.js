@@ -7,6 +7,7 @@ import { requireAuth } from '../../lib/api/auth.js';
 import { parseRequest, extractSelfieBuffer } from '../../lib/api/multipart.js';
 import { extractFaceDescriptor, hasFaceEnrolled } from '../../lib/api/face.js';
 import { uploadFacePhoto } from '../../lib/api/watermark.js';
+import { checkRateLimit, rateLimitResponse } from '../../lib/api/rateLimit.js';
 
 export default async function handler(req, res) {
   if (applyCors(req, res)) return;
@@ -22,6 +23,9 @@ export default async function handler(req, res) {
         face_photo_url: user.face_photo_url ?? null,
       });
     }
+
+    const limit = checkRateLimit(`face-enroll:${user.id}`, { windowMs: 60_000, max: 10 });
+    if (!limit.allowed) return rateLimitResponse(res, limit.retryAfter, 'Too many face check attempts. Wait a minute and try again.');
 
     if (hasFaceEnrolled(user)) {
       return sendError(res, 409, 'FACE_ALREADY_ENROLLED', {

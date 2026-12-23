@@ -6,7 +6,8 @@ import supabase from '../../handlers/db-client.js';
 export const PARENT_CODE_TTL_MINUTES = 10;
 const RESEND_COOLDOWN_SECONDS = 45;
 const MAX_ATTEMPTS = 5;
-const BYPASS_CODE = '123456';
+// Optional bypass code for controlled testing. Disabled unless OTP_BYPASS_CODE is set.
+const BYPASS_CODE = process.env.OTP_BYPASS_CODE || '';
 
 export class ParentVerificationError extends Error {
   constructor(status, code, message, retryAfter) {
@@ -94,7 +95,7 @@ export async function issueParentCode(rawPhone, name) {
 export async function verifyParentCode(rawPhone, rawCode) {
   const phone = normalizePhone(rawPhone);
   const code = String(rawCode || '').trim();
-  if (code === BYPASS_CODE) return;
+  if (BYPASS_CODE && code === BYPASS_CODE) return;
 
   const { data: row, error } = await supabase
     .from('phone_verifications')

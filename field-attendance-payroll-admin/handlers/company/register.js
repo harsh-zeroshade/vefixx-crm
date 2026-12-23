@@ -10,6 +10,7 @@ import {
   maskPhone,
   normalizePhone,
 } from '../../lib/api/parentVerification.js';
+import { clientIp, checkRateLimit, rateLimitResponse } from '../../lib/api/rateLimit.js';
 
 const schema = z.object({
   company_name: z.string().min(2).max(100),
@@ -36,6 +37,8 @@ export default async function handler(req, res) {
   if (applyCors(req, res)) return;
   if (req.method !== 'POST') return methodNotAllowed(res);
   try {
+    const limit = checkRateLimit(`company-register:${clientIp(req)}`, { windowMs: 3_600_000, max: 10 });
+    if (!limit.allowed) return rateLimitResponse(res, limit.retryAfter, 'Too many signup attempts. Try again later.');
     const parsed = schema.safeParse(req.body || {});
     if (!parsed.success) {
       return sendError(res, 400, 'VALIDATION_ERROR', { details: zodDetails(parsed.error) });

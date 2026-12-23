@@ -329,6 +329,25 @@
   }
 }
 
+/* ─── Tablet / iPad fixes ───────────────────────────────────
+   1. Stop iOS Safari zooming form fields (zoom shifts and overlaps layouts).
+   2. Keep form controls inside their grid/flex cell. */
+@media (max-width: 1024px), (pointer: coarse) {
+  .field,
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+    min-width: 0;
+  }
+}
+input, select, textarea, button { font-family: inherit; }
+
+/* Hide non-essential login feature list on short landscape screens (iPad). */
+@media (max-height: 780px) {
+  .login-features { display: none !important; }
+}
+
 /* ─── Animations ─── */
 @keyframes shimmer {
   0%   { background-position: 100% 50%; }

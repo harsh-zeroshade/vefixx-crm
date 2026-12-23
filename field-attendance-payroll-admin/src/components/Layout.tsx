@@ -32,6 +32,19 @@ const NAV_ITEMS = [
   { to: '/employees',  label: 'Employees',      icon: Users,           end: false },
 ];
 
+/* Prefetch the lazy page chunk as soon as the user hovers/focuses a nav item. */
+const PAGE_PREFETCH: Record<string, () => Promise<unknown>> = {
+  '/dashboard':  () => import('../pages/Dashboard'),
+  '/sites':      () => import('../pages/Sites'),
+  '/tracking':   () => import('../pages/Tracking'),
+  '/attendance': () => import('../pages/Attendance'),
+  '/projects':   () => import('../pages/Projects'),
+  '/daily-tasks': () => import('../pages/DailyTasks'),
+  '/leave':      () => import('../pages/Leave'),
+  '/payroll':    () => import('../pages/Payroll'),
+  '/employees':  () => import('../pages/Employees'),
+};
+
 const PAGE_LABELS: Record<string, string> = {
   '/dashboard':  'Overview',
   '/sites':      'Geofence Sites',
@@ -219,7 +232,8 @@ export default function Layout() {
                   transition: 'background 0.25s ease, color 0.25s ease',
                   position: 'relative',
                 })}
-                onMouseEnter={e => { const el = e.currentTarget as HTMLElement; if (!el.style.borderLeft.includes('3B82F6')) { el.style.background = 'rgba(255,255,255,0.05)'; el.style.color = '#C8D8EC'; } }}
+                onFocus={() => { void PAGE_PREFETCH[to]?.(); }}
+                onMouseEnter={e => { void PAGE_PREFETCH[to]?.(); const el = e.currentTarget as HTMLElement; if (!el.style.borderLeft.includes('3B82F6')) { el.style.background = 'rgba(255,255,255,0.05)'; el.style.color = '#C8D8EC'; } }}
                 onMouseLeave={e => { const el = e.currentTarget as HTMLElement; if (!el.style.borderLeft.includes('3B82F6')) { el.style.background = 'transparent'; el.style.color = '#8AA3C0'; } }}
               >
                 {({ isActive }) => (
