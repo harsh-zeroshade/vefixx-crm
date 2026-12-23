@@ -8,7 +8,7 @@ import { build } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
-const adminRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const adminRoot = path.dirname(fileURLToPath(import.meta.url));
 const officeRoot = path.resolve(adminRoot, '..', 'vefixxoffice');
 const distDir = path.join(adminRoot, 'dist');
 const tempSrc = path.join(adminRoot, '.office-build-src');
