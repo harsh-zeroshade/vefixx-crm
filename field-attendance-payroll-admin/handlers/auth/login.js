@@ -4,7 +4,7 @@ import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/ap
 import { verifyPassword, signToken, publicUser } from '../../lib/api/auth.js';
 import { VerificationError, issueVerificationCode } from '../../lib/api/emailVerification.js';
 import { ParentVerificationError, issueParentCode, maskPhone } from '../../lib/api/parentVerification.js';
-import { clientIp, checkRateLimit, rateLimitResponse } from '../../lib/api/rateLimit.js';
+import { clientIp, enforceRateLimit } from '../../lib/api/rateLimit.js';
 
 const schema = z.object({
   email: z.string().min(3, 'Email is required'),
@@ -19,10 +19,8 @@ export default async function handler(req, res) {
     if (!parsed.success) return sendError(res, 400, 'VALIDATION_ERROR', { details: zodDetails(parsed.error) });
     const email = parsed.data.email.trim().toLowerCase();
     const ip = clientIp(req);
-    const ipLimit = checkRateLimit(`login:ip:${ip}`, { windowMs: 300_000, max: 50 });
-    if (!ipLimit.allowed) return rateLimitResponse(res, ipLimit.retryAfter, 'Too many sign-in attempts. Try again in a few minutes.');
-    const emailLimit = checkRateLimit(`login:email:${ip}:${email}`, { windowMs: 300_000, max: 15 });
-    if (!emailLimit.allowed) return rateLimitResponse(res, emailLimit.retryAfter, 'Too many sign-in attempts for this email. Try again in a few minutes.');
+    if (!(await enforceRateLimit(req, res, `login:ip:${ip}`, { windowMs: 300_000, max: 60, durable: true, message: 'Too many sign-in attempts. Try again in a few minutes.' }))) return;
+    if (!(await enforceRateLimit(req, res, `login:email:${email}`, { windowMs: 300_000, max: 15, durable: true, message: 'Too many sign-in attempts for this email. Try again in a few minutes.' }))) return;
     let { data: user, error } = await supabase.from('users').select('*').eq('email', email).maybeSingle();
     if (error) throw error;
     let ok = user ? await verifyPassword(parsed.data.password, user.password_hash) : false;

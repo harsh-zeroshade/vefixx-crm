@@ -1,6 +1,8 @@
-// Lightweight in-memory rate limiter for serverless API routes.
-// Each warm function instance keeps its own counters. This stops scripted
-// brute-force / abuse bursts without an extra database or paid service.
+// Rate limiting for serverless API routes.
+// - Local memory bucket = fast per-instance backstop.
+// - Supabase bucket (RPC check_rate_limit) = shared counter across all
+//   serverless instances, used for sensitive endpoints.
+import supabase from '../../handlers/db-client.js';
 
 const buckets = new Map();
 const MAX_BUCKETS = 5000;
@@ -31,10 +33,52 @@ export function checkRateLimit(key, { windowMs = 60_000, max = 30 } = {}) {
 }
 
 export function rateLimitResponse(res, retryAfter, message = 'Too many requests. Please wait and try again.') {
-  res.setHeader('Retry-After', String(Math.max(1, retryAfter)));
+  const seconds = Math.max(1, Number(retryAfter) || 1);
+  res.setHeader('Retry-After', String(seconds));
   return res.status(429).json({
     error: 'RATE_LIMITED',
     message,
-    retry_after_seconds: Math.max(1, retryAfter),
+    retry_after_seconds: seconds,
   });
+}
+
+/**
+ * Returns true when the request may continue.
+ * Returns false after sending a 429 response.
+ */
+export async function enforceRateLimit(req, res, key, options = {}) {
+  const {
+    windowMs = 60_000,
+    max = 30,
+    durable = false,
+    message = 'Too many requests. Please wait and try again.',
+  } = options;
+
+  // Per-instance backstop (allow some headroom above the shared limit).
+  const local = checkRateLimit(`local:${key}`, { windowMs, max: durable ? max * 2 : max });
+  if (!local.allowed) {
+    rateLimitResponse(res, local.retryAfter, message);
+    return false;
+  }
+
+  if (!durable) return true;
+
+  try {
+    const { data, error } = await supabase.rpc('check_rate_limit', {
+      p_key: key,
+      p_window_seconds: Math.max(1, Math.ceil(windowMs / 1000)),
+      p_max: max,
+    });
+    if (error) {
+      console.warn('[rate-limit] shared check failed:', error.message);
+      return true;
+    }
+    if (data && data.allowed === false) {
+      rateLimitResponse(res, Number(data.retry_after) || Math.ceil(windowMs / 1000), message);
+      return false;
+    }
+  } catch (err) {
+    console.warn('[rate-limit] shared check error:', err?.message || err);
+  }
+  return true;
 }

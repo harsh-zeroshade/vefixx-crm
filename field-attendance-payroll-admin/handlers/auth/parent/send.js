@@ -6,7 +6,7 @@ import {
   issueParentCode,
   maskPhone,
 } from '../../../lib/api/parentVerification.js';
-import { clientIp, checkRateLimit, rateLimitResponse } from '../../../lib/api/rateLimit.js';
+import { clientIp, enforceRateLimit } from '../../../lib/api/rateLimit.js';
 
 const schema = z.object({ email: z.string().email() });
 
@@ -20,8 +20,7 @@ export default async function handler(req, res) {
       return sendError(res, 400, 'VALIDATION_ERROR', { message: 'Enter a valid email address.', details: zodDetails(parsed.error) });
     }
     const email = parsed.data.email.trim().toLowerCase();
-    const limit = checkRateLimit(`parent-send:${clientIp(req)}:${email}`, { windowMs: 600_000, max: 6 });
-    if (!limit.allowed) return rateLimitResponse(res, limit.retryAfter, 'Too many code requests. Try again later.');
+    if (!(await enforceRateLimit(req, res, `parent-send:${clientIp(req)}:${email}`, { windowMs: 600_000, max: 6, durable: true, message: 'Too many code requests. Try again later.' }))) return;
     const account = await findAccount(email);
     if (!account) return sendError(res, 404, 'ACCOUNT_NOT_FOUND', { message: 'No account exists for this email.' });
     if (account.row.parent_verified !== false) {

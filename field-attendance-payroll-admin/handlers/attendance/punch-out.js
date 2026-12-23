@@ -7,7 +7,7 @@ import { watermarkSelfie, uploadSelfie } from '../../lib/api/watermark.js';
 import { computeSalaryBreakdown } from '../../lib/api/salary.js';
 import { round } from '../../lib/api/geo.js';
 import { verifyFaceSelfie } from '../../lib/api/face.js';
-import { checkRateLimit, rateLimitResponse } from '../../lib/api/rateLimit.js';
+import { enforceRateLimit } from '../../lib/api/rateLimit.js';
 
 export default async function handler(req, res) {
   if (applyCors(req, res)) return;
@@ -16,8 +16,7 @@ export default async function handler(req, res) {
     const user = await requireAuth(req, res, ['EMPLOYEE']);
     if (!user) return;
 
-    const limit = checkRateLimit(`punch-out:${user.id}`, { windowMs: 60_000, max: 20 });
-    if (!limit.allowed) return rateLimitResponse(res, limit.retryAfter, 'Too many punch attempts. Wait a minute and try again.');
+    if (!(await enforceRateLimit(req, res, `punch-out:${user.id}`, { windowMs: 60_000, max: 20, durable: true, message: 'Too many punch attempts. Wait a minute and try again.' }))) return;
 
     const { fields, file, fileTooLarge } = await parseRequest(req);
     if (fileTooLarge) return sendError(res, 413, 'SELFIE_TOO_LARGE', { message: 'Selfie must be smaller than 6 MB' });
