@@ -85,10 +85,10 @@ export function istMinutesOfDay(date: Date = new Date()): number {
   return (date.getUTCHours() * 60 + date.getUTCMinutes() + 330) % 1440;
 }
 
-/** True during the daily 1:30 PM – 2:15 PM IST lunch break (outside zone allowed). */
+/** True during the daily 1:45 PM – 2:30 PM IST lunch break (outside zone allowed). */
 export function isLunchBreak(date: Date = new Date()): boolean {
   const m = istMinutesOfDay(date);
-  return m >= 13 * 60 + 30 && m < 14 * 60 + 15;
+  return m >= 13 * 60 + 45 && m < 14 * 60 + 30;
 }
 
 export function toLocalDateKey(date: Date): string {

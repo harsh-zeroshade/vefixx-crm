@@ -4,10 +4,18 @@ import { calculateHaversineDistance, round } from './geo.js';
 
 export const MAX_GPS_ACCURACY_METERS = 40;
 
-// Lunch window: 1:30 PM – 2:15 PM IST (45 minutes). Employees may be outside
-// the geofence during this window without an outside-zone alert.
-export const LUNCH_START_MINUTES = 13 * 60 + 30; // 13:30 IST
-export const LUNCH_END_MINUTES = 14 * 60 + 15; // 14:15 IST
+// Office timing (IST): punch-in 10:00 AM, late after 10:20 AM.
+export const PUNCH_IN_MINUTES = 10 * 60; // 10:00 IST
+export const PUNCH_IN_LATE_AFTER_MINUTES = 10 * 60 + 20; // 10:20 IST
+// Lunch window: 1:45 PM – 2:30 PM IST. Employees may be outside the geofence
+// during this window without an outside-zone alert.
+export const LUNCH_START_MINUTES = 13 * 60 + 45; // 13:45 IST
+export const LUNCH_END_MINUTES = 14 * 60 + 30; // 14:30 IST
+// Punch-out 7:00 PM; overtime after 7:30 PM.
+export const PUNCH_OUT_MINUTES = 19 * 60; // 19:00 IST
+export const PUNCH_OUT_OVERTIME_AFTER_MINUTES = 19 * 60 + 30; // 19:30 IST
+// Office days: Monday to Saturday (JS getDay: 1..6).
+export const WORKDAY_NUMBERS = [1, 2, 3, 4, 5, 6];
 const IST_OFFSET_MINUTES = 330;
 const MINUTES_PER_DAY = 24 * 60;
 
@@ -70,6 +78,18 @@ export async function maybeLogOutsideAlert({
     console.warn('[attendance-core] outside alert failed:', err.message);
     return { logged: false, reason: 'ERROR' };
   }
+}
+
+/** Minutes late for a punch-in (0 if on time). Uses IST. */
+export function punchInLateMinutes(date = new Date()) {
+  const minutes = istMinutesOfDay(date);
+  return Math.max(0, minutes - PUNCH_IN_LATE_AFTER_MINUTES);
+}
+
+/** Minutes of overtime for a punch-out (0 if within margin). Uses IST. */
+export function punchOutOvertimeMinutes(date = new Date()) {
+  const minutes = istMinutesOfDay(date);
+  return Math.max(0, minutes - PUNCH_OUT_OVERTIME_AFTER_MINUTES);
 }
 
 export function parseBool(value) {

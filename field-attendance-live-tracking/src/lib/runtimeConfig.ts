@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import type { RuntimeConfig } from '../types';
 import { STORAGE_KEYS } from './storage';
 
-const ENV_BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? (Platform.OS === 'web' ? '' : 'https://vefixx-crm.vercel.app')).trim();
+const ENV_BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? (Platform.OS === 'web' ? '' : 'https://vefixx.com')).trim();
 
 /**
  * Default live server URL.
@@ -15,7 +15,7 @@ const ENV_BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? (Platform.OS === 'web' 
 export const DEFAULT_API_URL =
   Platform.OS === 'web'
     ? 'http://localhost:4000'
-    : 'https://vefixx-crm.vercel.app';
+    : 'https://vefixx.com';
 
 const DEFAULTS: RuntimeConfig = {
   baseUrl: ENV_BASE_URL || DEFAULT_API_URL,

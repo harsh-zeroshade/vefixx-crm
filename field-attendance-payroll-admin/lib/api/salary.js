@@ -1,13 +1,13 @@
 // Salary + working-time calculators (single source of truth for payroll math).
 import { round } from './geo.js';
 
-/** Number of weekdays (Mon–Fri) in a calendar month. `month` is 1-12. */
+/** Number of working days (Mon–Sat) in a calendar month. `month` is 1-12. */
 export function getWorkingDaysInMonth(year, month) {
   let count = 0;
   const d = new Date(Date.UTC(year, month - 1, 1));
   while (d.getUTCMonth() === month - 1) {
     const day = d.getUTCDay();
-    if (day !== 0 && day !== 6) count += 1;
+    if (day !== 0) count += 1; // Sunday off; Saturday is a working day
     d.setUTCDate(d.getUTCDate() + 1);
   }
   return count;

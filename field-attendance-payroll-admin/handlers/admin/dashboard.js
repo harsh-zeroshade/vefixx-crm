@@ -5,7 +5,7 @@ import { resolveCompanyId } from '../../lib/api/company.js';
 import { enrichLogs, enrichAlerts } from '../../lib/api/enrich.js';
 import { calculateHaversineDistance, round } from '../../lib/api/geo.js';
 import { getWorkingDaysInMonth, calculateHourlyRate, todayDateString } from '../../lib/api/salary.js';
-import { isLunchBreak } from '../../lib/api/attendance-core.js';
+import { isLunchBreak, istMinutesOfDay, PUNCH_IN_LATE_AFTER_MINUTES, PUNCH_OUT_OVERTIME_AFTER_MINUTES } from '../../lib/api/attendance-core.js';
 
 export default async function handler(req, res) {
   if (applyCors(req, res)) return;
@@ -25,15 +25,16 @@ export default async function handler(req, res) {
     const monthStart = `${month}-01`;
     const workingDays = getWorkingDaysInMonth(now.getUTCFullYear(), now.getUTCMonth() + 1);
 
-    const [usersRes, activeRes, alertsRes, todayLogsRes, monthLogsRes, sitesRes] = await Promise.all([
+    const [usersRes, activeRes, alertsRes, todayLogsRes, monthLogsRes, sitesRes, holidaysRes] = await Promise.all([
       supabase.from('users').select('id, full_name, email, employee_code, site_id, monthly_base_salary, standard_shift_hours, is_active').eq('role', 'EMPLOYEE').eq('company_id', cid),
       supabase.from('attendance_logs').select('*').eq('status', 'PUNCHED_IN').eq('company_id', cid).order('punch_in_time', { ascending: false }),
       supabase.from('geofence_alerts').select('*').eq('company_id', cid).gte('created_at', startOfToday).order('created_at', { ascending: false }).limit(100),
       supabase.from('attendance_logs').select('*').eq('company_id', cid).eq('work_date', today).order('punch_in_time', { ascending: false }),
       supabase.from('attendance_logs').select('user_id, daily_earned_salary, status, net_working_hours').eq('company_id', cid).gte('work_date', monthStart).lte('work_date', today).eq('status', 'COMPLETED').limit(3000),
       supabase.from('geofence_sites').select('*').eq('company_id', cid).order('name', { ascending: true }),
+      supabase.from('holidays').select('id, name, date, is_optional').eq('company_id', cid).gte('date', today).order('date', { ascending: true }).limit(5),
     ]);
-    for (const r of [usersRes, activeRes, alertsRes, todayLogsRes, monthLogsRes, sitesRes]) {
+    for (const r of [usersRes, activeRes, alertsRes, todayLogsRes, monthLogsRes, sitesRes, holidaysRes]) {
       if (r.error) throw r.error;
     }
 
@@ -61,6 +62,8 @@ export default async function handler(req, res) {
     const activeStaff = employees.filter((u) => u.is_active !== false);
 
     // Today's accrued payroll = completed shifts today + live accrual for active shifts
+    const lateToday = todayLogs.filter((l) => l.punch_in_time && istMinutesOfDay(new Date(l.punch_in_time)) > PUNCH_IN_LATE_AFTER_MINUTES).length;
+    const overtimeToday = todayLogs.filter((l) => l.status === 'COMPLETED' && l.punch_out_time && istMinutesOfDay(new Date(l.punch_out_time)) > PUNCH_OUT_OVERTIME_AFTER_MINUTES).length;
     const completedToday = todayLogs.filter((l) => l.status === 'COMPLETED');
     const completedEarned = completedToday.reduce((sum, l) => sum + (Number(l.daily_earned_salary) || 0), 0);
     let liveAccrual = 0;
@@ -153,11 +156,14 @@ export default async function handler(req, res) {
         total_sites: sites.length,
         month_earned: monthEarned,
         working_days_in_month: workingDays,
+        late_today: lateToday,
+        overtime_today: overtimeToday,
       },
       live_staff: liveStaff,
       recent_alerts: recentAlerts,
       recent_activity: recentActivity,
       sites_summary: sitesSummary,
+      upcoming_holidays: holidaysRes.data || [],
     });
   } catch (err) {
     console.error('[admin/dashboard] error:', err);

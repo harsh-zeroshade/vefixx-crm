@@ -2,7 +2,7 @@ import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed } from '../../lib/api/http.js';
 import { requireAuth } from '../../lib/api/auth.js';
 import { parseRequest, extractSelfieBuffer } from '../../lib/api/multipart.js';
-import { validateGpsPayload, evaluatePunchAttempt, getActiveShift, parseNumber } from '../../lib/api/attendance-core.js';
+import { validateGpsPayload, evaluatePunchAttempt, getActiveShift, parseNumber, punchOutOvertimeMinutes } from '../../lib/api/attendance-core.js';
 import { watermarkSelfie, uploadSelfie } from '../../lib/api/watermark.js';
 import { computeSalaryBreakdown } from '../../lib/api/salary.js';
 import { round } from '../../lib/api/geo.js';
@@ -91,6 +91,7 @@ export default async function handler(req, res) {
         punch_out_selfie_url: selfieUrl,
         punch_out_face_verified: true,
         punch_out_face_score: face.distance,
+        punch_out_overtime_minutes: punchOutOvertimeMinutes(now),
         break_hours: breakdown.break_hours,
         net_working_hours: breakdown.net_working_hours,
         hourly_rate: breakdown.hourly_rate,

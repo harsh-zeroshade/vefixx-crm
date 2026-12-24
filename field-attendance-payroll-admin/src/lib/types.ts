@@ -138,6 +138,8 @@ export interface DashboardKpis {
   total_sites: number;
   month_earned: number;
   working_days_in_month: number;
+  late_today: number;
+  overtime_today: number;
 }
 
 export interface DashboardLiveStaff {
@@ -180,6 +182,7 @@ export interface DashboardData {
   recent_alerts: GeofenceAlert[];
   recent_activity: AttendanceLog[];
   sites_summary: DashboardSiteSummary[];
+  upcoming_holidays: { id: number; name: string; date: string; is_optional: boolean }[];
 }
 
 export interface PayrollRow {

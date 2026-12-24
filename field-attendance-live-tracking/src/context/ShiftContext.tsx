@@ -449,7 +449,7 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
     } else if (!inside) {
       blockCode = 'outside';
       blockReason = lunchBreak
-        ? 'Lunch break (1:30–2:15 PM) — outside zone allowed. Move inside the zone to punch.'
+        ? 'Lunch break (1:45–2:30 PM) — outside zone allowed. Move inside the zone to punch.'
         : `Outside Zone by ${Math.round((distance ?? 0) - currentSite.allowedRadiusMeters)} meters — Move closer to Punch`;
     }
 

@@ -81,6 +81,16 @@ export default function HomeScreen({ navigation }: Props) {
   const [tasksLoading, setTasksLoading] = React.useState(true);
   const [taskBusyId, setTaskBusyId] = React.useState<number | null>(null);
   const [taskError, setTaskError] = React.useState<string | null>(null);
+  const [holidays, setHolidays] = React.useState<{ id: number; name: string; date: string; is_optional: boolean }[]>([]);
+
+  const loadHolidays = useCallback(async () => {
+    try {
+      const payload = await apiGet<{ holidays?: { id: number; name: string; date: string; is_optional: boolean }[] }>('/api/holidays?limit=3', { timeoutMs: 15_000 });
+      setHolidays(Array.isArray(payload?.holidays) ? payload.holidays : []);
+    } catch {
+      setHolidays([]);
+    }
+  }, []);
 
   const loadTasks = useCallback(async () => {
     setTaskError(null);
@@ -96,7 +106,8 @@ export default function HomeScreen({ navigation }: Props) {
 
   useEffect(() => {
     void loadTasks();
-  }, [loadTasks]);
+    void loadHolidays();
+  }, [loadTasks, loadHolidays]);
 
   const toggleTask = useCallback(async (task: DailyTask) => {
     const next: DailyTask['status'] = task.status === 'completed' ? 'pending' : 'completed';
@@ -121,7 +132,7 @@ export default function HomeScreen({ navigation }: Props) {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await Promise.all([refreshSite(true), refreshHistory(), loadTasks()]);
+    await Promise.all([refreshSite(true), refreshHistory(), loadTasks(), loadHolidays()]);
     setRefreshing(false);
   }, [refreshSite, refreshHistory, loadTasks]);
 
@@ -237,7 +248,7 @@ export default function HomeScreen({ navigation }: Props) {
                 geo.inside
                   ? `${site?.name ?? 'Site'} · ${formatDistance(geo.distance ?? 0)} from centre`
                   : geo.lunchBreak
-                    ? 'Allowed until 2:15 PM. Return to the zone to punch.'
+                    ? 'Allowed until 2:30 PM. Return to the zone to punch.'
                     : `${formatDistance(geo.outsideBy)} beyond allowed radius`
               }
             />
@@ -460,6 +471,37 @@ export default function HomeScreen({ navigation }: Props) {
             <Text style={{ fontSize: font.xs, color: colors.danger, marginTop: 8 }}>{taskError}</Text>
           ) : null}
         </Card>
+
+        {/* ── Office Hours ── */}
+        <Card style={{ marginBottom: 14 }}>
+          <SectionLabel label="Office Hours (IST)" />
+          <View style={{ gap: 6 }}>
+            <Text style={{ fontSize: font.sm, color: colors.text }}>Punch in: 10:00 AM (late after 10:20 AM)</Text>
+            <Text style={{ fontSize: font.sm, color: colors.text }}>Lunch: 1:45 PM – 2:30 PM</Text>
+            <Text style={{ fontSize: font.sm, color: colors.text }}>Punch out: 7:00 PM (overtime after 7:30 PM)</Text>
+            <Text style={{ fontSize: font.sm, color: colors.text }}>Working days: Monday – Saturday</Text>
+          </View>
+        </Card>
+
+        {/* ── Upcoming Holidays ── */}
+        {holidays.length > 0 && (
+          <Card style={{ marginBottom: 14 }}>
+            <SectionLabel label="Upcoming Holidays" />
+            <View style={{ gap: 8 }}>
+              {holidays.map((h) => (
+                <View key={h.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <Ionicons name="calendar-outline" size={18} color={colors.primary} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: font.sm, fontWeight: '600', color: colors.text }}>
+                      {h.name}{h.is_optional ? ' (Optional)' : ''}
+                    </Text>
+                    <Text style={{ fontSize: font.xs, color: colors.textMuted }}>{h.date}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          </Card>
+        )}
 
         {/* ── Site / Map Card ── */}
         {siteLoading ? (

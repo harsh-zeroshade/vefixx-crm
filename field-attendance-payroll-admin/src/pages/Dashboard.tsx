@@ -274,6 +274,25 @@ export default function Dashboard() {
         <KpiCard label="Today's accrued payroll" value={fmtCurrency(kpis.today_accrued_payroll)} sub={<>{kpis.completed_today} completed shift{kpis.completed_today===1?'':'s'} + live accrual <span style={{color:'#546A85'}}>· {monthLabel(data.month)}: {fmtCurrency(kpis.month_earned)}</span></>} icon={<Wallet className="h-[18px] w-[18px]" />} accent="amber" delay={0.15} onClick={() => navigate('/payroll')}   />
       </div>
 
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <KpiCard label="Late arrivals today" value={String(kpis.late_today)} sub={<>Punch-ins after 10:20 AM IST</>} icon={<Clock className="h-[18px] w-[18px]" />} accent="coral" delay={0.2} />
+        <KpiCard label="Overtime today" value={String(kpis.overtime_today)} sub={<>Punch-outs after 7:30 PM IST</>} icon={<Clock className="h-[18px] w-[18px]" />} accent="blue" delay={0.25} />
+      </div>
+
+      {data.upcoming_holidays.length > 0 && (
+        <div className="panel mt-5 p-5">
+          <h2 className="font-display text-base font-semibold text-[#F0F5FF]">Upcoming holidays</h2>
+          <div className="mt-3 space-y-2">
+            {data.upcoming_holidays.map((h) => (
+              <div key={h.id} className="flex items-center justify-between text-sm">
+                <span className="text-[#C8D8EC]">{h.name}{h.is_optional ? ' (Optional)' : ''}</span>
+                <span className="mono text-[#8AA3C0]">{h.date}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Live map + alerts */}
       <div className="mt-5 grid gap-4 lg:grid-cols-3">
         <div className="panel overflow-hidden lg:col-span-2">
