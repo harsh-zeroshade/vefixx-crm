@@ -26,7 +26,7 @@ async function main() {
 
   // The office page uses its own favicon path so it does not clash with the CRM favicon.
   let html = await fsp.readFile(path.join(tempSrc, 'index.html'), 'utf8');
-  html = html.replace('href="/favicon.svg"', 'href="/office-favicon.svg"');
+  html = html.replace('href="/favicon.webp"', 'href="/office-favicon.webp"');
   await fsp.writeFile(path.join(tempSrc, 'index.html'), html);
 
   const outDir = path.join(distDir, 'office-tmp');
@@ -57,9 +57,9 @@ async function main() {
   if (fs.existsSync(imagesSrc)) {
     await fsp.cp(imagesSrc, path.join(distDir, 'images'), { recursive: true });
   }
-  const faviconSrc = path.join(officeRoot, 'public', 'favicon.svg');
+  const faviconSrc = path.join(officeRoot, 'public', 'favicon.webp');
   if (fs.existsSync(faviconSrc)) {
-    await fsp.copyFile(faviconSrc, path.join(distDir, 'office-favicon.svg'));
+    await fsp.copyFile(faviconSrc, path.join(distDir, 'office-favicon.webp'));
   }
 
   // Vercel serves dist/index.html for a missing route, so the CRM shell uses another name.

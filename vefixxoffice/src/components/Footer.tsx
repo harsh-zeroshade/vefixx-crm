@@ -1,122 +1,78 @@
-import { useLayoutEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { BRAND, NAV, SERVICES } from '../data/content'
-import { ArrowSvg, CgButton } from './ui'
+import { BRAND, NAV } from '../data/content'
 import { EASE_OUT, viewportSoft } from '../lib/motion'
 
-function Wordmark() {
-  const ref = useRef<HTMLDivElement | null>(null)
-  const [size, setSize] = useState(120)
+const LINKS = [
+  ...NAV.map((n) => ({ label: n.label, href: n.href, ext: false })),
+  { label: 'WhatsApp', href: BRAND.whatsapp, ext: true },
+  { label: 'Email', href: `mailto:${BRAND.email}`, ext: false },
+  { label: 'CRM', href: '/crm', ext: false },
+  { label: 'Back to top', href: '#top', ext: false },
+]
 
-  useLayoutEffect(() => {
-    const el = ref.current
-    const parent = el?.parentElement
-    if (!el || !parent) return
-    const measure = () => {
-      el.style.fontSize = '100px'
-      const natural = el.scrollWidth
-      if (!natural) return
-      setSize((100 * parent.clientWidth) / natural)
-    }
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(parent)
-    return () => ro.disconnect()
-  }, [])
-
-  return (
-    <motion.div
-      ref={ref}
-      className="cgft-word"
-      aria-hidden="true"
-      style={{ fontSize: size }}
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={viewportSoft}
-      transition={{ duration: 1.1, ease: EASE_OUT }}
-    >
-      {BRAND.word}
-    </motion.div>
-  )
-}
+const MARQ = [0, 1, 2, 3]
 
 export default function Footer() {
   return (
-    <footer className="cg cg-dark cgft" data-theme="dark">
-      <div className="cg-wrap">
-        <div className="cgft-top">
+    <footer className="cg cgft" data-theme="light">
+      <div className="cgft-in">
+        <motion.div
+          className="cgft-top"
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={viewportSoft}
+          transition={{ duration: 0.9, ease: EASE_OUT }}
+        >
           <div>
-            <div className="cgft-eb">
-              <i />
-              Have a project in mind?
-            </div>
-            <div className="cgft-mail">
-              <a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>
-              <i>
-                <ArrowSvg size={18} />
-              </i>
-            </div>
-            <div className="cgft-status">
-              <span>{BRAND.status}</span>
-              <span>IT • Security • Automation</span>
-            </div>
+            <p className="cgft-eb">Vefixx Technologies®</p>
+            <p className="cgft-tag">We fix technology. One partner, end to end.</p>
           </div>
 
-          <div className="cgft-col">
-            <h4>Services</h4>
-            <ul>
-              {SERVICES.map((s) => (
-                <li key={s.id}>
-                  <a href="#services">{s.name}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="cgft-col">
-            <h4>Company</h4>
-            <ul>
-              {NAV.map((n) => (
-                <li key={n.n}>
-                  <a href={n.href}>{n.label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="cgft-col">
-            <h4>Direct</h4>
-            <ul>
-              <li>
-                <a href={BRAND.phoneHref}>Call {BRAND.phone}</a>
-              </li>
-              <li>
-                <a href={BRAND.whatsapp} target="_blank" rel="noreferrer">
-                  WhatsApp ↗
+          <ul className="cgft-links">
+            {LINKS.map((l) => (
+              <li key={l.label}>
+                <a
+                  href={l.href}
+                  {...(l.ext ? { target: '_blank', rel: 'noreferrer' } : {})}
+                >
+                  {l.label}
+                  <span aria-hidden="true">↗</span>
                 </a>
               </li>
-              <li>
-                <a href={`mailto:${BRAND.supportEmail}`}>Support</a>
-              </li>
-            </ul>
+            ))}
+          </ul>
+        </motion.div>
+
+        <h2 className="cg-sr">Vefixx</h2>
+        <div className="cgft-marq" aria-hidden="true">
+          <div className="cgft-track">
+            {[0, 1].map((g) => (
+              <div className="cgft-grp" key={g}>
+                {MARQ.map((i) => (
+                  <span className="cgft-w" key={i}>
+                    Ve<span className="cgft-out">fixx</span>
+                    <i>✦</i>
+                  </span>
+                ))}
+              </div>
+            ))}
           </div>
         </div>
 
-        <div className="cgft-mid">
-          <span>One partner for all your technology needs.</span>
-          <CgButton href="#top" variant="quiet">
-            Back to top
-          </CgButton>
-        </div>
-
-        <Wordmark />
-
-        <div className="cgft-bot">
-          <div>
-            <span>© 2026 {BRAND.name}. All rights reserved.</span>
-          </div>
-          <span>IT • Security • Automation • Infrastructure • Support</span>
-        </div>
+        <motion.div
+          className="cgft-bot"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={viewportSoft}
+          transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.1 }}
+        >
+          <span>© 2026 {BRAND.name}. All rights reserved.</span>
+          <span className="cgft-botc">
+            <a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>
+            <i aria-hidden="true">·</i>
+            <a href={BRAND.phoneHref}>+91 {BRAND.phone}</a>
+          </span>
+        </motion.div>
       </div>
     </footer>
   )

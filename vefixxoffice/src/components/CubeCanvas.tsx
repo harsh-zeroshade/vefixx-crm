@@ -309,15 +309,15 @@ export default function CubeCanvas({
           let c1: [number, number, number]
           let edge: string
           if (cube.accent) {
-            c0 = [mix(205, 255, diff), mix(72, 138, diff), mix(24, 78, diff)]
-            c1 = [mix(150, 232, diff), mix(38, 88, diff), mix(6, 40, diff)]
-            edge = 'rgba(255,214,190,0.5)'
+            c0 = [mix(11, 92, diff), mix(125, 190, diff), mix(255, 255, diff)]
+            c1 = [mix(8, 30, diff), mix(63, 120, diff), mix(174, 255, diff)]
+            edge = 'rgba(190,225,255,0.5)'
           } else {
             const base = 8 + diff * 30
-            const bounce = down * 165
-            c0 = [base + 20 + bounce, base + 20 + bounce * 0.3, base + 24 + bounce * 0.06]
-            c1 = [base + bounce * 0.75, base + bounce * 0.2, base + 3 + bounce * 0.04]
-            edge = `rgba(255,255,255,${0.08 + diff * 0.16})`
+            const bounce = down * 150
+            c0 = [base + 14 + bounce * 0.12, base + 18 + bounce * 0.46, base + 26 + bounce]
+            c1 = [base + bounce * 0.04, base + 3 + bounce * 0.2, base + 10 + bounce * 0.78]
+            edge = `rgba(${170 + diff * 60},${205 + diff * 40},255,${0.1 + diff * 0.18})`
           }
 
           polys.push({

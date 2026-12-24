@@ -39,7 +39,6 @@ export default function Navbar() {
       >
         <a href="#top" className="flex min-w-0 items-center gap-2 pl-1.5 sm:gap-2.5 sm:pl-2" aria-label="VeFixx home">
           <Logo />
-          <span className="font-display text-lg font-bold tracking-tight">VeFixx</span>
         </a>
 
         <ul className="hidden items-center gap-1 md:flex">

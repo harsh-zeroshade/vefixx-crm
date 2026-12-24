@@ -45,7 +45,7 @@
       "destination": "/crm.html"
     },
     {
-      "source": "/((?!api/|office-assets/|office-favicon\\.svg|images/|office\\.html|crm\\.html).*)",
+      "source": "/((?!api/|office-assets/|office-favicon\\.webp|images/|office\\.html|crm\\.html).*)",
       "destination": "/crm.html"
     }
   ]

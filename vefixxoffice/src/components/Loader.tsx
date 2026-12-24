@@ -115,13 +115,13 @@ export default function Loader({ onDone }: { onDone: () => void }) {
                         x: toX,
                         y: toY,
                         scale: Lm / p,
-                        backgroundColor: c.x >= 4 && c.y >= 4 ? '#ff5a1f' : '#ffffff',
+                        backgroundColor: c.x >= 4 && c.y >= 4 ? '#0b7dff' : '#ffffff',
                       }
                     : {
                         scale: filled ? 0.86 : 0.62,
                         backgroundColor: filled
                           ? c.o
-                            ? '#ff5a1f'
+                            ? '#0b7dff'
                             : '#ffffff'
                           : 'rgba(255,255,255,0.07)',
                       }

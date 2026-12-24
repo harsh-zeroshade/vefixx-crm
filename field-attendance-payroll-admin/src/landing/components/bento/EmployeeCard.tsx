@@ -104,7 +104,7 @@ export default function EmployeeCard() {
                 <div className="relative flex h-full flex-col justify-between">
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1.5">
-                      <Logo className="h-5 w-5" />
+                      <Logo className="h-5 w-auto" />
                       <span className="font-display text-xs font-bold tracking-tight">VeFixx ID</span>
                     </span>
                     {emp.verified && (

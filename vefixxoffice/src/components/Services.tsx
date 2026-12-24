@@ -42,14 +42,14 @@ function Layer({ i, active, label }: { i: number; active: boolean; label: string
       animate={{ x: active ? 34 : 0, y: active ? -30 : 0 }}
       transition={{ duration: 0.7, ease: EASE_OUT }}
     >
-      <motion.path d={left} animate={{ fill: active ? '#c2400f' : '#131316' }} transition={{ duration: 0.4 }} />
-      <motion.path d={right} animate={{ fill: active ? '#9c320b' : '#0c0c0e' }} transition={{ duration: 0.4 }} />
+      <motion.path d={left} animate={{ fill: active ? '#0b3fae' : '#131316' }} transition={{ duration: 0.4 }} />
+      <motion.path d={right} animate={{ fill: active ? '#082a78' : '#0c0c0e' }} transition={{ duration: 0.4 }} />
       <motion.path
         d={top}
         strokeWidth={1}
         animate={{
-          fill: active ? '#ff5a1f' : '#1b1b1f',
-          stroke: active ? '#ff8a5c' : 'rgba(255,255,255,0.22)',
+          fill: active ? '#0b7dff' : '#1b1b1f',
+          stroke: active ? '#58adff' : 'rgba(255,255,255,0.22)',
         }}
         transition={{ duration: 0.4 }}
       />

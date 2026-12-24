@@ -6,7 +6,7 @@
 :root {
   --cg-bone: #efede8;
   --cg-ink: #0d0d0f;
-  --cg-brass: #ff5a1f;
+  --cg-brass: #0b7dff;
   --cg-pine: #1a1a1e;
   --cg-fog: #d9d6cf;
   --cg-stone: #7a7874;
@@ -442,6 +442,8 @@ button { cursor: pointer; }
   color: inherit;
   white-space: nowrap;
 }
+.cghd-img { display: block; height: 30px; width: auto; flex: none; }
+.cghd.is-solid .cghd-img { height: 26px; }
 .cghd-mark {
   display: grid;
   grid-template-columns: 1fr 1fr;

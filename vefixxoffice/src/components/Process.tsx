@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
 import { STEPS } from '../data/content'
 import { Eyebrow, Heading, pad } from './ui'
@@ -18,7 +18,7 @@ export default function Process() {
       className="cg cg-light-sec cgps"
       data-theme="light"
       ref={ref}
-      style={{ height: `${100 + STEPS.length * 42}vh` }}
+      style={{ '--ps-h': `${100 + STEPS.length * 42}vh` } as CSSProperties}
       aria-label="How we work"
     >
       <div className="cgps-pin">

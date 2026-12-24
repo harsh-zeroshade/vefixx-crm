@@ -20,7 +20,6 @@ export default function Footer() {
           <div className="md:col-span-5">
             <a href="#top" className="flex items-center gap-2.5" aria-label="VeFixx home">
               <Logo />
-              <span className="font-display text-xl font-bold tracking-tight">VeFixx</span>
             </a>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/55">
               The all-in-one field workforce platform — geofenced attendance, automated payroll

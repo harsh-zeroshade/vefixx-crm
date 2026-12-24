@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { BRAND, NAV, SERVICES } from '../data/content'
-import { ArrowSvg, CgButton, LogoMark } from './ui'
+import { ArrowSvg, CgButton } from './ui'
 import { EASE_INOUT, EASE_OUT } from '../lib/motion'
 
 function Slab({ active }: { active?: boolean }) {
@@ -111,8 +111,7 @@ export default function Header() {
         <div className="cghd-bar">
           <div className="cghd-in">
             <a href="#top" className="cghd-logo" aria-label={BRAND.name}>
-              <LogoMark />
-              {BRAND.name}
+              <img className="cghd-img" src="/images/logo.png" alt="" />
             </a>
 
             <nav className="cghd-nav" aria-label="Primary">
@@ -269,8 +268,7 @@ export default function Header() {
             <div className="cghd-sin">
               <div className="cghd-shtop">
                 <a href="#top" className="cghd-logo" onClick={() => setSheet(false)}>
-                  <LogoMark />
-                  {BRAND.name}
+                  <img className="cghd-img" src="/images/logo.png" alt="" />
                 </a>
                 <button type="button" className="cghd-x" onClick={() => setSheet(false)}>
                   Close
