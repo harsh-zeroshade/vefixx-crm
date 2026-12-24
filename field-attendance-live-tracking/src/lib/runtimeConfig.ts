@@ -74,11 +74,12 @@ export async function hydrateRuntimeConfig(): Promise<RuntimeConfig> {
   if (ENV_BASE_URL) {
     config.baseUrl = normalizeBaseUrl(ENV_BASE_URL);
   } else if (Platform.OS !== 'web') {
-    // Migrate installs that still point at an old LAN/localhost backend.
+    // Migrate installs that still point at an old LAN/localhost/vercel backend.
     const saved = config.baseUrl.toLowerCase();
     if (
       saved.includes('localhost') ||
       saved.includes('127.0.0.1') ||
+      saved.includes('vercel.app') ||
       /^https?:\/\/(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)/.test(saved)
     ) {
       config.baseUrl = DEFAULT_API_URL;
