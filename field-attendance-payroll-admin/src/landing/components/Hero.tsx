@@ -165,7 +165,7 @@ export default function Hero() {
             className="mb-5 inline-flex items-center gap-2.5 rounded-full glass px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-white/70 sm:text-[11px]"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-volt shadow-[0_0_12px_#22e6ff]" />
-            SERA · Shift Entry Record Account · by Vefixx
+            SERA by Vefixx
           </motion.div>
 
           <Kinetic

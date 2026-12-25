@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect } from 'react';
 import {
+  Image,
   RefreshControl,
   ScrollView,
   Text,
@@ -162,26 +163,12 @@ export default function HomeScreen({ navigation }: Props) {
         <View style={{ paddingTop: 10, paddingBottom: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, flex: 1 }}>
-              <View
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 10,
-                  backgroundColor: colors.primary,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Ionicons name="navigate" size={17} color="#FFFFFF" />
-              </View>
-              <View>
-                <Text style={{ fontSize: font.base, fontWeight: '800', color: colors.text, letterSpacing: 0.6 }}>
-                  SERA
-                </Text>
-                <Text style={{ fontSize: 9, fontWeight: '700', color: colors.textFaint, letterSpacing: 0.8 }}>
-                  SHIFT ENTRY RECORD ACCOUNT · BY VEFIXX
-                </Text>
-              </View>
+              <Image
+                source={require('../../assets/sera-logo.png')}
+                style={{ width: 104, height: 38 }}
+                resizeMode="contain"
+                accessibilityLabel="SERA by Vefixx"
+              />
             </View>
             <View
               style={{

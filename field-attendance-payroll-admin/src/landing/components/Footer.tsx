@@ -22,7 +22,7 @@ export default function Footer() {
               <Logo />
             </a>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/55">
-              SERA (Shift Entry Record Account) by Vefixx — geofenced attendance, automated payroll
+              SERA by Vefixx — geofenced attendance, automated payroll
               with PF/ESI, live GPS tracking and leave management on one network.
             </p>
             <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/8 bg-white/[0.03] px-3 py-1.5 font-mono text-[11px] text-white/60">

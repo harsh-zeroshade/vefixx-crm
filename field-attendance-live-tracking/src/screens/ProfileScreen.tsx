@@ -320,7 +320,7 @@ export default function ProfileScreen() {
         </Card>
 
         <Text style={{ fontSize: font.xs, color: colors.textFaint, textAlign: 'center' }}>
-          SERA · Shift Entry Record Account · by Vefixx
+          SERA by Vefixx
         </Text>
       </ScrollView>
 

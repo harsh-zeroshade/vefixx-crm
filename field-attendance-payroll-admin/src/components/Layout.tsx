@@ -62,26 +62,23 @@ export function Logo({ collapsed = false }: { collapsed?: boolean }) {
   return (
     <div className="flex items-center gap-3 overflow-hidden">
       {/* Icon — always visible */}
-      <span
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-        style={{ background: 'rgba(59,130,246,0.14)', border: '1px solid rgba(59,130,246,0.35)', flexShrink: 0 }}
-      >
-        <svg viewBox="0 0 32 32" className="h-5 w-5" aria-hidden="true">
-          <circle cx="16" cy="16" r="11" fill="none" stroke="#3B82F6" strokeOpacity=".35" strokeWidth="1.5"/>
-          <circle cx="16" cy="16" r="6"  fill="none" stroke="#3B82F6" strokeOpacity=".6"  strokeWidth="1.5"/>
-          <path d="M16 16 L25 9 A11 11 0 0 1 26.5 16 Z" fill="#3B82F6" fillOpacity=".35"/>
-          <circle cx="16" cy="16" r="2.5" fill="#3B82F6"/>
-          <circle cx="22" cy="11" r="1.6" fill="#38BDF8"/>
-        </svg>
-      </span>
-      {/* Text — fades out when collapsed, keeps space via overflow hidden on parent */}
+      <img
+        src="/images/sera-icon.png"
+        alt="SERA"
+        className="shrink-0 object-contain"
+        style={{ height: 36, width: 36, flexShrink: 0 }}
+      />
+      {/* Logo — fades out when collapsed, keeps space via overflow hidden on parent */}
       <div
         className="sidebar-label overflow-hidden whitespace-nowrap"
         style={{ opacity: collapsed ? 0 : 1, width: collapsed ? 0 : 'auto', transition: 'opacity 0.3s ease, width 0.3s ease' }}
       >
-        <div className="font-display text-[18px] font-bold tracking-tight" style={{ color: '#F0F5FF' }}>SERA</div>
-        <div className="text-[8px] font-semibold uppercase tracking-[0.16em]" style={{ color: '#8AA3C0' }}>Shift Entry Record Account</div>
-        <div className="text-[8px] font-semibold uppercase tracking-[0.22em]" style={{ color: '#546A85' }}>by Vefixx</div>
+        <img
+          src="/images/sera-logo.png"
+          alt="SERA by Vefixx"
+          className="object-contain"
+          style={{ height: 30, width: 'auto', maxWidth: 160 }}
+        />
       </div>
     </div>
   );

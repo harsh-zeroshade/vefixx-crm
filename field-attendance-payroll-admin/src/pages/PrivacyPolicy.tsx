@@ -6,7 +6,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: '1. About this policy',
     body: [
-      'SERA (Shift Entry Record Account) by Vefixx is a field workforce platform for attendance, geofenced selfie punch-in and punch-out, live location tracking, payroll, leave management, projects and daily tasks. This policy explains what data SERA collects and how it is used.',
+      'SERA by Vefixx is a field workforce platform for attendance, geofenced selfie punch-in and punch-out, live location tracking, payroll, leave management, projects and daily tasks. This policy explains what data SERA collects and how it is used.',
       'Your company administrator controls the company account. SERA processes company data only to provide the service to that company.',
     ],
   },
@@ -86,10 +86,6 @@ export default function PrivacyPolicy() {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <Link to="/crm" className="flex items-center gap-2.5">
             <Logo />
-            <span className="flex flex-col leading-tight">
-              <span className="font-display text-lg font-bold tracking-tight text-[#F0F5FF]">SERA</span>
-              <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#8AA3C0]">Shift Entry Record Account · by Vefixx</span>
-            </span>
           </Link>
           <Link to="/crm" className="btn btn-ghost btn-sm">
             <ArrowLeft className="h-4 w-4" /> Back to home

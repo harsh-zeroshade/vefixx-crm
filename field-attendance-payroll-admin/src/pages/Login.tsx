@@ -212,7 +212,7 @@ export default function Login() {
           </h1>
 
           <p style={{ marginTop: 16, fontSize: 14, lineHeight: 1.7, color: '#8AA3C0', maxWidth: 400 }}>
-            SERA (Shift Entry Record Account) by Vefixx turns field attendance into hard evidence — geofenced selfie punch-ins, live GPS tracking and payroll that calculates itself.
+            SERA by Vefixx turns field attendance into hard evidence — geofenced selfie punch-ins, live GPS tracking and payroll that calculates itself.
           </p>
 
           {/* Feature bullets */}

@@ -79,7 +79,7 @@ export function buildSalarySlipHtml(data: SalarySlipData): string {
   <div style="max-width:640px;margin:0 auto;background:#FFFFFF;border-radius:18px;overflow:hidden;border:1px solid #E2E8F0">
     <div style="background:#1A56DB;padding:24px 26px;color:#FFFFFF">
       <div style="font-size:24px;font-weight:800;letter-spacing:0.6px">SERA</div>
-      <div style="font-size:12px;opacity:0.85;margin-top:2px">Shift Entry Record Account · by Vefixx</div>
+      <div style="font-size:12px;opacity:0.85;margin-top:2px">by Vefixx</div>
       <div style="font-size:16px;font-weight:700;margin-top:14px">Salary Slip — ${escapeHtml(data.monthLabel)}</div>
     </div>
     <div style="padding:24px 26px">

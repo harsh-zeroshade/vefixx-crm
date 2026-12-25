@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -162,33 +163,12 @@ export default function LoginScreen() {
       >
         {/* ── Header ── */}
         <View style={{ alignItems: 'center', paddingTop: insets.top + 44, paddingBottom: 28 }}>
-          <View
-            style={{
-              width: 78,
-              height: 78,
-              borderRadius: 24,
-              backgroundColor: colors.primary,
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginBottom: 18,
-              shadowColor: colors.primary,
-              shadowOpacity: 0.45,
-              shadowRadius: 18,
-              shadowOffset: { width: 0, height: 8 },
-              elevation: 10,
-            }}
-          >
-            <Ionicons name="navigate" size={36} color="#FFFFFF" />
-          </View>
-          <Text style={{ fontSize: font.display, fontWeight: '800', color: colors.text, letterSpacing: 2 }}>
-            SERA
-          </Text>
-          <Text style={{ fontSize: font.base, fontWeight: '700', color: colors.text, marginTop: 4 }}>
-            Shift Entry Record Account
-          </Text>
-          <Text style={{ fontSize: font.sm, color: colors.textMuted, marginTop: 4 }}>
-            by Vefixx
-          </Text>
+          <Image
+            source={require('../../assets/sera-logo.png')}
+            style={{ width: 220, height: 83, marginBottom: 8 }}
+            resizeMode="contain"
+            accessibilityLabel="SERA by Vefixx"
+          />
         </View>
 
         {/* ── Session notice ── */}
@@ -536,7 +516,7 @@ export default function LoginScreen() {
 
         {/* Footer */}
         <Text style={{ fontSize: font.xs, color: colors.textFaint, textAlign: 'center', marginTop: 32, lineHeight: 18 }}>
-          SERA · Shift Entry Record Account · by Vefixx
+SERA by Vefixx
         </Text>
       </ScrollView>
     </KeyboardAvoidingView>
