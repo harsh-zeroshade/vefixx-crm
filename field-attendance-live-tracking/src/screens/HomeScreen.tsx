@@ -66,6 +66,7 @@ export default function HomeScreen({ navigation }: Props) {
     site, siteLoading, siteError, refreshSite, refreshHistory,
     fix, gpsStatus, geo,
     shift, todayWorkedHours, hourlyRate,
+    attendanceSummary,
     history,
     permissions, refreshPermissions,
     punch,
@@ -481,6 +482,34 @@ export default function HomeScreen({ navigation }: Props) {
             <Text style={{ fontSize: font.sm, color: colors.text }}>Punch out: 7:00 PM (overtime after 7:30 PM)</Text>
             <Text style={{ fontSize: font.sm, color: colors.text }}>Working days: Monday – Saturday</Text>
           </View>
+        </Card>
+
+        {/* ── Late & Overtime (this month) ── */}
+        <Card style={{ marginBottom: 14 }}>
+          <SectionLabel label="Late & Overtime (This Month)" />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <StatTile
+              flex={1}
+              label="Late days"
+              value={String(attendanceSummary?.lateCount ?? 0)}
+              icon="alarm-outline"
+              tone="warning"
+            />
+            <StatTile
+              flex={1}
+              label="Overtime days"
+              value={String(attendanceSummary?.overtimeCount ?? 0)}
+              icon="hourglass-outline"
+              tone="success"
+            />
+          </View>
+          {attendanceSummary && (attendanceSummary.lateMinutes > 0 || attendanceSummary.overtimeMinutes > 0) ? (
+            <Text style={{ fontSize: font.xs, color: colors.textMuted, marginTop: 8 }}>
+              {attendanceSummary.lateMinutes > 0 ? `Late by ${attendanceSummary.lateMinutes} min this month` : ''}
+              {attendanceSummary.lateMinutes > 0 && attendanceSummary.overtimeMinutes > 0 ? ' · ' : ''}
+              {attendanceSummary.overtimeMinutes > 0 ? `Overtime ${attendanceSummary.overtimeMinutes} min this month` : ''}
+            </Text>
+          ) : null}
         </Card>
 
         {/* ── Upcoming Holidays ── */}

@@ -30,6 +30,14 @@ export interface AttendanceRecord {
   status: 'active' | 'completed';
 }
 
+export interface AttendanceSummary {
+  month: string;
+  lateCount: number;
+  overtimeCount: number;
+  lateMinutes: number;
+  overtimeMinutes: number;
+}
+
 export interface ShiftState {
   attendanceId: string | null;
   punchInAt: string;

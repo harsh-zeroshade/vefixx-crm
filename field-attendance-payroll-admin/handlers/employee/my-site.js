@@ -1,8 +1,8 @@
 import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed } from '../../lib/api/http.js';
 import { requireAuth } from '../../lib/api/auth.js';
-import { getActiveShift } from '../../lib/api/attendance-core.js';
-import { getWorkingDaysInMonth, calculateHourlyRate } from '../../lib/api/salary.js';
+import { getActiveShift, punchInLateMinutes, punchOutOvertimeMinutes } from '../../lib/api/attendance-core.js';
+import { getWorkingDaysInMonth, calculateHourlyRate, todayDateString } from '../../lib/api/salary.js';
 import { round } from '../../lib/api/geo.js';
 
 export default async function handler(req, res) {
@@ -23,6 +23,33 @@ export default async function handler(req, res) {
     const workingDays = getWorkingDaysInMonth(now.getUTCFullYear(), now.getUTCMonth() + 1);
     const shiftHours = Number(user.standard_shift_hours) || 8;
     const hourlyRate = calculateHourlyRate(user.monthly_base_salary, workingDays, shiftHours);
+
+    // Late and overtime counts for the current month (office timing rules).
+    const monthStart = `${todayDateString(now).slice(0, 7)}-01`;
+    const { data: monthLogs } = await supabase
+      .from('attendance_logs')
+      .select('punch_in_time, punch_out_time, punch_in_late_minutes, punch_out_overtime_minutes')
+      .eq('user_id', user.id)
+      .gte('work_date', monthStart)
+      .limit(500);
+    let lateCount = 0;
+    let overtimeCount = 0;
+    let lateMinutes = 0;
+    let overtimeMinutes = 0;
+    for (const log of monthLogs || []) {
+      const storedLate = Number(log.punch_in_late_minutes) || 0;
+      const late = storedLate > 0 ? storedLate : log.punch_in_time ? punchInLateMinutes(new Date(log.punch_in_time)) : 0;
+      if (late > 0) {
+        lateCount += 1;
+        lateMinutes += late;
+      }
+      const storedOvertime = Number(log.punch_out_overtime_minutes) || 0;
+      const overtime = storedOvertime > 0 ? storedOvertime : log.punch_out_time ? punchOutOvertimeMinutes(new Date(log.punch_out_time)) : 0;
+      if (overtime > 0) {
+        overtimeCount += 1;
+        overtimeMinutes += overtime;
+      }
+    }
 
     return res.status(200).json({
       employee: {
@@ -58,6 +85,13 @@ export default async function handler(req, res) {
           }
         : null,
       is_punched_in: Boolean(active),
+      attendance_summary: {
+        month: todayDateString(now).slice(0, 7),
+        late_count: lateCount,
+        overtime_count: overtimeCount,
+        late_minutes: lateMinutes,
+        overtime_minutes: overtimeMinutes,
+      },
       hourly_rate: hourlyRate,
       working_days_in_month: workingDays,
       month: now.toISOString().slice(0, 7),

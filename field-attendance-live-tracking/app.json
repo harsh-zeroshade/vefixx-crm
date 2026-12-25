@@ -25,7 +25,7 @@
     },
     "android": {
       "package": "in.vefixx.attendance",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#060D1A",
         "foregroundImage": "./assets/android-icon-foreground.png",

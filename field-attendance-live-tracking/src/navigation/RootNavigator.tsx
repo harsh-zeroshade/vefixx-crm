@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { NavigationContainer, type Theme as NavTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -100,6 +100,18 @@ export default function RootNavigator() {
   const { faceEnrolled } = useShift();
   const theme = useTheme();
   const { colors } = theme;
+  // Never block the app on a slow or failed face check. After a short wait the
+  // app opens; the server still rejects a punch when the face is not enrolled.
+  const [faceCheckTimedOut, setFaceCheckTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (status !== 'authenticated' || faceEnrolled !== null) {
+      setFaceCheckTimedOut(false);
+      return;
+    }
+    const timer = setTimeout(() => setFaceCheckTimedOut(true), 6000);
+    return () => clearTimeout(timer);
+  }, [status, faceEnrolled]);
 
   const navTheme: NavTheme = {
     dark: theme.mode === 'dark',
@@ -120,7 +132,7 @@ export default function RootNavigator() {
   };
 
   if (status === 'loading') return <LoadingScreen />;
-  if (status === 'authenticated' && faceEnrolled === null) {
+  if (status === 'authenticated' && faceEnrolled === null && !faceCheckTimedOut) {
     return <LoadingScreen label="Checking face verification…" />;
   }
 
@@ -128,7 +140,9 @@ export default function RootNavigator() {
     <NavigationContainer theme={navTheme}>
       <RootStack.Navigator screenOptions={{ headerShown: false, animation: 'fade' }}>
         {status === 'authenticated' ? (
-          faceEnrolled ? (
+          faceEnrolled === false ? (
+            <RootStack.Screen name="FaceSetup" component={FaceSetupScreen} />
+          ) : (
             <>
               <RootStack.Screen name="Main" component={MainTabs} />
               <RootStack.Screen
@@ -137,8 +151,6 @@ export default function RootNavigator() {
                 options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
               />
             </>
-          ) : (
-            <RootStack.Screen name="FaceSetup" component={FaceSetupScreen} />
           )
         ) : (
           <RootStack.Screen name="Login" component={LoginScreen} />

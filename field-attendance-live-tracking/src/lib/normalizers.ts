@@ -1,4 +1,4 @@
-import type { AttendanceRecord, Employee, Site } from '../types';
+import type { AttendanceRecord, AttendanceSummary, Employee, Site } from '../types';
 import { toLocalDateKey } from './format';
 
 function isRecord(value: unknown): value is Record<string, any> {
@@ -132,6 +132,8 @@ export interface MySiteResult {
   faceEnrolled: boolean | null;
   /** Open shift reported by the backend, if any (keeps mobile state in sync). */
   activeShift: { id: string | null; punchInAt: string } | null;
+  /** Late/overtime counts for the current month, if the backend sent them. */
+  summary: AttendanceSummary | null;
 }
 
 export function normalizeMySite(payload: unknown): MySiteResult {
@@ -153,12 +155,23 @@ export function normalizeMySite(payload: unknown): MySiteResult {
     }
   }
   const faceEnrolledRaw = pick(employeeRaw, ['face_enrolled', 'faceEnrolled']);
+  const summaryRaw = pick(root, ['attendance_summary', 'attendanceSummary']);
+  const summary: AttendanceSummary | null = summaryRaw
+    ? {
+        month: String(pick(summaryRaw, ['month']) ?? ''),
+        lateCount: pickNumber(pick(summaryRaw, ['late_count', 'lateCount'])) ?? 0,
+        overtimeCount: pickNumber(pick(summaryRaw, ['overtime_count', 'overtimeCount'])) ?? 0,
+        lateMinutes: pickNumber(pick(summaryRaw, ['late_minutes', 'lateMinutes'])) ?? 0,
+        overtimeMinutes: pickNumber(pick(summaryRaw, ['overtime_minutes', 'overtimeMinutes'])) ?? 0,
+      }
+    : null;
   return {
     site,
     hourlyRate,
     employee: employeeRaw ? normalizeEmployee(employeeRaw) : null,
     faceEnrolled: typeof faceEnrolledRaw === 'boolean' ? faceEnrolledRaw : null,
     activeShift,
+    summary,
   };
 }
 

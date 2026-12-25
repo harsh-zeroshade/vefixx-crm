@@ -10,6 +10,7 @@ import React, {
 } from 'react';
 import type {
   AttendanceRecord,
+  AttendanceSummary,
   LocationFix,
   PermissionSnapshot,
   PunchMode,
@@ -74,6 +75,7 @@ interface ShiftContextValue {
 
   shift: ShiftState | null;
   todayWorkedHours: number;
+  attendanceSummary: AttendanceSummary | null;
 
   history: AttendanceRecord[];
   historyLoading: boolean;
@@ -131,6 +133,7 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
   const [siteLoading, setSiteLoading] = useState(false);
   const [siteError, setSiteError] = useState<ApiError | null>(null);
   const [hourlyRate, setHourlyRate] = useState<number>(employee?.hourlyRate ?? 0);
+  const [attendanceSummary, setAttendanceSummary] = useState<AttendanceSummary | null>(null);
 
   const [fix, setFixState] = useState<LocationFix | null>(null);
   const [gpsStatus, setGpsStatus] = useState<GpsStatus>('idle');
@@ -152,6 +155,11 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
   const shiftRef = useRef<ShiftState | null>(null);
   const punchRef = useRef<PunchState>({ loading: false, mode: null, error: null });
   const authenticated = status === 'authenticated' && Boolean(token);
+
+  // Keep the face flag in sync when the signed-in employee changes (login, restart).
+  useEffect(() => {
+    if (employee?.faceEnrolled !== undefined) setFaceEnrolled(employee.faceEnrolled);
+  }, [employee?.faceEnrolled]);
 
   useEffect(() => {
     siteRef.current = site;
@@ -182,11 +190,12 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
     setSiteError(null);
     try {
       const payload = await apiGet<unknown>('/api/employee/my-site', { timeoutMs: 15_000 });
-      const { site: nextSite, hourlyRate: rate, employee: siteEmployee, activeShift, faceEnrolled: serverFaceEnrolled } = normalizeMySite(payload);
+      const { site: nextSite, hourlyRate: rate, employee: siteEmployee, activeShift, faceEnrolled: serverFaceEnrolled, summary } = normalizeMySite(payload);
       if (typeof serverFaceEnrolled === 'boolean') {
         setFaceEnrolled(serverFaceEnrolled);
         patchEmployee({ faceEnrolled: serverFaceEnrolled });
       }
+      if (summary) setAttendanceSummary(summary);
       if (nextSite) setSite(nextSite);
       else {
         setSiteError(
@@ -277,6 +286,7 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
       setPunch({ loading: false, mode: null, error: null });
       setTrackingWarning(null);
       setFaceEnrolled(null);
+      setAttendanceSummary(null);
       return;
     }
 
@@ -623,6 +633,7 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
       geo,
       shift,
       todayWorkedHours,
+      attendanceSummary,
       history,
       historyLoading,
       historyError,
@@ -652,6 +663,7 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
       geo,
       shift,
       todayWorkedHours,
+      attendanceSummary,
       history,
       historyLoading,
       historyError,

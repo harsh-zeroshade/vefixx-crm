@@ -4,7 +4,26 @@ import { Platform } from 'react-native';
 import type { RuntimeConfig } from '../types';
 import { STORAGE_KEYS } from './storage';
 
-const ENV_BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? (Platform.OS === 'web' ? '' : 'https://vefixx.com')).trim();
+/** True for a local/LAN/old Vercel URL that a phone must not use. */
+function isStaleDeviceUrl(url: string): boolean {
+  const value = url.trim().toLowerCase();
+  if (!value) return false;
+  return (
+    value.includes('vercel.app') ||
+    value.includes('localhost') ||
+    value.includes('127.0.0.1') ||
+    /^https?:\/\/(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)/.test(value)
+  );
+}
+
+const RAW_ENV_BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? '').trim();
+// On a phone, ignore a build-time URL that still points at Vercel or a local PC.
+const ENV_BASE_URL =
+  Platform.OS === 'web'
+    ? RAW_ENV_BASE_URL
+    : isStaleDeviceUrl(RAW_ENV_BASE_URL)
+      ? ''
+      : RAW_ENV_BASE_URL;
 
 /**
  * Default live server URL.
@@ -70,19 +89,22 @@ export async function hydrateRuntimeConfig(): Promise<RuntimeConfig> {
     config = { ...DEFAULTS };
   }
 
+  // Migrate installs that still point at an old LAN/localhost/vercel backend.
+  if (Platform.OS !== 'web' && isStaleDeviceUrl(config.baseUrl)) {
+    config.baseUrl = DEFAULT_API_URL;
+  }
+
   // A build-time API URL overrides the saved value.
   if (ENV_BASE_URL) {
     config.baseUrl = normalizeBaseUrl(ENV_BASE_URL);
-  } else if (Platform.OS !== 'web') {
-    // Migrate installs that still point at an old LAN/localhost/vercel backend.
-    const saved = config.baseUrl.toLowerCase();
-    if (
-      saved.includes('localhost') ||
-      saved.includes('127.0.0.1') ||
-      saved.includes('vercel.app') ||
-      /^https?:\/\/(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)/.test(saved)
-    ) {
-      config.baseUrl = DEFAULT_API_URL;
+  }
+
+  if (Platform.OS !== 'web' && config.baseUrl !== DEFAULTS.baseUrl) {
+    // Save the corrected URL so the next start uses it at once.
+    try {
+      await AsyncStorage.setItem(STORAGE_KEYS.config, JSON.stringify({ ...config, socketPath: config.socketPath, loginField: config.loginField }));
+    } catch {
+      // ignore
     }
   }
 
