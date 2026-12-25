@@ -255,6 +255,9 @@ export interface DailyTask {
   description: string | null;
   task_date: string;
   status: DailyTaskStatus;
+  self_assigned?: boolean;
+  created_by?: number | null;
+  created_by_name?: string | null;
   completed_at: string | null;
   created_at?: string;
   updated_at?: string;

@@ -37,8 +37,8 @@ function DownloadSection() {
         </h2>
 
         <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/55">
-          The VeFixx employee app handles geofenced selfie clock-in, live GPS pings to your admin console,
-          daily tasks assigned by your admin, payslip viewing in rupees and leave requests — made for Indian field teams.
+          The SERA employee app by Vefixx handles geofenced selfie clock-in, live GPS pings to your admin console,
+          daily tasks you add or receive, monthly salary slips in rupees and leave requests — made for Indian field teams.
         </p>
 
         {/* Download buttons */}
@@ -46,7 +46,7 @@ function DownloadSection() {
           {/* Android APK */}
           <a
             href="https://github.com/harsh-zeroshade/vefixx-crm/releases/download/v1.0.0/vefixx-employee.apk"
-            download="VeFixx-Employee.apk"
+            download="SERA-Employee.apk"
             className="inline-flex w-full max-w-xs items-center justify-center gap-3 rounded-2xl px-5 py-4 text-white transition glass hover:border-white/20 sm:w-auto sm:max-w-none sm:px-6"
           >
             <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none">
@@ -55,7 +55,7 @@ function DownloadSection() {
             </svg>
             <div className="text-left">
               <div className="text-[11px] font-medium text-white/50">Download for</div>
-              <div className="text-base font-semibold">Android APK</div>
+              <div className="text-base font-semibold">SERA Android APK</div>
             </div>
           </a>
 
@@ -94,7 +94,7 @@ function DownloadSection() {
 
         {/* Feature chips */}
         <div className="mx-auto mt-8 grid max-w-2xl grid-cols-1 gap-2.5 text-left min-[420px]:grid-cols-2 sm:mt-10 sm:grid-cols-3 sm:gap-3">
-          {['Selfie clock-in / out', 'Geofence verification', 'Live GPS tracking', 'Daily tasks', 'Offline support', 'Payslip viewer', 'Leave requests'].map(f => (
+          {['Selfie clock-in / out', 'Geofence verification', 'Live GPS tracking', 'Daily tasks you add', 'Monthly salary slips', 'Profile & bank details', 'Leave requests'].map(f => (
             <div key={f} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 glass">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-volt" />
               <span className="text-sm text-white/65">{f}</span>

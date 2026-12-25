@@ -4,9 +4,31 @@ export interface Employee {
   name: string;
   email?: string;
   role?: string;
+  designation?: string | null;
   phone?: string;
   hourlyRate: number;
+  monthlyBaseSalary?: number;
   faceEnrolled?: boolean;
+  faceEnrolledAt?: string | null;
+  bankAccount?: string | null;
+  bankIfsc?: string | null;
+  panNumber?: string | null;
+}
+
+export type DailyTaskStatus = 'pending' | 'in_progress' | 'completed';
+
+export interface DailyTask {
+  id: number;
+  title: string;
+  description?: string | null;
+  project_id?: number | null;
+  project_name?: string | null;
+  project_code?: string | null;
+  task_date: string;
+  status: DailyTaskStatus;
+  self_assigned?: boolean;
+  created_at?: string;
+  completed_at?: string | null;
 }
 
 export interface Site {

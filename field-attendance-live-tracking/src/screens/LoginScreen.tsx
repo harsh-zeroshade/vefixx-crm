@@ -12,7 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
-import { useRuntimeConfig, updateRuntimeConfig } from '../lib/runtimeConfig';
+import { useRuntimeConfig, updateRuntimeConfig, isWeb } from '../lib/runtimeConfig';
 import { apiGet, toApiError } from '../lib/apiClient';
 import { presentError } from '../lib/errorHints';
 import { CONTENT_MAX_WIDTH, useTheme } from '../theme';
@@ -161,27 +161,33 @@ export default function LoginScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* ── Header ── */}
-        <View style={{ alignItems: 'center', paddingTop: insets.top + 48, paddingBottom: 32 }}>
+        <View style={{ alignItems: 'center', paddingTop: insets.top + 44, paddingBottom: 28 }}>
           <View
             style={{
-              width: 72,
-              height: 72,
-              borderRadius: 20,
-              backgroundColor: colors.primarySoft,
+              width: 78,
+              height: 78,
+              borderRadius: 24,
+              backgroundColor: colors.primary,
               alignItems: 'center',
               justifyContent: 'center',
-              borderWidth: 1,
-              borderColor: colors.primary + '40',
-              marginBottom: 20,
+              marginBottom: 18,
+              shadowColor: colors.primary,
+              shadowOpacity: 0.45,
+              shadowRadius: 18,
+              shadowOffset: { width: 0, height: 8 },
+              elevation: 10,
             }}
           >
-            <Ionicons name="navigate" size={34} color={colors.primary} />
+            <Ionicons name="navigate" size={36} color="#FFFFFF" />
           </View>
-          <Text style={{ fontSize: font.xxxl, fontWeight: '800', color: colors.text, letterSpacing: -0.5 }}>
-            VeFixx
+          <Text style={{ fontSize: font.display, fontWeight: '800', color: colors.text, letterSpacing: 2 }}>
+            SERA
           </Text>
-          <Text style={{ fontSize: font.base, color: colors.textMuted, marginTop: 6 }}>
-            Field Attendance & Live Tracking
+          <Text style={{ fontSize: font.base, fontWeight: '700', color: colors.text, marginTop: 4 }}>
+            Shift Entry Record Account
+          </Text>
+          <Text style={{ fontSize: font.sm, color: colors.textMuted, marginTop: 4 }}>
+            by Vefixx
           </Text>
         </View>
 
@@ -421,7 +427,8 @@ export default function LoginScreen() {
 
         </Card>
 
-        {/* ── Backend settings ── */}
+        {/* ── Backend settings — web preview only, hidden in the APK ── */}
+        {isWeb && (
         <View style={{ marginTop: 12 }}>
           <Pressable
             onPress={() => setSettingsOpen(v => !v)}
@@ -525,10 +532,11 @@ export default function LoginScreen() {
             </Card>
           )}
         </View>
+        )}
 
         {/* Footer */}
         <Text style={{ fontSize: font.xs, color: colors.textFaint, textAlign: 'center', marginTop: 32, lineHeight: 18 }}>
-          Secured with JWT · GPS verified · Location privacy protected
+          SERA · Shift Entry Record Account · by Vefixx
         </Text>
       </ScrollView>
     </KeyboardAvoidingView>

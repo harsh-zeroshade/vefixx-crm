@@ -14,6 +14,7 @@ import ProfileScreen from '../screens/ProfileScreen';
 import SelfieScreen from '../screens/SelfieScreen';
 import FaceSetupScreen from '../screens/FaceSetupScreen';
 import LeaveScreen from '../screens/LeaveScreen';
+import TasksScreen from '../screens/TasksScreen';
 import type { RootStackParamList, MainTabParamList } from './types';
 import { useShift } from '../context/ShiftContext';
 import { BrandLoader } from '../components/Loader';
@@ -44,9 +45,9 @@ function MainTabs() {
           backgroundColor: colors.tabBar,
           borderTopWidth: 1,
           borderTopColor: colors.tabBarBorder,
-          height: 68 + insets.bottom,
-          paddingBottom: insets.bottom + 4,
-          paddingTop: 6,
+          height: 70 + insets.bottom,
+          paddingBottom: insets.bottom + 6,
+          paddingTop: 8,
         },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textFaint,
@@ -59,6 +60,7 @@ function MainTabs() {
         tabBarIcon: ({ focused, color }) => {
           const icons: Record<string, { active: keyof typeof Ionicons.glyphMap; inactive: keyof typeof Ionicons.glyphMap }> = {
             Home: { active: 'home', inactive: 'home-outline' },
+            Tasks: { active: 'checkmark-done-circle', inactive: 'checkmark-done-circle-outline' },
             History: { active: 'calendar', inactive: 'calendar-outline' },
             Leave: { active: 'calendar-clear', inactive: 'calendar-clear-outline' },
             Profile: { active: 'person-circle', inactive: 'person-circle-outline' },
@@ -88,6 +90,7 @@ function MainTabs() {
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} options={{ tabBarLabel: 'Shift' }} />
+      <Tab.Screen name="Tasks" component={TasksScreen} options={{ tabBarLabel: 'Tasks' }} />
       <Tab.Screen name="History" component={HistoryScreen} options={{ tabBarLabel: 'History' }} />
       <Tab.Screen name="Leave" component={LeaveScreen} options={{ tabBarLabel: 'Leave' }} />
       <Tab.Screen name="Profile" component={ProfileScreen} options={{ tabBarLabel: 'Profile' }} />

@@ -31,7 +31,7 @@ async function listTasks(cid, filters = {}) {
 
   const list = rows || [];
   const projectIds = [...new Set(list.map((t) => t.project_id).filter(Boolean))];
-  const userIds = [...new Set(list.map((t) => t.assigned_to).filter(Boolean))];
+  const userIds = [...new Set(list.flatMap((t) => [t.assigned_to, t.created_by]).filter(Boolean))];
   const [projectsRes, usersRes] = await Promise.all([
     projectIds.length ? supabase.from('projects').select('id, name, code').in('id', projectIds) : Promise.resolve({ data: [], error: null }),
     userIds.length ? supabase.from('users').select('id, full_name, employee_code').in('id', userIds) : Promise.resolve({ data: [], error: null }),
@@ -47,6 +47,8 @@ async function listTasks(cid, filters = {}) {
     project_code: t.project_id ? projectMap.get(t.project_id)?.code || null : null,
     employee_name: t.assigned_to ? userMap.get(t.assigned_to)?.full_name || null : null,
     employee_code: t.assigned_to ? userMap.get(t.assigned_to)?.employee_code || null : null,
+    created_by_name: t.created_by ? userMap.get(t.created_by)?.full_name || null : null,
+    self_assigned: t.created_by != null && t.created_by === t.assigned_to,
   }));
 }
 

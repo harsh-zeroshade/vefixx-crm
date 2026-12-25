@@ -34,7 +34,7 @@ function GlobalLoader() {
         background: '#060D1A', zIndex: 9999,
       }}
     >
-      {/* VeFixx logo mark */}
+      {/* SERA logo mark */}
       <svg viewBox="0 0 32 32" style={{ width: 48, height: 48 }} fill="none">
         <circle cx="16" cy="16" r="11" fill="none" stroke="#3B82F6" strokeOpacity=".3" strokeWidth="1.5"/>
         <circle cx="16" cy="16" r="6"  fill="none" stroke="#3B82F6" strokeOpacity=".6" strokeWidth="1.5"/>
@@ -42,7 +42,8 @@ function GlobalLoader() {
         <circle cx="16" cy="16" r="2.5" fill="#3B82F6"/>
         <circle cx="22" cy="11" r="1.6" fill="#38BDF8"/>
       </svg>
-      <span style={{ fontSize: 12, color: '#546A85', letterSpacing: '0.08em' }}>VeFixx</span>
+      <span style={{ fontSize: 12, color: '#8AA3C0', letterSpacing: '0.14em', fontWeight: 700 }}>SERA</span>
+      <span style={{ fontSize: 10, color: '#546A85', letterSpacing: '0.08em', marginTop: -10 }}>Shift Entry Record Account · by Vefixx</span>
     </div>
   );
 }

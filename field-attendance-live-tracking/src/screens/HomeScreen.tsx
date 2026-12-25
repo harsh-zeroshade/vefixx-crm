@@ -12,7 +12,9 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useAuth } from '../context/AuthContext';
-import { apiGet, apiPut } from '../lib/apiClient';
+import { apiGet } from '../lib/apiClient';
+import { listDailyTasks, updateDailyTask } from '../lib/dailyTasks';
+import type { DailyTask } from '../types';
 import { useShift, useShiftTimer } from '../context/ShiftContext';
 import { isWeb } from '../lib/runtimeConfig';
 import { formatCurrency, formatDistance, formatDuration, formatAccuracy, formatRelativeAgo, formatTime } from '../lib/format';
@@ -41,15 +43,11 @@ function getGreeting(): string {
   return 'Good evening';
 }
 
-type DailyTask = {
-  id: number;
-  title: string;
-  description?: string | null;
-  status: 'pending' | 'in_progress' | 'completed';
-  task_date: string;
-  project_name?: string | null;
-  project_code?: string | null;
-};
+function nextTaskStatus(status: DailyTask['status']): DailyTask['status'] {
+  if (status === 'pending') return 'in_progress';
+  if (status === 'in_progress') return 'completed';
+  return 'pending';
+}
 
 function todayKey(): string {
   const d = new Date();
@@ -96,8 +94,7 @@ export default function HomeScreen({ navigation }: Props) {
   const loadTasks = useCallback(async () => {
     setTaskError(null);
     try {
-      const payload = await apiGet<{ tasks?: DailyTask[] }>('/api/employee/daily-tasks', { timeoutMs: 15_000 });
-      setTasks(Array.isArray(payload?.tasks) ? payload.tasks : []);
+      setTasks(await listDailyTasks());
     } catch {
       setTaskError('Could not load tasks.');
     } finally {
@@ -111,14 +108,14 @@ export default function HomeScreen({ navigation }: Props) {
   }, [loadTasks, loadHolidays]);
 
   const toggleTask = useCallback(async (task: DailyTask) => {
-    const next: DailyTask['status'] = task.status === 'completed' ? 'pending' : 'completed';
+    const next = nextTaskStatus(task.status);
     setTaskError(null);
     setTaskBusyId(task.id);
     setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: next } : t)));
     try {
-      const payload = await apiPut<{ task?: DailyTask }>('/api/employee/daily-tasks', { id: task.id, status: next });
-      if (payload?.task) {
-        setTasks((prev) => prev.map((t) => (t.id === task.id ? (payload.task as DailyTask) : t)));
+      const updated = await updateDailyTask({ id: task.id, status: next });
+      if (updated) {
+        setTasks((prev) => prev.map((t) => (t.id === task.id ? updated : t)));
       }
     } catch {
       setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: task.status } : t)));
@@ -162,50 +159,76 @@ export default function HomeScreen({ navigation }: Props) {
         }
       >
         {/* ── Header ── */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 16, gap: 12 }}>
-          <View
-            style={{
-              width: 46,
-              height: 46,
-              borderRadius: 23,
-              backgroundColor: colors.primarySoft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderWidth: 2,
-              borderColor: colors.primary + '50',
-            }}
-          >
-            <Text style={{ fontSize: font.base, fontWeight: '800', color: colors.primary }}>
-              {initials}
-            </Text>
+        <View style={{ paddingTop: 10, paddingBottom: 16 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, flex: 1 }}>
+              <View
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: 10,
+                  backgroundColor: colors.primary,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Ionicons name="navigate" size={17} color="#FFFFFF" />
+              </View>
+              <View>
+                <Text style={{ fontSize: font.base, fontWeight: '800', color: colors.text, letterSpacing: 0.6 }}>
+                  SERA
+                </Text>
+                <Text style={{ fontSize: 9, fontWeight: '700', color: colors.textFaint, letterSpacing: 0.8 }}>
+                  SHIFT ENTRY RECORD ACCOUNT · BY VEFIXX
+                </Text>
+              </View>
+            </View>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 6,
+                backgroundColor: colors.surfaceAlt,
+                borderRadius: radius.pill,
+                paddingHorizontal: 9,
+                paddingVertical: 5,
+                borderWidth: 1,
+                borderColor: colors.border,
+                flexShrink: 0,
+              }}
+            >
+              <LiveDot color={socketStateColor} size={7} active={socket.state === 'connected'} />
+              <Text style={{ fontSize: font.xs, fontWeight: '600', color: colors.textMuted }}>
+                {socket.state === 'connected' ? 'Live' : socket.state === 'connecting' ? 'Connecting' : 'Cloud'}
+              </Text>
+            </View>
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: font.base, color: colors.textMuted }}>
-              {getGreeting()},
-            </Text>
-            <Text style={{ fontSize: font.lg, fontWeight: '700', color: colors.text }} numberOfLines={1}>
-              {employee?.name ?? '—'}
-            </Text>
-          </View>
-          {/* Connection pill */}
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 6,
-              backgroundColor: colors.surfaceAlt,
-              borderRadius: radius.pill,
-              paddingHorizontal: 9,
-              paddingVertical: 5,
-              borderWidth: 1,
-              borderColor: colors.border,
-              flexShrink: 0,
-            }}
-          >
-            <LiveDot color={socketStateColor} size={7} active={socket.state === 'connected'} />
-            <Text style={{ fontSize: font.xs, fontWeight: '600', color: colors.textMuted }}>
-              {socket.state === 'connected' ? 'Live' : socket.state === 'connecting' ? 'Connecting' : 'Cloud'}
-            </Text>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View
+              style={{
+                width: 46,
+                height: 46,
+                borderRadius: 23,
+                backgroundColor: colors.primarySoft,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderWidth: 2,
+                borderColor: colors.primary + '50',
+              }}
+            >
+              <Text style={{ fontSize: font.base, fontWeight: '800', color: colors.primary }}>
+                {initials}
+              </Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: font.sm, color: colors.textMuted }}>
+                {getGreeting()},
+              </Text>
+              <Text style={{ fontSize: font.xl, fontWeight: '800', color: colors.text }} numberOfLines={1}>
+                {employee?.name ?? '—'}
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -294,7 +317,7 @@ export default function HomeScreen({ navigation }: Props) {
               </Text>
             </View>
             <Text style={{ fontSize: font.sm, color: colors.warningText, lineHeight: 20 }}>
-              VeFixx needs your location to verify you are on-site before clocking in or out.
+              SERA needs your location to verify you are on-site before clocking in or out.
             </Text>
             <Button
               label="Allow Location Access"
@@ -378,47 +401,72 @@ export default function HomeScreen({ navigation }: Props) {
             )}
           </View>
 
-          {/* Stats row */}
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <StatTile
-              flex={1}
-              label="Today"
-              value={`${todayWorkedHours.toFixed(1)}h`}
-              icon="time-outline"
-              tone="primary"
-            />
-            <StatTile
-              flex={1}
-              label="Rate"
-              value={formatCurrency(hourlyRate)}
-              icon="cash-outline"
-              tone="success"
-            />
-            <StatTile
-              flex={1}
-              label="Est. Pay"
-              value={formatCurrency(estimatedDailyPay)}
-              icon="wallet-outline"
-              tone="info"
-            />
-          </View>
+          {/* Stats row — preview only on web; hidden in the APK because the values are estimates. */}
+          {isWeb && (
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <StatTile
+                flex={1}
+                label="Today"
+                value={`${todayWorkedHours.toFixed(1)}h`}
+                icon="time-outline"
+                tone="primary"
+              />
+              <StatTile
+                flex={1}
+                label="Rate"
+                value={formatCurrency(hourlyRate)}
+                icon="cash-outline"
+                tone="success"
+              />
+              <StatTile
+                flex={1}
+                label="Est. Pay"
+                value={formatCurrency(estimatedDailyPay)}
+                icon="wallet-outline"
+                tone="info"
+              />
+            </View>
+          )}
         </Card>
 
         {/* ── Daily Tasks Card ── */}
         <Card style={{ marginBottom: 14 }}>
-          <SectionLabel label="Today's Tasks" />
+          <SectionLabel
+            label="Today's Tasks"
+            right={
+              <Button
+                label="Manage tasks"
+                variant="ghost"
+                size="xs"
+                icon="arrow-forward-outline"
+                onPress={() => navigation.navigate('Tasks')}
+              />
+            }
+          />
           {tasksLoading && !tasks.length ? (
             <View style={{ gap: 8 }}>
-              <Skeleton height={52} />
-              <Skeleton height={52} />
+              <Skeleton height={56} />
+              <Skeleton height={56} />
             </View>
           ) : visibleTasks.length === 0 ? (
-            <Text style={{ fontSize: font.sm, color: colors.textFaint }}>No tasks assigned for today.</Text>
+            <View style={{ alignItems: 'center', gap: 8, paddingVertical: 8 }}>
+              <Text style={{ fontSize: font.sm, color: colors.textMuted }}>No tasks for today.</Text>
+              <Button
+                label="Add your own task"
+                variant="secondary"
+                size="sm"
+                icon="add-outline"
+                onPress={() => navigation.navigate('Tasks')}
+              />
+            </View>
           ) : (
             <View style={{ gap: 8 }}>
               {visibleTasks.map((task) => {
                 const done = task.status === 'completed';
+                const inProgress = task.status === 'in_progress';
                 const busy = taskBusyId === task.id;
+                const chipColor = done ? colors.success : inProgress ? colors.info : colors.warning;
+                const chipSoft = done ? colors.successSoft : inProgress ? colors.infoSoft : colors.warningSoft;
                 return (
                   <TouchableOpacity
                     key={task.id}
@@ -431,22 +479,22 @@ export default function HomeScreen({ navigation }: Props) {
                       gap: 10,
                       backgroundColor: colors.surfaceAlt,
                       borderRadius: radius.md,
-                      padding: 10,
+                      padding: 11,
                       borderWidth: 1,
                       borderColor: colors.border,
                       opacity: busy ? 0.6 : 1,
                     }}
                   >
                     <Ionicons
-                      name={done ? 'checkbox' : 'square-outline'}
+                      name={done ? 'checkmark-circle' : inProgress ? 'time-outline' : 'ellipse-outline'}
                       size={20}
-                      color={done ? colors.success : colors.textFaint}
+                      color={chipColor}
                     />
-                    <View style={{ flex: 1, gap: 2 }}>
+                    <View style={{ flex: 1, gap: 3 }}>
                       <Text
                         style={{
                           fontSize: font.sm,
-                          fontWeight: '600',
+                          fontWeight: '700',
                           color: done ? colors.textMuted : colors.text,
                           textDecorationLine: done ? 'line-through' : 'none',
                         }}
@@ -458,14 +506,38 @@ export default function HomeScreen({ navigation }: Props) {
                           {task.description}
                         </Text>
                       ) : null}
-                      <Text style={{ fontSize: font.xs, color: colors.textFaint }}>
-                        {task.project_name ? `${task.project_name} · ` : ''}
-                        {task.task_date === today ? 'Today' : task.task_date}
-                      </Text>
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, alignItems: 'center' }}>
+                        <View
+                          style={{
+                            backgroundColor: chipSoft,
+                            borderRadius: radius.pill,
+                            paddingHorizontal: 7,
+                            paddingVertical: 2,
+                            borderWidth: 1,
+                            borderColor: chipColor + '40',
+                          }}
+                        >
+                          <Text style={{ fontSize: 10, fontWeight: '700', color: chipColor }}>
+                            {done ? 'Completed' : inProgress ? 'In Progress' : 'Pending'}
+                          </Text>
+                        </View>
+                        {task.self_assigned ? (
+                          <Text style={{ fontSize: 10, fontWeight: '700', color: colors.accent }}>My task</Text>
+                        ) : task.project_name ? (
+                          <Text style={{ fontSize: 10, color: colors.textFaint }}>{task.project_name}</Text>
+                        ) : null}
+                      </View>
                     </View>
                   </TouchableOpacity>
                 );
               })}
+              <Button
+                label="Add or edit tasks"
+                variant="ghost"
+                size="sm"
+                icon="add-circle-outline"
+                onPress={() => navigation.navigate('Tasks')}
+              />
             </View>
           )}
           {taskError ? (
@@ -651,8 +723,8 @@ export default function HomeScreen({ navigation }: Props) {
           </Card>
         )}
 
-        {/* ── Live tracking diagnostics ── */}
-        {shift && (
+        {/* ── Live tracking diagnostics — web preview only ── */}
+        {isWeb && shift && (
           <Card tone="alt" style={{ gap: 10 }}>
             <SectionLabel label="Live Tracking" />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

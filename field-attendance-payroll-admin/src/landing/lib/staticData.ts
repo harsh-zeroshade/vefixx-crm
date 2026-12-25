@@ -121,7 +121,7 @@ export const MODULES: Module[] = [
     name: 'Employee Portal',
     tagline: 'Self-service from mobile',
     description:
-      'Field staff check shift history, daily earnings, payslips and leave — all from the VeFixx mobile app.',
+      'Field staff check shift history, daily earnings, payslips and leave — all from the SERA mobile app by Vefixx.',
     badge: 'Mobile',
     accent: 'iris',
     sort_order: 6,
@@ -836,13 +836,13 @@ export const SITE_CONTENT: Record<string, SiteContent> = {
     id: 1,
     slug: 'privacy',
     title: 'Privacy Policy',
-    body: 'VeFixx stores attendance, selfie, location and payroll data only to run your company\'s field workforce records.\n\nLocation is captured only while an employee is on an active shift. Data stays on your company\'s own server or the VeFixx cloud and is never sold.\n\nFor data requests, contact your company administrator.',
+    body: 'SERA by Vefixx stores attendance, selfie, location and payroll data only to run your company\'s field workforce records.\n\nLocation is captured only while an employee is on an active shift. Data stays on your company\'s own server or the SERA cloud and is never sold.\n\nFor data requests, contact your company administrator.',
   },
   terms: {
     id: 2,
     slug: 'terms',
     title: 'Terms of Service',
-    body: 'VeFixx is provided to companies in India for field attendance, live tracking, payroll and leave management.\n\nYou are responsible for the accuracy of employee records, site geofences and salary settings. Misuse of the platform to track anyone without consent is not allowed.\n\nAll amounts are billed in Indian Rupees (INR), exclusive of GST.',
+    body: 'SERA by Vefixx is provided to companies in India for field attendance, live tracking, payroll and leave management.\n\nYou are responsible for the accuracy of employee records, site geofences and salary settings. Misuse of the platform to track anyone without consent is not allowed.\n\nAll amounts are billed in Indian Rupees (INR), exclusive of GST.',
   },
   security: {
     id: 3,
@@ -854,6 +854,6 @@ export const SITE_CONTENT: Record<string, SiteContent> = {
     id: 4,
     slug: 'support',
     title: 'Support',
-    body: 'Support is available Monday to Saturday, 9:00 AM to 7:00 PM IST.\n\nUse the demo request form on this page to reach the VeFixx team. We reply within one working day.',
+    body: 'Support is available Monday to Saturday, 9:00 AM to 7:00 PM IST.\n\nUse the demo request form on this page to reach the SERA team at Vefixx. We reply within one working day.',
   },
 };

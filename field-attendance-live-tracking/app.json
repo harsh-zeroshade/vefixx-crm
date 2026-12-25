@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "VeFixx",
+    "name": "SERA",
     "slug": "vefixx",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "runtimeVersion": "1.0.0",
     "scheme": "vefixx",
     "orientation": "portrait",
@@ -13,10 +13,10 @@
       "bundleIdentifier": "in.vefixx.attendance",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSCameraUsageDescription": "VeFixx uses the front camera to capture a live selfie when you clock in or out. Gallery photos are never accepted.",
-        "NSLocationWhenInUseUsageDescription": "VeFixx uses your precise location to confirm you are inside your assigned site zone before you clock in or out.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "While you are clocked in, VeFixx shares your live location with your supervisor every 30 seconds, even when the app is in the background.",
-        "NSLocationAlwaysUsageDescription": "While you are clocked in, VeFixx shares your live location with your supervisor every 30 seconds.",
+        "NSCameraUsageDescription": "SERA by Vefixx uses the front camera to capture a live selfie when you clock in or out. Gallery photos are never accepted.",
+        "NSLocationWhenInUseUsageDescription": "SERA by Vefixx uses your precise location to confirm you are inside your assigned site zone before you clock in or out.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "While you are clocked in, SERA by Vefixx shares your live location with your supervisor every 30 seconds, even when the app is in the background.",
+        "NSLocationAlwaysUsageDescription": "While you are clocked in, SERA by Vefixx shares your live location with your supervisor every 30 seconds.",
         "UIBackgroundModes": [
           "location",
           "fetch"
@@ -25,7 +25,7 @@
     },
     "android": {
       "package": "in.vefixx.attendance",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#060D1A",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -49,8 +49,8 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "VeFixx uses your precise location to confirm you are inside your assigned site zone before you clock in.",
-          "locationAlwaysAndWhenInUsePermission": "While you are clocked in, VeFixx shares your live location with your supervisor every 30 seconds, even in the background.",
+          "locationWhenInUsePermission": "SERA by Vefixx uses your precise location to confirm you are inside your assigned site zone before you clock in.",
+          "locationAlwaysAndWhenInUsePermission": "While you are clocked in, SERA by Vefixx shares your live location with your supervisor every 30 seconds, even in the background.",
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true,
           "isIosBackgroundLocationEnabled": true
@@ -59,7 +59,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "VeFixx uses the front camera to capture a live selfie when you clock in or out.",
+          "cameraPermission": "SERA by Vefixx uses the front camera to capture a live selfie when you clock in or out.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": false
         }

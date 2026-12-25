@@ -6,13 +6,13 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: '1. Acceptance of terms',
     body: [
-      'By creating a VeFixx account or using the VeFixx website or mobile app, you agree to these Terms & Conditions. If you use VeFixx for a company, you confirm that you are allowed to accept these terms for that company.',
+      'By creating a SERA account or using the SERA website or mobile app, you agree to these Terms & Conditions. If you use SERA (Shift Entry Record Account) by Vefixx for a company, you confirm that you are allowed to accept these terms for that company.',
     ],
   },
   {
     title: '2. The service',
     body: [
-      'VeFixx provides field attendance with geofenced selfie punch-in and punch-out, live GPS tracking, payroll calculation, leave management, projects and daily tasks.',
+      'SERA by Vefixx provides field attendance with geofenced selfie punch-in and punch-out, live GPS tracking, payroll calculation, leave management, projects and daily tasks.',
       'We may add or change features to improve the service. We will tell companies about important changes.',
     ],
   },
@@ -26,7 +26,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: '4. Acceptable use',
     body: [
-      'Do not use VeFixx to track any person without their knowledge and consent. Do not try to fake GPS, use mock-location apps, share selfies of another person, or bypass geofence checks.',
+      'Do not use SERA to track any person without their knowledge and consent. Do not try to fake GPS, use mock-location apps, share selfies of another person, or bypass geofence checks.',
       'Do not misuse the platform, attack the servers, copy the software or use it for anything illegal.',
     ],
   },
@@ -40,7 +40,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: '6. Users under 18',
     body: [
-      'If the signup age is under 18, a parent or guardian must verify their phone number with the OTP sent by VeFixx before the account can be used. VeFixx may block the account until this consent is complete.',
+      'If the signup age is under 18, a parent or guardian must verify their phone number with the OTP sent by SERA before the account can be used. SERA may block the account until this consent is complete.',
     ],
   },
   {
@@ -53,20 +53,20 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: '8. Data ownership',
     body: [
-      'The company owns its company data (employees, sites, attendance, selfies, leave, projects, tasks and payroll records). VeFixx stores and processes this data only to run the service, as described in the Privacy Policy.',
+      'The company owns its company data (employees, sites, attendance, selfies, leave, projects, tasks and payroll records). SERA stores and processes this data only to run the service, as described in the Privacy Policy.',
     ],
   },
   {
     title: '9. Availability and termination',
     body: [
-      'We work to keep VeFixx available, but we do not promise uninterrupted service. We may suspend an account that breaks these terms or misuses the platform.',
-      'A company can stop using VeFixx at any time. Data can be exported or deleted on request.',
+      'We work to keep SERA available, but we do not promise uninterrupted service. We may suspend an account that breaks these terms or misuses the platform.',
+      'A company can stop using SERA at any time. Data can be exported or deleted on request.',
     ],
   },
   {
     title: '10. Limitation of liability',
     body: [
-      'VeFixx is not liable for indirect losses, or for losses caused by wrong data entered by the company, network problems, GPS errors or device problems. Our total liability is limited to the fees paid to VeFixx in the last three months.',
+      'SERA by Vefixx is not liable for indirect losses, or for losses caused by wrong data entered by the company, network problems, GPS errors or device problems. Our total liability is limited to the fees paid to Vefixx in the last three months.',
     ],
   },
   {
@@ -78,7 +78,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: '12. Contact',
     body: [
-      'For questions about these terms, use the demo or support form on the VeFixx website. We reply within one working day.',
+      'For questions about these terms, use the demo or support form on the SERA website. We reply within one working day.',
     ],
   },
 ];
@@ -90,7 +90,10 @@ export default function TermsConditions() {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <Link to="/crm" className="flex items-center gap-2.5">
             <Logo />
-            <span className="font-display text-lg font-bold tracking-tight text-[#F0F5FF]">VeFixx</span>
+            <span className="flex flex-col leading-tight">
+              <span className="font-display text-lg font-bold tracking-tight text-[#F0F5FF]">SERA</span>
+              <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#8AA3C0]">Shift Entry Record Account · by Vefixx</span>
+            </span>
           </Link>
           <Link to="/crm" className="btn btn-ghost btn-sm">
             <ArrowLeft className="h-4 w-4" /> Back to home

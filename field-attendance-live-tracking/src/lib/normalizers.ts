@@ -64,15 +64,24 @@ export function normalizeEmployee(raw: unknown, fallback?: Partial<Employee>): E
     email: pick(source, ['email']) ?? fallback?.email,
     role: pick(source, ['role', 'designation', 'title', 'position']) ?? fallback?.role,
     phone: pick(source, ['phone', 'mobile', 'contact']) ?? fallback?.phone,
+    designation: pick(source, ['designation', 'title', 'position']) ?? fallback?.designation ?? null,
     hourlyRate:
       pickNumber(
         pick(source, ['hourly_rate', 'hourlyRate', 'rate_per_hour', 'ratePerHour', 'wage']),
         fallback?.hourlyRate
       ) ?? 0,
+    monthlyBaseSalary:
+      pickNumber(pick(source, ['monthly_base_salary', 'monthlyBaseSalary', 'monthly_salary'])) ??
+      fallback?.monthlyBaseSalary,
     faceEnrolled:
       typeof pick(source, ['face_enrolled', 'faceEnrolled']) === 'boolean'
         ? pick(source, ['face_enrolled', 'faceEnrolled'])
         : fallback?.faceEnrolled,
+    faceEnrolledAt:
+      pick(source, ['face_enrolled_at', 'faceEnrolledAt']) ?? fallback?.faceEnrolledAt ?? null,
+    bankAccount: pick(source, ['bank_account', 'bankAccount']) ?? fallback?.bankAccount ?? null,
+    bankIfsc: pick(source, ['bank_ifsc', 'bankIfsc', 'ifsc']) ?? fallback?.bankIfsc ?? null,
+    panNumber: pick(source, ['pan_number', 'panNumber', 'pan']) ?? fallback?.panNumber ?? null,
   };
 }
 

@@ -79,8 +79,9 @@ export function Logo({ collapsed = false }: { collapsed?: boolean }) {
         className="sidebar-label overflow-hidden whitespace-nowrap"
         style={{ opacity: collapsed ? 0 : 1, width: collapsed ? 0 : 'auto', transition: 'opacity 0.3s ease, width 0.3s ease' }}
       >
-        <div className="font-display text-[17px] font-bold tracking-tight" style={{ color: '#F0F5FF' }}>VeFixx</div>
-        <div className="text-[9px] font-semibold uppercase tracking-[0.22em]" style={{ color: '#546A85' }}>Field Ops Console</div>
+        <div className="font-display text-[18px] font-bold tracking-tight" style={{ color: '#F0F5FF' }}>SERA</div>
+        <div className="text-[8px] font-semibold uppercase tracking-[0.16em]" style={{ color: '#8AA3C0' }}>Shift Entry Record Account</div>
+        <div className="text-[8px] font-semibold uppercase tracking-[0.22em]" style={{ color: '#546A85' }}>by Vefixx</div>
       </div>
     </div>
   );
@@ -393,7 +394,7 @@ export default function Layout() {
             {/* Breadcrumb */}
             <div className="hidden items-center gap-1.5 sm:flex" style={{ color: '#546A85', fontSize: 12 }}>
               <Zap className="h-3 w-3" style={{ color: '#3B82F6' }} />
-              <span className="font-semibold uppercase tracking-[0.16em]">VeFixx</span>
+              <span className="font-semibold uppercase tracking-[0.16em]">SERA</span>
               <span style={{ color: '#1A2D48' }}>/</span>
               <span className="font-medium" style={{ color: '#C8D8EC' }}>{pageLabel}</span>
             </div>

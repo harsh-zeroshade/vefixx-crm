@@ -192,7 +192,7 @@ export default function DailyTasks() {
       <PageHeader
         eyebrow="Work Management"
         title="Daily Tasks"
-        subtitle={`${counts.pending} pending · ${counts.in_progress} in progress · ${counts.completed} completed`}
+        subtitle={`${counts.pending} pending · ${counts.in_progress} in progress · ${counts.completed} completed · ${tasks.filter((t) => t.self_assigned).length} added by employees`}
         actions={
           <button type="button" className="btn btn-primary" onClick={startCreate}>
             <Plus className="h-4 w-4" />
@@ -299,6 +299,7 @@ export default function DailyTasks() {
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="font-display text-[15px] font-semibold text-[#F0F5FF]">{t.title}</div>
                     <Badge tone={statusTone(t.status)}>{statusLabel(t.status)}</Badge>
+                    {t.self_assigned && <Badge tone="violet">Self-added by employee</Badge>}
                     {t.project_name && (
                       <Badge tone="violet">{t.project_code ? `${t.project_code} · ` : ''}{t.project_name}</Badge>
                     )}

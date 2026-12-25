@@ -3,6 +3,7 @@ import type { PunchMode } from '../types';
 
 export type MainTabParamList = {
   Home: undefined;
+  Tasks: undefined;
   History: undefined;
   Leave: undefined;
   Profile: undefined;

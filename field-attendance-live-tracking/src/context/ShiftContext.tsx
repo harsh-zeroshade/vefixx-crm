@@ -212,6 +212,22 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
       } else if (siteEmployee?.hourlyRate) {
         setHourlyRate(siteEmployee.hourlyRate);
       }
+      // Refresh profile details (phone, bank, salary, face date) from the server.
+      if (siteEmployee) {
+        patchEmployee({
+          name: siteEmployee.name,
+          email: siteEmployee.email,
+          phone: siteEmployee.phone,
+          employeeCode: siteEmployee.employeeCode,
+          role: siteEmployee.role,
+          designation: siteEmployee.designation,
+          monthlyBaseSalary: siteEmployee.monthlyBaseSalary,
+          faceEnrolledAt: siteEmployee.faceEnrolledAt,
+          bankAccount: siteEmployee.bankAccount,
+          bankIfsc: siteEmployee.bankIfsc,
+          panNumber: siteEmployee.panNumber,
+        });
+      }
 
       // Keep the open shift in sync with the server
       // (e.g. resume after an app restart, or close when punched out elsewhere).
