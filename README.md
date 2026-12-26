@@ -172,7 +172,7 @@ Vercel serves the admin web app and the serverless API from `field-attendance-pa
    - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` — frontend realtime client.
    - `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` — serverless API database access.
    - `JWT_SECRET` — set a long random value.
-   - `RESEND_API_KEY`, `MAIL_FROM` — email verification codes. Without `RESEND_API_KEY`, codes print in the Vercel function logs.
+   - `RESEND_API_KEY`, `EMAIL_FROM` — email verification codes. Without `RESEND_API_KEY`, codes print in the Vercel function logs. `EMAIL_FROM` is required when `RESEND_API_KEY` is set (no fallback to onboarding@resend.dev).
 5. Run the SQL migrations on the Supabase database, in order:
    `server/migrations/001_init.sql`, `002_multitenant.sql`, `003_email_verification.sql`.
 6. Deploy.

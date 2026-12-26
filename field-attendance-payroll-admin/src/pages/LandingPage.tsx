@@ -15,6 +15,75 @@ import DemoModal from '../landing/components/DemoModal';
 import InfoModal from '../landing/components/InfoModal';
 import { Smartphone } from 'lucide-react';
 
+/** Pexels field photos: real Indian worksites for the landing story. */
+const FIELD_PHOTOS = [
+  {
+    src: '/images/field-40537868.jpg',
+    alt: 'Road construction workers on a mountain road in India',
+    kicker: 'Geofenced check-in',
+    title: 'Every site, every shift',
+  },
+  {
+    src: '/images/field-32826199.jpg',
+    alt: 'Two Indian construction workers wearing helmets at a site',
+    kicker: 'Verified people',
+    title: 'Face-checked on site',
+  },
+  {
+    src: '/images/field-30592257.jpg',
+    alt: 'Construction workers with safety gear at a Delhi building site',
+    kicker: 'Live attendance',
+    title: 'Hours turn into pay',
+  },
+  {
+    src: '/images/field-40537872.jpg',
+    alt: 'Workers in high visibility jackets paving a road in India',
+    kicker: 'Built for field teams',
+    title: 'Made for Indian crews',
+  },
+];
+
+/** Field photo band */
+function FieldGallery() {
+  return (
+    <section id="field" className="relative scroll-mt-20 py-16 sm:py-24">
+      <div className="mx-auto max-w-7xl px-5">
+        <div className="max-w-2xl">
+          <div className="inline-flex items-center gap-3 font-mono text-xs uppercase tracking-[0.24em] text-volt">
+            <span className="h-px w-8 bg-gradient-to-r from-transparent to-volt" />
+            Built for the field
+          </div>
+          <h2 className="mt-4 font-display text-3xl font-bold leading-[1.04] tracking-[-0.035em] sm:text-4xl">
+            Real teams. Real sites. <span className="text-gradient">Real hours.</span>
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-white/55 sm:text-base">
+            SERA by Vefixx is made for the people who build, deliver and maintain India — on roads, at sites and on every shift.
+          </p>
+        </div>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {FIELD_PHOTOS.map((p) => (
+            <figure key={p.src} className="group relative overflow-hidden rounded-3xl glass">
+              <img
+                src={p.src}
+                alt={p.alt}
+                loading="lazy"
+                className="h-60 w-full object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-100 sm:h-72"
+              />
+              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-obsidian via-obsidian/70 to-transparent p-4 pt-10">
+                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-volt">{p.kicker}</div>
+                <div className="mt-1 font-display text-base font-semibold text-white">{p.title}</div>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">
+          Photos from Pexels · free to use
+        </p>
+      </div>
+    </section>
+  );
+}
+
 /** App download section */
 function DownloadSection() {
   return (
@@ -112,6 +181,7 @@ export default function LandingPage() {
           <Bento />
           <Impact />
           <Walkthrough />
+          <FieldGallery />
           <Customers />
           <DownloadSection />
           <ConversionBanner />

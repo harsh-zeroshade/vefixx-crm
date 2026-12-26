@@ -14,5 +14,9 @@ export const config = {
   minRadiusMeters: 50,
   maxRadiusMeters: 500,
   resendApiKey: process.env.RESEND_API_KEY || '',
-  mailFrom: process.env.MAIL_FROM || 'VeFixx <onboarding@resend.dev>',
+  mailFrom: process.env.EMAIL_FROM || '',
 } as const;
+
+if (config.resendApiKey && !config.mailFrom) {
+  throw new Error('EMAIL_FROM environment variable is required when RESEND_API_KEY is set.');
+}

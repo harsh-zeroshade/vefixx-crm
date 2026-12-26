@@ -24,7 +24,10 @@ function normalizeEmail(email) {
 async function sendMail({ to, subject, text, html }) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return { delivered: false };
-  const from = process.env.MAIL_FROM || 'VeFixx <onboarding@resend.dev>';
+  const from = process.env.EMAIL_FROM;
+  if (!from) {
+    throw new Error('EMAIL_FROM environment variable is required to send email. Set it to "VeFixx <noreply@your-verified-domain.com>".');
+  }
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -34,8 +37,16 @@ async function sendMail({ to, subject, text, html }) {
     body: JSON.stringify({ from, to: [to], subject, text, html }),
   });
   if (!response.ok) {
-    const detail = await response.text().catch(() => '');
-    throw new Error(`Mail service rejected the request (${response.status}) ${detail}`.trim());
+    let body = {};
+    try {
+      body = await response.json();
+    } catch {
+      body = { message: await response.text().catch(() => '') };
+    }
+    console.error('[email-verification] Resend rejected request:', body?.name, body?.message);
+    const err = new Error(body?.message || `Mail service rejected the request (${response.status})`);
+    if (body?.name) err.name = body.name;
+    throw err;
   }
   return { delivered: true };
 }
@@ -85,11 +96,13 @@ export async function issueVerificationCode(rawEmail, name) {
     });
     delivered = result.delivered;
   } catch (error) {
+    await supabase.from('email_verifications').delete().eq('email', email);
     console.error('[email-verification] mail send failed:', error instanceof Error ? error.message : error);
+    throw error;
   }
 
   if (!delivered) {
-    // No mail service configured (or the send failed). Print the code so the code can be read in the function logs.
+    // No mail service configured (RESEND_API_KEY missing). Print the code so it can be read in the function logs.
     console.log(`[email-verification] code for ${email}: ${code} (valid ${CODE_TTL_MINUTES} minutes)`);
   }
 

@@ -795,28 +795,16 @@ export default function LeaveScreen() {
   const ListHeader = () => (
     <View style={{ paddingHorizontal: 16, paddingTop: insets.top + 12, paddingBottom: 8 }}>
       {/* Page title + apply button */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 18 }}>
-        <View
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: 12,
-            backgroundColor: colors.accentSoft,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Ionicons name="calendar-clear-outline" size={20} color={colors.accent} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: font.xxl, fontWeight: '800', color: colors.text }}>Leave</Text>
-          <Text style={{ fontSize: font.sm, color: colors.textMuted }}>Manage your leave requests</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, marginBottom: 16 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={{ fontSize: 22, fontWeight: '800', color: colors.text, letterSpacing: -0.7 }}>Leave management</Text>
+          <Text style={{ fontSize: 11, color: colors.textMuted, marginTop: 4 }}>View your balance and submit time-off requests.</Text>
         </View>
         <Button
-          label="Apply"
-          variant="primary"
+          label="Request"
+          variant="outline"
           size="sm"
-          icon="add-outline"
+          icon="calendar-outline"
           onPress={() => setApplyVisible(true)}
         />
       </View>

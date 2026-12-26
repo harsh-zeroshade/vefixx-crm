@@ -65,7 +65,9 @@ export async function issueVerificationCode(rawEmail: string, name?: string | nu
     });
     delivered = result.delivered;
   } catch (error) {
+    await query('DELETE FROM email_verifications WHERE email = $1', [email]);
     console.error('[email-verification] mail send failed:', error instanceof Error ? error.message : error);
+    throw error;
   }
 
   if (!delivered) {

@@ -1,7 +1,7 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Pressable, Text, View } from 'react-native';
+import React from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { NATIVE_DRIVER, useTheme } from '../theme';
+import { useTheme } from '../theme';
 import { Spinner } from './Loader';
 
 interface PunchButtonProps {
@@ -12,120 +12,74 @@ interface PunchButtonProps {
   onPress: () => void;
 }
 
+/** Big clock button styled after the SERA reference design. */
 export default function PunchButton({ mode, enabled, loading = false, reason, onPress }: PunchButtonProps) {
-  const { colors, radius, font, shadow } = useTheme();
-  const scaleAnim = useRef(new Animated.Value(1)).current;
-  const glowAnim = useRef(new Animated.Value(0)).current;
-
+  const { colors, radius, font } = useTheme();
   const isIn = mode === 'in';
-  const activeColor = isIn ? colors.success : colors.danger;
-  const activeDark = isIn ? '#0A6E3A' : '#B02020';
 
-  useEffect(() => {
-    if (!enabled) return;
-    const glow = Animated.loop(
-      Animated.sequence([
-        Animated.timing(glowAnim, { toValue: 1, duration: 1600, useNativeDriver: NATIVE_DRIVER }),
-        Animated.timing(glowAnim, { toValue: 0, duration: 1600, useNativeDriver: NATIVE_DRIVER }),
-      ])
-    );
-    glow.start();
-    return () => glow.stop();
-  }, [enabled, glowAnim]);
+  // Enabled clock-in: bright green pill with dark text. Clock-out: outlined red pill.
+  const enabledColors = isIn
+    ? { bg: colors.success, text: '#04180F', bubble: 'rgba(4,24,15,0.16)', border: 'transparent' }
+    : { bg: colors.dangerSoft, text: '#FB9AAB', bubble: 'rgba(251,113,133,0.14)', border: 'rgba(251,113,133,0.35)' };
 
-  const handlePressIn = () => {
-    if (!enabled) return;
-    Animated.spring(scaleAnim, { toValue: 0.96, useNativeDriver: NATIVE_DRIVER }).start();
-  };
-  const handlePressOut = () => {
-    Animated.spring(scaleAnim, { toValue: 1, useNativeDriver: NATIVE_DRIVER, friction: 4 }).start();
-  };
+  const disabledColors = { bg: colors.surfaceAlt, text: colors.textMuted, bubble: colors.surfaceElevated, border: colors.border };
 
-  const ringOpacity = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0.2, 0.5] });
-  const ringScale = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] });
+  const c = enabled ? enabledColors : disabledColors;
 
   return (
-    <View style={{ alignItems: 'center', gap: 12 }}>
-      <Animated.View style={{ transform: [{ scale: scaleAnim }], width: '100%' }}>
-        {enabled && (
-          <Animated.View
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              borderRadius: radius.xl,
-              backgroundColor: activeColor,
-              opacity: ringOpacity,
-              transform: [{ scale: ringScale }],
-            }}
-          />
+    <View style={{ alignItems: 'center', gap: 10 }}>
+      <Pressable
+        testID={`punch-${mode}-button`}
+        onPress={enabled && !loading ? onPress : undefined}
+        style={({ pressed }) => ({
+          width: '100%',
+          minHeight: 62,
+          borderRadius: 19,
+          backgroundColor: c.bg,
+          borderWidth: 1,
+          borderColor: c.border,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 14,
+          paddingHorizontal: 20,
+          opacity: pressed && enabled ? 0.9 : 1,
+        })}
+      >
+        {loading ? (
+          <Spinner size={22} color={c.text} />
+        ) : (
+          <>
+            <View
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 19,
+                backgroundColor: c.bubble,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Ionicons
+                name={enabled ? 'scan-outline' : 'lock-closed-outline'}
+                size={20}
+                color={c.text}
+              />
+            </View>
+            <Text style={{ fontSize: 16, fontWeight: '800', color: c.text, letterSpacing: -0.2 }}>
+              {isIn ? 'Clock In' : 'Clock Out'}
+            </Text>
+          </>
         )}
+      </Pressable>
 
-        <Pressable
-          testID={`punch-${mode}-button`}
-          onPress={enabled && !loading ? onPress : undefined}
-          onPressIn={handlePressIn}
-          onPressOut={handlePressOut}
-          style={[
-            {
-              height: 64,
-              borderRadius: radius.xl,
-              backgroundColor: enabled ? activeColor : colors.surfaceAlt,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 12,
-              borderWidth: enabled ? 0 : 1,
-              borderColor: colors.border,
-            },
-            enabled ? shadow.floating : {},
-          ]}
-        >
-          {loading ? (
-            <Spinner size={22} color={enabled ? '#fff' : colors.textMuted} />
-          ) : (
-            <>
-              <View
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 18,
-                  backgroundColor: enabled ? activeDark : colors.surfaceElevated,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Ionicons
-                  name={enabled ? (isIn ? 'log-in' : 'log-out') : 'lock-closed'}
-                  size={18}
-                  color={enabled ? '#fff' : colors.textFaint}
-                />
-              </View>
-              <Text
-                style={{
-                  fontSize: font.lg,
-                  fontWeight: '700',
-                  color: enabled ? '#FFFFFF' : colors.textMuted,
-                  letterSpacing: 0.3,
-                }}
-              >
-                {isIn ? 'Clock In' : 'Clock Out'}
-              </Text>
-            </>
-          )}
-        </Pressable>
-      </Animated.View>
-
-      {!enabled && reason ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Ionicons name="information-circle-outline" size={13} color={colors.textFaint} />
-          <Text style={{ fontSize: font.xs, color: colors.textFaint, textAlign: 'center', flexShrink: 1 }}>
-            {reason}
-          </Text>
-        </View>
-      ) : null}
+      <Text style={{ fontSize: 10, color: colors.textFaint, textAlign: 'center' }}>
+        {!enabled && reason
+          ? reason
+          : isIn
+            ? 'Tap to begin secure shift tracking'
+            : 'Tap to end your shift'}
+      </Text>
     </View>
   );
 }

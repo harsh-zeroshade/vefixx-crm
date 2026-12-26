@@ -13,7 +13,7 @@ interface CardProps {
 }
 
 export default function Card({ children, padded = true, tone = 'default', style, noBorder = false }: CardProps) {
-  const { colors, radius, shadow } = useTheme();
+  const { colors, radius } = useTheme();
 
   const bgMap: Record<Tone, string> = {
     default: colors.surface,
@@ -43,10 +43,9 @@ export default function Card({ children, padded = true, tone = 'default', style,
           borderRadius: radius.xl,
           borderWidth: noBorder ? 0 : 1,
           borderColor: borderMap[tone],
-          padding: padded ? 16 : 0,
+          padding: padded ? 18 : 0,
           overflow: 'hidden',
         },
-        shadow.card,
         style,
       ]}
     >

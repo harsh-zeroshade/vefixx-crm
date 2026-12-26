@@ -2,7 +2,7 @@
   "expo": {
     "name": "SERA",
     "slug": "vefixx",
-    "version": "1.0.2",
+    "version": "1.0.4",
     "runtimeVersion": "1.0.0",
     "scheme": "vefixx",
     "orientation": "portrait",
@@ -25,9 +25,9 @@
     },
     "android": {
       "package": "in.vefixx.attendance",
-      "versionCode": 3,
+      "versionCode": 5,
       "adaptiveIcon": {
-        "backgroundColor": "#060D1A",
+        "backgroundColor": "#070B14",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png"
       },
@@ -67,10 +67,10 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#060D1A",
+          "backgroundColor": "#070B14",
           "image": "./assets/splash.png",
           "resizeMode": "contain",
-          "imageWidth": 200
+          "imageWidth": 220
         }
       ],
       [

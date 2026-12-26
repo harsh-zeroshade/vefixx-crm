@@ -223,13 +223,12 @@ export default function TasksScreen() {
       >
         <ScreenHeader
           icon="list"
-          tone="accent"
-          title="Daily Tasks"
-          subtitle={`${counts.pending} pending · ${counts.in_progress} in progress · ${counts.done} done`}
+          title="Task workspace"
+          subtitle="Plan, prioritise and complete today's work."
           right={
             <Button
-              label="Add"
-              variant="primary"
+              label="Add task"
+              variant="outline"
               size="sm"
               icon="add-outline"
               onPress={() => {
@@ -239,6 +238,35 @@ export default function TasksScreen() {
             />
           }
         />
+
+        {/* Stats grid */}
+        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
+          {[
+            { label: 'Total tasks', value: counts.all, color: colors.text },
+            { label: 'Completed', value: counts.done, color: colors.success },
+            { label: 'Remaining', value: counts.open, color: '#F4B84A' },
+          ].map((s) => (
+            <View
+              key={s.label}
+              style={{
+                flex: 1,
+                paddingVertical: 13,
+                paddingHorizontal: 11,
+                borderRadius: 16,
+                borderWidth: 1,
+                borderColor: colors.border,
+                backgroundColor: 'rgba(14,23,41,0.72)',
+              }}
+            >
+              <Text style={{ fontSize: 8, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase', color: '#617692' }}>
+                {s.label}
+              </Text>
+              <Text style={{ fontSize: 20, fontWeight: '700', color: s.color, marginTop: 6, fontVariant: ['tabular-nums'] }}>
+                {s.value}
+              </Text>
+            </View>
+          ))}
+        </View>
 
         {/* Composer */}
         {composerOpen && (
@@ -344,15 +372,16 @@ export default function TasksScreen() {
                 key={chip.key}
                 onPress={() => setFilter(chip.key)}
                 style={{
-                  paddingHorizontal: 14,
-                  paddingVertical: 8,
-                  borderRadius: radius.pill,
-                  backgroundColor: active ? colors.primary : colors.surfaceAlt,
+                  minHeight: 34,
+                  paddingHorizontal: 12,
+                  justifyContent: 'center',
+                  borderRadius: 10,
+                  backgroundColor: active ? 'rgba(67,136,255,0.10)' : 'rgba(255,255,255,0.02)',
                   borderWidth: 1,
-                  borderColor: active ? colors.primary : colors.border,
+                  borderColor: active ? 'rgba(67,136,255,0.30)' : colors.border,
                 }}
               >
-                <Text style={{ fontSize: font.sm, fontWeight: '700', color: active ? '#FFFFFF' : colors.textMuted }}>
+                <Text style={{ fontSize: 10, fontWeight: '700', color: active ? '#86B4FF' : '#7186A2' }}>
                   {chip.label}
                 </Text>
               </Pressable>

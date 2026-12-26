@@ -249,8 +249,8 @@ export default function HistoryScreen() {
       >
         <ScreenHeader
           icon="calendar"
-          title="History"
-          subtitle="Attendance, calendar & salary slips"
+          title="Attendance history"
+          subtitle="Logs, calendar and payroll in one place."
           right={
             <Button
               label="Refresh"

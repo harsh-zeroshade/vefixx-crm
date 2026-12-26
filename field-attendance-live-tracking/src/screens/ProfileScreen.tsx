@@ -71,7 +71,7 @@ export default function ProfileScreen() {
         style={{ width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' }}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 110 + insets.bottom, paddingTop: insets.top + 12 }}
       >
-        <ScreenHeader icon="person" title="Profile" subtitle="Your account, bank and app access" />
+        <ScreenHeader icon="person" title="Profile & settings" subtitle="Manage your account, location and security." />
 
         {/* Identity card */}
         <Card style={{ marginBottom: 14 }}>
