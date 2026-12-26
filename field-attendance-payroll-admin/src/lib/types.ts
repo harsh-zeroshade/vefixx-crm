@@ -213,6 +213,9 @@ export interface PayrollRow {
   avg_hours_per_day: number;
   earned_salary: number;
   active_shift_open: boolean;
+  bank_account: string | null;
+  bank_ifsc: string | null;
+  bank_account_name: string | null;
 }
 
 export interface PayrollData {

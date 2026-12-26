@@ -20,7 +20,7 @@ export default async function handler(req, res) {
     const range = monthRange(month);
 
     const [usersRes, logsRes, activeRes, sitesRes] = await Promise.all([
-      supabase.from('users').select('id, full_name, email, employee_code, site_id, monthly_base_salary, standard_shift_hours, is_active').eq('role', 'EMPLOYEE').eq('company_id', cid).order('full_name', { ascending: true }),
+      supabase.from('users').select('id, full_name, email, employee_code, site_id, monthly_base_salary, standard_shift_hours, is_active, bank_account, bank_ifsc, bank_account_name').eq('role', 'EMPLOYEE').eq('company_id', cid).order('full_name', { ascending: true }),
       supabase.from('attendance_logs').select('*').eq('company_id', cid).gte('work_date', range.start).lte('work_date', range.end).eq('status', 'COMPLETED').order('work_date', { ascending: true }).limit(3000),
       supabase.from('attendance_logs').select('id, user_id, work_date').eq('company_id', cid).eq('status', 'PUNCHED_IN').gte('work_date', range.start).lte('work_date', range.end),
       supabase.from('geofence_sites').select('id, name').eq('company_id', cid),
@@ -55,6 +55,9 @@ export default async function handler(req, res) {
         is_active: u.is_active !== false,
         site_id: u.site_id,
         site_name: u.site_id ? siteMap.get(u.site_id) || 'Unassigned site' : 'Unassigned site',
+        bank_account: u.bank_account || null,
+        bank_ifsc: u.bank_ifsc || null,
+        bank_account_name: u.bank_account_name || null,
         monthly_base_salary: monthlyBaseSalary,
         standard_shift_hours: standardShiftHours,
         working_days_in_month: range.working_days,

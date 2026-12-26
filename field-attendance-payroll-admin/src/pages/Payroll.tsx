@@ -15,13 +15,14 @@ import {
   EmptyState,
   ErrorBanner,
   PageHeader,
+  Modal,
   Skeleton,
   Spinner,
   useToast,
 } from '../components/ui';
 import { endpoints, errorMessage } from '../lib/api';
 import { currentMonthUTC, downloadCsv, fmtCurrency, fmtDateTimeUTC, fmtHours, fmtTimeUTC, monthLabel } from '../lib/format';
-import type { PayrollData } from '../lib/types';
+import type { PayrollData, PayrollRow } from '../lib/types';
 
 const FORMULAS = [
   {
@@ -45,6 +46,7 @@ export default function Payroll() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<PayrollRow | null>(null);
 
   const load = useCallback(
     async (silent = false, m: string = month) => {
@@ -328,7 +330,7 @@ export default function Payroll() {
                         const pct = data.totals.total_earned_salary > 0 ? (row.earned_salary / data.totals.total_earned_salary) * 100 : 0;
                         const barPct = (row.earned_salary / maxEarned) * 100;
                         return (
-                          <tr key={row.user_id} className={row.shifts_completed === 0 ? 'opacity-60' : ''}>
+                          <tr key={row.user_id} className={`cursor-pointer hover:bg-white/[0.04] ${row.shifts_completed === 0 ? 'opacity-60' : ''}`} onClick={() => setSelected(row)}>
                             <td>
                               <div className="flex items-center gap-2.5">
                                 <Avatar name={row.full_name} size="sm" />
@@ -396,7 +398,7 @@ export default function Payroll() {
                 {/* Mobile cards */}
                 <div className="divide-y divide-white/[0.06] border-t border-white/[0.06] md:hidden">
                   {data.rows.map((row) => (
-                    <div key={row.user_id} className={`p-4 ${row.shifts_completed === 0 ? 'opacity-60' : ''}`}>
+                    <div key={row.user_id} className={`cursor-pointer p-4 ${row.shifts_completed === 0 ? 'opacity-60' : ''}`} onClick={() => setSelected(row)}>
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-center gap-2.5">
                           <Avatar name={row.full_name} size="sm" />
@@ -450,6 +452,34 @@ export default function Payroll() {
           </div>
         </>
       )}
+
+      <Modal
+        open={!!selected}
+        onClose={() => setSelected(null)}
+        title={selected ? selected.full_name : 'Bank details'}
+        subtitle={selected ? `${selected.employee_code || '—'} · ${selected.site_name}` : undefined}
+        maxWidth="max-w-md"
+      >
+        {selected && (
+          <div className="space-y-3 text-sm">
+            <div className="panel-inset p-4">
+              <div className="text-[10px] uppercase tracking-[0.1em] text-[#546A85]">Name as in bank account</div>
+              <div className="mt-1 text-[#F0F5FF]">{selected.bank_account_name || '—'}</div>
+            </div>
+            <div className="panel-inset p-4">
+              <div className="text-[10px] uppercase tracking-[0.1em] text-[#546A85]">Bank account number</div>
+              <div className="mono mt-1 text-[#F0F5FF]">{selected.bank_account || '—'}</div>
+            </div>
+            <div className="panel-inset p-4">
+              <div className="text-[10px] uppercase tracking-[0.1em] text-[#546A85]">IFSC</div>
+              <div className="mono mt-1 text-[#F0F5FF]">{selected.bank_ifsc || '—'}</div>
+            </div>
+            <div className="mt-2 text-[11px] text-[#546A85]">
+              Monthly base salary: {fmtCurrency(selected.monthly_base_salary)} · Earned this month: {fmtCurrency(selected.earned_salary)}
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

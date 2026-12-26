@@ -168,7 +168,7 @@ adminRouter.get(
     const workingDays = getWorkingDaysInMonth(parsed.year, parsed.month);
 
     const [usersRes, logsRes, activeRes, sitesRes] = await Promise.all([
-      query('SELECT id, full_name, email, employee_code, site_id, monthly_base_salary, standard_shift_hours, is_active FROM users WHERE role = \'EMPLOYEE\' ORDER BY full_name ASC'),
+      query('SELECT id, full_name, email, employee_code, site_id, monthly_base_salary, standard_shift_hours, is_active, bank_account, bank_ifsc, bank_account_name FROM users WHERE role = \'EMPLOYEE\' ORDER BY full_name ASC'),
       query('SELECT * FROM attendance_logs WHERE work_date >= $1 AND work_date <= $2 AND status = \'COMPLETED\' ORDER BY work_date ASC', [monthStart, monthEnd]),
       query('SELECT DISTINCT user_id FROM attendance_logs WHERE status = \'PUNCHED_IN\' AND work_date >= $1 AND work_date <= $2', [monthStart, monthEnd]),
       query('SELECT id, name FROM geofence_sites'),
@@ -199,6 +199,9 @@ adminRouter.get(
         is_active: u.is_active,
         site_id: u.site_id,
         site_name: u.site_id ? siteNames.get(u.site_id) ?? 'Unassigned site' : 'Unassigned site',
+        bank_account: u.bank_account ?? null,
+        bank_ifsc: u.bank_ifsc ?? null,
+        bank_account_name: u.bank_account_name ?? null,
         monthly_base_salary: monthlyBaseSalary,
         standard_shift_hours: standardShiftHours,
         working_days_in_month: workingDays,
