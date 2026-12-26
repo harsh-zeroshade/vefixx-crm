@@ -102,6 +102,12 @@ export interface SitePayload {
   longitude: number;
   allowed_radius_meters: number;
   standard_shift_hours?: number;
+  shift_start_time?: string;
+  late_after_time?: string;
+  lunch_start_time?: string;
+  lunch_end_time?: string;
+  shift_end_time?: string;
+  overtime_after_time?: string;
   employee_ids?: number[];
 }
 
@@ -113,7 +119,7 @@ export interface EmployeePayload {
   employee_code?: string | null;
   bank_account?: string | null;
   bank_ifsc?: string | null;
-  pan_number?: string | null;
+  bank_account_name?: string | null;
   site_id?: number | null;
   monthly_base_salary: number;
   standard_shift_hours?: number;
@@ -126,7 +132,7 @@ export interface EmployeeUpdatePayload {
   employee_code?: string | null;
   bank_account?: string | null;
   bank_ifsc?: string | null;
-  pan_number?: string | null;
+  bank_account_name?: string | null;
   site_id?: number | null;
   monthly_base_salary?: number;
   standard_shift_hours?: number;

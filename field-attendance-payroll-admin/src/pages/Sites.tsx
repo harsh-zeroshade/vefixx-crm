@@ -23,10 +23,29 @@ interface DraftState {
   longitude: number;
   allowed_radius_meters: number;
   standard_shift_hours: number;
+  shift_start_time: string;
+  late_after_time: string;
+  lunch_start_time: string;
+  lunch_end_time: string;
+  shift_end_time: string;
+  overtime_after_time: string;
   employee_ids: number[];
 }
 
 const DEFAULT_CENTER: [number, number] = [22.5, 82.5];
+const HHMM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const DEFAULT_SITE_HOURS = {
+  shift_start_time: '10:00',
+  late_after_time: '10:20',
+  lunch_start_time: '13:45',
+  lunch_end_time: '14:30',
+  shift_end_time: '19:00',
+  overtime_after_time: '19:30',
+};
+const toMinutes = (value: string) => {
+  const [h, m] = value.split(':').map(Number);
+  return h * 60 + m;
+};
 const RADIUS_PRESETS = [75, 100, 150, 250, 400];
 
 export default function Sites() {
@@ -94,6 +113,7 @@ export default function Sites() {
       longitude: Number(lng.toFixed(6)),
       allowed_radius_meters: 150,
       standard_shift_hours: 8,
+      ...DEFAULT_SITE_HOURS,
       employee_ids: [],
     });
     setFormError(null);
@@ -110,6 +130,12 @@ export default function Sites() {
       longitude: Number(site.longitude),
       allowed_radius_meters: Number(site.allowed_radius_meters),
       standard_shift_hours: Number(site.standard_shift_hours) || 8,
+      shift_start_time: site.shift_start_time || DEFAULT_SITE_HOURS.shift_start_time,
+      late_after_time: site.late_after_time || DEFAULT_SITE_HOURS.late_after_time,
+      lunch_start_time: site.lunch_start_time || DEFAULT_SITE_HOURS.lunch_start_time,
+      lunch_end_time: site.lunch_end_time || DEFAULT_SITE_HOURS.lunch_end_time,
+      shift_end_time: site.shift_end_time || DEFAULT_SITE_HOURS.shift_end_time,
+      overtime_after_time: site.overtime_after_time || DEFAULT_SITE_HOURS.overtime_after_time,
       employee_ids: (site.assigned_employees || []).map((e) => e.id),
     });
     setFormError(null);
@@ -141,6 +167,14 @@ export default function Sites() {
     if (!Number.isFinite(d.longitude) || d.longitude < -180 || d.longitude > 180) return 'Longitude must be between -180 and 180.';
     if (d.allowed_radius_meters < 50 || d.allowed_radius_meters > 500) return 'Allowed radius must be between 50 m and 500 m.';
     if (d.standard_shift_hours < 1 || d.standard_shift_hours > 16) return 'Standard shift hours must be between 1 and 16.';
+    const hourKeys = Object.keys(DEFAULT_SITE_HOURS) as (keyof typeof DEFAULT_SITE_HOURS)[];
+    for (const key of hourKeys) {
+      if (!HHMM_RE.test(d[key])) return 'Office hours must be valid times (HH:MM).';
+    }
+    if (toMinutes(d.late_after_time) < toMinutes(d.shift_start_time)) return 'Late after time must be same as or after shift start.';
+    if (toMinutes(d.shift_end_time) <= toMinutes(d.shift_start_time)) return 'Shift end must be after shift start.';
+    if (toMinutes(d.lunch_end_time) <= toMinutes(d.lunch_start_time)) return 'Lunch end must be after lunch start.';
+    if (toMinutes(d.overtime_after_time) < toMinutes(d.shift_end_time)) return 'Overtime after time must be same as or after shift end.';
     return null;
   };
 
@@ -160,6 +194,12 @@ export default function Sites() {
       longitude: draft.longitude,
       allowed_radius_meters: Math.round(draft.allowed_radius_meters),
       standard_shift_hours: draft.standard_shift_hours,
+      shift_start_time: draft.shift_start_time,
+      late_after_time: draft.late_after_time,
+      lunch_start_time: draft.lunch_start_time,
+      lunch_end_time: draft.lunch_end_time,
+      shift_end_time: draft.shift_end_time,
+      overtime_after_time: draft.overtime_after_time,
       employee_ids: draft.employee_ids,
     };
     try {
@@ -526,6 +566,75 @@ export default function Sites() {
                     <div className="panel-inset w-full px-3.5 py-3 text-[11px] leading-relaxed text-[#8AA3C0]">
                       Radius is enforced with the Haversine formula at punch-in and punch-out. Allowed range:{' '}
                       <span className="mono text-[#C8D8EC]">50–500 m</span>.
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#546A85]">Office hours (IST)</div>
+                    <div className="mt-0.5 text-[11px] text-[#546A85]">
+                      The app shows these times to staff assigned to this site. Late and overtime counts use them too.
+                    </div>
+                    <div className="mt-3 grid gap-4 sm:grid-cols-3">
+                      <div>
+                        <label className="label" htmlFor="site-shift-start">Shift starts</label>
+                        <input
+                          id="site-shift-start"
+                          type="time"
+                          className="field mono"
+                          value={draft.shift_start_time}
+                          onChange={(e) => setDraft({ ...draft, shift_start_time: e.target.value || DEFAULT_SITE_HOURS.shift_start_time })}
+                        />
+                      </div>
+                      <div>
+                        <label className="label" htmlFor="site-late-after">Late after</label>
+                        <input
+                          id="site-late-after"
+                          type="time"
+                          className="field mono"
+                          value={draft.late_after_time}
+                          onChange={(e) => setDraft({ ...draft, late_after_time: e.target.value || DEFAULT_SITE_HOURS.late_after_time })}
+                        />
+                      </div>
+                      <div>
+                        <label className="label" htmlFor="site-shift-end">Shift ends</label>
+                        <input
+                          id="site-shift-end"
+                          type="time"
+                          className="field mono"
+                          value={draft.shift_end_time}
+                          onChange={(e) => setDraft({ ...draft, shift_end_time: e.target.value || DEFAULT_SITE_HOURS.shift_end_time })}
+                        />
+                      </div>
+                      <div>
+                        <label className="label" htmlFor="site-overtime-after">Overtime after</label>
+                        <input
+                          id="site-overtime-after"
+                          type="time"
+                          className="field mono"
+                          value={draft.overtime_after_time}
+                          onChange={(e) => setDraft({ ...draft, overtime_after_time: e.target.value || DEFAULT_SITE_HOURS.overtime_after_time })}
+                        />
+                      </div>
+                      <div>
+                        <label className="label" htmlFor="site-lunch-start">Lunch starts</label>
+                        <input
+                          id="site-lunch-start"
+                          type="time"
+                          className="field mono"
+                          value={draft.lunch_start_time}
+                          onChange={(e) => setDraft({ ...draft, lunch_start_time: e.target.value || DEFAULT_SITE_HOURS.lunch_start_time })}
+                        />
+                      </div>
+                      <div>
+                        <label className="label" htmlFor="site-lunch-end">Lunch ends</label>
+                        <input
+                          id="site-lunch-end"
+                          type="time"
+                          className="field mono"
+                          value={draft.lunch_end_time}
+                          onChange={(e) => setDraft({ ...draft, lunch_end_time: e.target.value || DEFAULT_SITE_HOURS.lunch_end_time })}
+                        />
+                      </div>
                     </div>
                   </div>
 

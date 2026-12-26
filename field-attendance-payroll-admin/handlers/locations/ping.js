@@ -58,7 +58,7 @@ export default async function handler(req, res) {
 
     // Geofence check for live tracking: log an outside-zone alert when the
     // employee leaves the site radius (not during the 1:30–2:15 PM lunch break).
-    const lunchBreak = isLunchBreak();
+    let lunchBreak = isLunchBreak();
     let distance = null;
     let allowedRadius = null;
     let outside = false;
@@ -71,6 +71,7 @@ export default async function handler(req, res) {
         .maybeSingle();
       if (siteErr) throw siteErr;
       if (site) {
+        lunchBreak = isLunchBreak(new Date(), site);
         allowedRadius = Number(site.allowed_radius_meters);
         distance = round(calculateHaversineDistance(input.lat, input.lng, Number(site.latitude), Number(site.longitude)), 1);
         outside = distance > allowedRadius;

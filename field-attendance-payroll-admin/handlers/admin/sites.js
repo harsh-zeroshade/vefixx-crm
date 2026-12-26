@@ -3,6 +3,9 @@ import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
 import { requireAuth } from '../../lib/api/auth.js';
 import { resolveCompanyId } from '../../lib/api/company.js';
+import { officeHoursForSite } from '../../lib/api/attendance-core.js';
+
+const hhmm = z.string().trim().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Time must be HH:MM (24 hour)');
 
 const siteSchema = z.object({
   name: z.string().min(2, 'Site name is required').max(80),
@@ -11,6 +14,12 @@ const siteSchema = z.object({
   longitude: z.coerce.number().min(-180).max(180),
   allowed_radius_meters: z.coerce.number().int('Radius must be a whole number').min(50, 'Minimum radius is 50 m').max(500, 'Maximum radius is 500 m'),
   standard_shift_hours: z.coerce.number().min(1).max(16).optional(),
+  shift_start_time: hhmm.optional(),
+  late_after_time: hhmm.optional(),
+  lunch_start_time: hhmm.optional(),
+  lunch_end_time: hhmm.optional(),
+  shift_end_time: hhmm.optional(),
+  overtime_after_time: hhmm.optional(),
   is_active: z.boolean().optional(),
   employee_ids: z.array(z.coerce.number().int().positive()).optional(),
 });
@@ -34,6 +43,7 @@ async function listSites(cid) {
       longitude: Number(site.longitude),
       allowed_radius_meters: Number(site.allowed_radius_meters),
       standard_shift_hours: Number(site.standard_shift_hours) || 8,
+      ...officeHoursForSite(site),
       assigned_count: assigned.length,
       active_count: assigned.filter((u) => activeUserIds.has(u.id)).length,
       assigned_employees: assigned.map((u) => ({ id: u.id, full_name: u.full_name, employee_code: u.employee_code, email: u.email })),
@@ -94,6 +104,7 @@ export default async function handler(req, res) {
           longitude: input.longitude,
           allowed_radius_meters: input.allowed_radius_meters,
           standard_shift_hours: input.standard_shift_hours ?? 8,
+          ...officeHoursForSite(input),
           is_active: input.is_active ?? true,
           created_by: admin.id,
         })
@@ -119,6 +130,9 @@ export default async function handler(req, res) {
       if (input.longitude !== undefined) updates.longitude = input.longitude;
       if (input.allowed_radius_meters !== undefined) updates.allowed_radius_meters = input.allowed_radius_meters;
       if (input.standard_shift_hours !== undefined) updates.standard_shift_hours = input.standard_shift_hours;
+      for (const key of ['shift_start_time', 'late_after_time', 'lunch_start_time', 'lunch_end_time', 'shift_end_time', 'overtime_after_time']) {
+        if (input[key] !== undefined) updates[key] = input[key];
+      }
       if (input.is_active !== undefined) updates.is_active = input.is_active;
       const { data: site, error } = await supabase
         .from('geofence_sites')

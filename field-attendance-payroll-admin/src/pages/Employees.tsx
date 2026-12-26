@@ -35,7 +35,7 @@ interface EmployeeForm {
   employee_code: string;
   bank_account: string;
   bank_ifsc: string;
-  pan_number: string;
+  bank_account_name: string;
   site_id: string;
   monthly_base_salary: string;
   standard_shift_hours: string;
@@ -51,7 +51,7 @@ const EMPTY_FORM: EmployeeForm = {
   employee_code: '',
   bank_account: '',
   bank_ifsc: '',
-  pan_number: '',
+  bank_account_name: '',
   site_id: '',
   monthly_base_salary: '32000',
   standard_shift_hours: '8',
@@ -60,7 +60,7 @@ const EMPTY_FORM: EmployeeForm = {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const IFSC_RE = /^[A-Z]{4}0[A-Z0-9]{6}$/;
-const PAN_RE = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+const BANK_NAME_RE = /^[A-Za-z][A-Za-z .'-]{1,99}$/;
 
 export default function Employees() {
   const { push } = useToast();
@@ -126,7 +126,7 @@ export default function Employees() {
       employee_code: emp.employee_code || '',
       bank_account: emp.bank_account || '',
       bank_ifsc: emp.bank_ifsc || '',
-      pan_number: emp.pan_number || '',
+      bank_account_name: emp.bank_account_name || '',
       site_id: emp.site_id ? String(emp.site_id) : '',
       monthly_base_salary: String(emp.monthly_base_salary ?? 0),
       standard_shift_hours: String(emp.standard_shift_hours ?? 8),
@@ -147,8 +147,8 @@ export default function Employees() {
     if (account && !/^[0-9]{9,18}$/.test(account)) return 'Bank account number must be 9 to 18 digits.';
     const ifsc = f.bank_ifsc.trim().toUpperCase();
     if (ifsc && !IFSC_RE.test(ifsc)) return 'IFSC code must be 11 characters, for example SBIN0001234.';
-    const pan = f.pan_number.trim().toUpperCase();
-    if (pan && !PAN_RE.test(pan)) return 'PAN number must be 10 characters, for example ABCDE1234F.';
+    const bankName = f.bank_account_name.trim();
+    if (bankName && !BANK_NAME_RE.test(bankName)) return 'Full name can use letters, spaces, dot and hyphen only.';
     return null;
   };
 
@@ -171,7 +171,7 @@ export default function Employees() {
           employee_code: form.employee_code.trim() || null,
           bank_account: form.bank_account.trim() || null,
           bank_ifsc: form.bank_ifsc.trim().toUpperCase() || null,
-          pan_number: form.pan_number.trim().toUpperCase() || null,
+          bank_account_name: form.bank_account_name.trim() || null,
           site_id: form.site_id ? Number(form.site_id) : null,
           monthly_base_salary: Number(form.monthly_base_salary),
           standard_shift_hours: Number(form.standard_shift_hours),
@@ -187,7 +187,7 @@ export default function Employees() {
           employee_code: form.employee_code.trim() || null,
           bank_account: form.bank_account.trim() || null,
           bank_ifsc: form.bank_ifsc.trim().toUpperCase() || null,
-          pan_number: form.pan_number.trim().toUpperCase() || null,
+          bank_account_name: form.bank_account_name.trim() || null,
           site_id: form.site_id ? Number(form.site_id) : null,
           monthly_base_salary: Number(form.monthly_base_salary),
           standard_shift_hours: Number(form.standard_shift_hours),
@@ -366,7 +366,7 @@ export default function Employees() {
                       <td className="mono text-right text-[#F0F5FF]">{fmtCurrency(emp.monthly_base_salary)}</td>
                       <td className="mono text-right text-[#A8BDD4]">{emp.standard_shift_hours} h</td>
                       <td>
-                        {emp.bank_account || emp.bank_ifsc || emp.pan_number ? (
+                        {emp.bank_account || emp.bank_ifsc || emp.bank_account_name ? (
                           <>
                             <Badge tone="lime">Added</Badge>
                             {emp.bank_account && (
@@ -477,7 +477,7 @@ export default function Employees() {
                     <span>
                       Bank{' '}
                       <span className="mono text-[#F0F5FF]">
-                        {emp.bank_account || emp.bank_ifsc || emp.pan_number ? 'Added' : 'Not added'}
+                        {emp.bank_account || emp.bank_ifsc || emp.bank_account_name ? 'Added' : 'Not added'}
                       </span>
                     </span>
                     <span className="ml-auto flex items-center gap-1">
@@ -695,17 +695,17 @@ export default function Employees() {
                 />
               </div>
 
-              <div>
-                <label className="label" htmlFor="emp-pan">
-                  PAN number
+              <div className="sm:col-span-2">
+                <label className="label" htmlFor="emp-bank-name">
+                  Full name
                 </label>
                 <input
-                  id="emp-pan"
-                  className="field mono uppercase"
-                  placeholder="e.g. ABCDE1234F"
-                  value={form.pan_number}
-                  onChange={(e) => setForm({ ...form, pan_number: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) })}
-                  maxLength={10}
+                  id="emp-bank-name"
+                  className="field"
+                  placeholder="Name as in bank account"
+                  value={form.bank_account_name}
+                  onChange={(e) => setForm({ ...form, bank_account_name: e.target.value.slice(0, 100) })}
+                  maxLength={100}
                 />
               </div>
 

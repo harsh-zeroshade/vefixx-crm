@@ -2,14 +2,14 @@ import { z } from 'zod';
 import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
 import { requireAuth } from '../../lib/api/auth.js';
-import { getActiveShift, punchInLateMinutes, punchOutOvertimeMinutes } from '../../lib/api/attendance-core.js';
+import { getActiveShift, punchInLateMinutes, punchOutOvertimeMinutes, officeHoursForSite } from '../../lib/api/attendance-core.js';
 import { getWorkingDaysInMonth, calculateHourlyRate, todayDateString } from '../../lib/api/salary.js';
 import { round } from '../../lib/api/geo.js';
 
 const bankDetailsSchema = z.object({
   bank_account: z.string().trim().max(30).optional().nullable(),
   bank_ifsc: z.string().trim().max(15).optional().nullable().transform((v) => (v ? v.toUpperCase() : v)),
-  pan_number: z.string().trim().max(15).optional().nullable().transform((v) => (v ? v.toUpperCase() : v)),
+  bank_account_name: z.string().trim().max(100).optional().nullable(),
 });
 
 export default async function handler(req, res) {
@@ -24,7 +24,7 @@ export default async function handler(req, res) {
       if (!parsed.success) return sendError(res, 400, 'VALIDATION_ERROR', { details: zodDetails(parsed.error) });
       const input = parsed.data;
       const updates = {};
-      for (const key of ['bank_account', 'bank_ifsc', 'pan_number']) {
+      for (const key of ['bank_account', 'bank_ifsc', 'bank_account_name']) {
         if (input[key] !== undefined) updates[key] = input[key] ? input[key] : null;
       }
       if (Object.keys(updates).length === 0) return sendError(res, 400, 'VALIDATION_ERROR', { message: 'No fields to update' });
@@ -32,7 +32,7 @@ export default async function handler(req, res) {
         .from('users')
         .update(updates)
         .eq('id', user.id)
-        .select('bank_account, bank_ifsc, pan_number')
+        .select('bank_account, bank_ifsc, bank_account_name')
         .maybeSingle();
       if (updateErr) throw updateErr;
       return res.status(200).json({
@@ -40,7 +40,7 @@ export default async function handler(req, res) {
         employee: {
           bank_account: updated?.bank_account ?? null,
           bank_ifsc: updated?.bank_ifsc ?? null,
-          pan_number: updated?.pan_number ?? null,
+          bank_account_name: updated?.bank_account_name ?? null,
         },
       });
     }
@@ -71,13 +71,13 @@ export default async function handler(req, res) {
     let overtimeMinutes = 0;
     for (const log of monthLogs || []) {
       const storedLate = Number(log.punch_in_late_minutes) || 0;
-      const late = storedLate > 0 ? storedLate : log.punch_in_time ? punchInLateMinutes(new Date(log.punch_in_time)) : 0;
+      const late = storedLate > 0 ? storedLate : log.punch_in_time ? punchInLateMinutes(new Date(log.punch_in_time), site) : 0;
       if (late > 0) {
         lateCount += 1;
         lateMinutes += late;
       }
       const storedOvertime = Number(log.punch_out_overtime_minutes) || 0;
-      const overtime = storedOvertime > 0 ? storedOvertime : log.punch_out_time ? punchOutOvertimeMinutes(new Date(log.punch_out_time)) : 0;
+      const overtime = storedOvertime > 0 ? storedOvertime : log.punch_out_time ? punchOutOvertimeMinutes(new Date(log.punch_out_time), site) : 0;
       if (overtime > 0) {
         overtimeCount += 1;
         overtimeMinutes += overtime;
@@ -95,7 +95,7 @@ export default async function handler(req, res) {
         designation: user.designation || null,
         bank_account: user.bank_account || null,
         bank_ifsc: user.bank_ifsc || null,
-        pan_number: user.pan_number || null,
+        bank_account_name: user.bank_account_name || null,
         monthly_base_salary: Number(user.monthly_base_salary) || 0,
         standard_shift_hours: shiftHours,
         site_id: user.site_id,
@@ -111,6 +111,7 @@ export default async function handler(req, res) {
             longitude: Number(site.longitude),
             allowed_radius_meters: Number(site.allowed_radius_meters),
             standard_shift_hours: Number(site.standard_shift_hours) || shiftHours,
+            ...officeHoursForSite(site),
           }
         : null,
       active_shift: active

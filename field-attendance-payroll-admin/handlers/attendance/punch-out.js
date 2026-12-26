@@ -91,7 +91,7 @@ export default async function handler(req, res) {
         punch_out_selfie_url: selfieUrl,
         punch_out_face_verified: true,
         punch_out_face_score: face.distance,
-        punch_out_overtime_minutes: punchOutOvertimeMinutes(now),
+        punch_out_overtime_minutes: punchOutOvertimeMinutes(now, site),
         break_hours: breakdown.break_hours,
         net_working_hours: breakdown.net_working_hours,
         hourly_rate: breakdown.hourly_rate,

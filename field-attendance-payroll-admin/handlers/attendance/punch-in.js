@@ -80,7 +80,7 @@ export default async function handler(req, res) {
         punch_in_selfie_url: selfieUrl,
         punch_in_face_verified: true,
         punch_in_face_score: face.distance,
-        punch_in_late_minutes: punchInLateMinutes(now),
+        punch_in_late_minutes: punchInLateMinutes(now, site),
         break_hours: 0,
       })
       .select('*')

@@ -5,7 +5,7 @@ import { resolveCompanyId } from '../../lib/api/company.js';
 import { enrichLogs, enrichAlerts } from '../../lib/api/enrich.js';
 import { calculateHaversineDistance, round } from '../../lib/api/geo.js';
 import { getWorkingDaysInMonth, calculateHourlyRate, todayDateString } from '../../lib/api/salary.js';
-import { isLunchBreak, istMinutesOfDay, PUNCH_IN_LATE_AFTER_MINUTES, PUNCH_OUT_OVERTIME_AFTER_MINUTES } from '../../lib/api/attendance-core.js';
+import { isLunchBreak, punchInLateMinutes, punchOutOvertimeMinutes } from '../../lib/api/attendance-core.js';
 
 export default async function handler(req, res) {
   if (applyCors(req, res)) return;
@@ -62,8 +62,14 @@ export default async function handler(req, res) {
     const activeStaff = employees.filter((u) => u.is_active !== false);
 
     // Today's accrued payroll = completed shifts today + live accrual for active shifts
-    const lateToday = todayLogs.filter((l) => l.punch_in_time && istMinutesOfDay(new Date(l.punch_in_time)) > PUNCH_IN_LATE_AFTER_MINUTES).length;
-    const overtimeToday = todayLogs.filter((l) => l.status === 'COMPLETED' && l.punch_out_time && istMinutesOfDay(new Date(l.punch_out_time)) > PUNCH_OUT_OVERTIME_AFTER_MINUTES).length;
+    const lateToday = todayLogs.filter((l) => {
+      if (Number(l.punch_in_late_minutes) > 0) return true;
+      return Boolean(l.punch_in_time) && punchInLateMinutes(new Date(l.punch_in_time), siteMap.get(l.site_id) || null) > 0;
+    }).length;
+    const overtimeToday = todayLogs.filter((l) => {
+      if (Number(l.punch_out_overtime_minutes) > 0) return true;
+      return l.status === 'COMPLETED' && Boolean(l.punch_out_time) && punchOutOvertimeMinutes(new Date(l.punch_out_time), siteMap.get(l.site_id) || null) > 0;
+    }).length;
     const completedToday = todayLogs.filter((l) => l.status === 'COMPLETED');
     const completedEarned = completedToday.reduce((sum, l) => sum + (Number(l.daily_earned_salary) || 0), 0);
     let liveAccrual = 0;

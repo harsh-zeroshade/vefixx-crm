@@ -45,7 +45,7 @@ export function publicUser(u) {
     employee_code: u.employee_code ?? null,
     bank_account: u.bank_account ?? null,
     bank_ifsc: u.bank_ifsc ?? null,
-    pan_number: u.pan_number ?? null,
+    bank_account_name: u.bank_account_name ?? null,
     site_id: u.site_id ?? null,
     monthly_base_salary: Number(u.monthly_base_salary) || 0,
     standard_shift_hours: Number(u.standard_shift_hours) || 8,
@@ -74,7 +74,7 @@ export async function getAuthUser(req) {
   }
   const { data: user, error } = await supabase
     .from('users')
-    .select('id, email, full_name, role, phone, employee_code, bank_account, bank_ifsc, pan_number, site_id, company_id, monthly_base_salary, standard_shift_hours, is_active, email_verified, parent_verified, face_descriptor, face_photo_url, face_enrolled_at, created_at')
+    .select('id, email, full_name, role, phone, employee_code, bank_account, bank_ifsc, bank_account_name, site_id, company_id, monthly_base_salary, standard_shift_hours, is_active, email_verified, parent_verified, face_descriptor, face_photo_url, face_enrolled_at, created_at')
     .eq('id', payload.sub)
     .maybeSingle();
   if (error) return { error: 'AUTH_LOOKUP_FAILED', status: 500, message: error.message };

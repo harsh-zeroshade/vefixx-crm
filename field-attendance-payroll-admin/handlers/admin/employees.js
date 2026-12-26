@@ -6,7 +6,7 @@ import { resolveCompanyId } from '../../lib/api/company.js';
 
 const bankAccountSchema = z.string().trim().max(30).optional().nullable();
 const bankIfscSchema = z.string().trim().max(15).optional().nullable().transform((v) => (v ? v.toUpperCase() : v));
-const panSchema = z.string().trim().max(15).optional().nullable().transform((v) => (v ? v.toUpperCase() : v));
+const bankNameSchema = z.string().trim().max(100).optional().nullable();
 
 const updateSchema = z.object({
   full_name: z.string().min(2).max(80).optional(),
@@ -14,7 +14,7 @@ const updateSchema = z.object({
   employee_code: z.string().max(24).optional().nullable(),
   bank_account: bankAccountSchema,
   bank_ifsc: bankIfscSchema,
-  pan_number: panSchema,
+  bank_account_name: bankNameSchema,
   site_id: z.coerce.number().int().positive().nullable().optional(),
   monthly_base_salary: z.coerce.number().min(0).max(10000000).optional(),
   standard_shift_hours: z.coerce.number().min(1).max(16).optional(),
@@ -67,7 +67,7 @@ export default async function handler(req, res) {
       if (!parsed.success) return sendError(res, 400, 'VALIDATION_ERROR', { details: zodDetails(parsed.error) });
       const input = parsed.data;
       const updates = {};
-      for (const key of ['full_name', 'phone', 'employee_code', 'bank_account', 'bank_ifsc', 'pan_number', 'site_id', 'monthly_base_salary', 'standard_shift_hours', 'is_active']) {
+      for (const key of ['full_name', 'phone', 'employee_code', 'bank_account', 'bank_ifsc', 'bank_account_name', 'site_id', 'monthly_base_salary', 'standard_shift_hours', 'is_active']) {
         if (input[key] !== undefined) updates[key] = input[key];
       }
       if (input.reset_face === true) {

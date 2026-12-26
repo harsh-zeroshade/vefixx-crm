@@ -19,16 +19,49 @@ export const WORKDAY_NUMBERS = [1, 2, 3, 4, 5, 6];
 const IST_OFFSET_MINUTES = 330;
 const MINUTES_PER_DAY = 24 * 60;
 
+// Default office hours per site (IST, 'HH:MM'). Each site can override these.
+export const DEFAULT_OFFICE_HOURS = {
+  shift_start_time: '10:00',
+  late_after_time: '10:20',
+  lunch_start_time: '13:45',
+  lunch_end_time: '14:30',
+  shift_end_time: '19:00',
+  overtime_after_time: '19:30',
+};
+const HHMM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Convert 'HH:MM' to minutes since midnight. Returns null when invalid. */
+export function parseHHMM(value) {
+  if (typeof value !== 'string' || !HHMM_RE.test(value.trim())) return null;
+  const [h, m] = value.trim().split(':').map(Number);
+  return h * 60 + m;
+}
+
+/** Office hours for a site, with defaults for missing values. */
+export function officeHoursForSite(site) {
+  const out = { ...DEFAULT_OFFICE_HOURS };
+  for (const key of Object.keys(DEFAULT_OFFICE_HOURS)) {
+    if (site && parseHHMM(site[key]) !== null) out[key] = site[key].trim();
+  }
+  return out;
+}
+
+function minutesFrom(site, key) {
+  const hhmm = officeHoursForSite(site)[key];
+  const minutes = parseHHMM(hhmm);
+  return minutes === null ? 0 : minutes;
+}
+
 /** Minutes since midnight in IST (UTC+5:30) for the given instant. */
 export function istMinutesOfDay(date = new Date()) {
   const utcMinutes = date.getUTCHours() * 60 + date.getUTCMinutes();
   return (utcMinutes + IST_OFFSET_MINUTES) % MINUTES_PER_DAY;
 }
 
-/** True when the instant falls inside the daily 1:30 PM – 2:15 PM IST lunch break. */
-export function isLunchBreak(date = new Date()) {
+/** True when the instant falls inside the site's daily lunch break (default 1:45 PM – 2:30 PM IST). */
+export function isLunchBreak(date = new Date(), site = null) {
   const minutes = istMinutesOfDay(date);
-  return minutes >= LUNCH_START_MINUTES && minutes < LUNCH_END_MINUTES;
+  return minutes >= minutesFrom(site, 'lunch_start_time') && minutes < minutesFrom(site, 'lunch_end_time');
 }
 
 export const OUTSIDE_ALERT_THROTTLE_MINUTES = 5;
@@ -50,7 +83,7 @@ export async function maybeLogOutsideAlert({
   at = new Date(),
   throttleMinutes = OUTSIDE_ALERT_THROTTLE_MINUTES,
 }) {
-  if (isLunchBreak(at)) return { logged: false, reason: 'LUNCH_BREAK' };
+  if (isLunchBreak(at, site)) return { logged: false, reason: 'LUNCH_BREAK' };
   try {
     const since = new Date(at.getTime() - throttleMinutes * 60_000).toISOString();
     const { data: recent, error: recentErr } = await supabase
@@ -80,16 +113,16 @@ export async function maybeLogOutsideAlert({
   }
 }
 
-/** Minutes late for a punch-in (0 if on time). Uses IST. */
-export function punchInLateMinutes(date = new Date()) {
+/** Minutes late for a punch-in (0 if on time). Uses the site's late-after time, or 10:20 AM IST. */
+export function punchInLateMinutes(date = new Date(), site = null) {
   const minutes = istMinutesOfDay(date);
-  return Math.max(0, minutes - PUNCH_IN_LATE_AFTER_MINUTES);
+  return Math.max(0, minutes - minutesFrom(site, 'late_after_time'));
 }
 
-/** Minutes of overtime for a punch-out (0 if within margin). Uses IST. */
-export function punchOutOvertimeMinutes(date = new Date()) {
+/** Minutes of overtime for a punch-out (0 if within margin). Uses the site's overtime-after time, or 7:30 PM IST. */
+export function punchOutOvertimeMinutes(date = new Date(), site = null) {
   const minutes = istMinutesOfDay(date);
-  return Math.max(0, minutes - PUNCH_OUT_OVERTIME_AFTER_MINUTES);
+  return Math.max(0, minutes - minutesFrom(site, 'overtime_after_time'));
 }
 
 export function parseBool(value) {

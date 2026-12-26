@@ -41,7 +41,7 @@ employeeRouter.get(
         phone: user.phone,
         bank_account: (user as any).bank_account ?? null,
         bank_ifsc: (user as any).bank_ifsc ?? null,
-        pan_number: (user as any).pan_number ?? null,
+        bank_account_name: (user as any).bank_account_name ?? null,
       },
       site: site
         ? {
@@ -96,8 +96,8 @@ employeeRouter.put(
     };
     const bankAccount = pickText(body.bank_account);
     const bankIfsc = pickText(body.bank_ifsc, true);
-    const panNumber = pickText(body.pan_number, true);
-    if (bankAccount === undefined && bankIfsc === undefined && panNumber === undefined) {
+    const bankAccountName = pickText(body.bank_account_name);
+    if (bankAccount === undefined && bankIfsc === undefined && bankAccountName === undefined) {
       res.status(400).json({ error: 'VALIDATION_ERROR', message: 'No fields to update' });
       return;
     }
@@ -109,17 +109,17 @@ employeeRouter.put(
       res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Enter a valid IFSC code' });
       return;
     }
-    if (typeof panNumber === 'string' && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(panNumber)) {
-      res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Enter a valid PAN number' });
+    if (typeof bankAccountName === 'string' && !/^[A-Za-z][A-Za-z .'-]{1,99}$/.test(bankAccountName)) {
+      res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Enter a valid full name' });
       return;
     }
     const updated = await query(
       `UPDATE users SET
         bank_account = COALESCE($1, bank_account),
         bank_ifsc = COALESCE($2, bank_ifsc),
-        pan_number = COALESCE($3, pan_number)
-       WHERE id = $4 RETURNING bank_account, bank_ifsc, pan_number`,
-      [bankAccount ?? null, bankIfsc ?? null, panNumber ?? null, userId]
+        bank_account_name = COALESCE($3, bank_account_name)
+       WHERE id = $4 RETURNING bank_account, bank_ifsc, bank_account_name`,
+      [bankAccount ?? null, bankIfsc ?? null, bankAccountName ?? null, userId]
     );
     const row = updated.rows[0] ?? {};
     res.json({
@@ -127,7 +127,7 @@ employeeRouter.put(
       employee: {
         bank_account: row.bank_account ?? null,
         bank_ifsc: row.bank_ifsc ?? null,
-        pan_number: row.pan_number ?? null,
+        bank_account_name: row.bank_account_name ?? null,
       },
     });
   })

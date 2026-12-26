@@ -17,6 +17,12 @@ const siteSchema = z.object({
   longitude: z.coerce.number().min(-180).max(180),
   allowed_radius_meters: z.coerce.number().int().min(config.minRadiusMeters).max(config.maxRadiusMeters),
   standard_shift_hours: z.coerce.number().min(1).max(16).optional(),
+  shift_start_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+  late_after_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+  lunch_start_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+  lunch_end_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+  shift_end_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+  overtime_after_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
   employee_ids: z.array(z.coerce.number().int().positive()).optional(),
 });
 
@@ -272,8 +278,13 @@ adminRouter.post(
     }
     const input = parsed.data;
     const inserted = await query(
-      `INSERT INTO geofence_sites (name, address, latitude, longitude, allowed_radius_meters, standard_shift_hours, created_by) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
-      [input.name.trim(), input.address ?? null, input.latitude, input.longitude, input.allowed_radius_meters, input.standard_shift_hours ?? 8, req.user!.id]
+      `INSERT INTO geofence_sites (name, address, latitude, longitude, allowed_radius_meters, standard_shift_hours, created_by,
+         shift_start_time, late_after_time, lunch_start_time, lunch_end_time, shift_end_time, overtime_after_time)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,COALESCE($8,'10:00'),COALESCE($9,'10:20'),COALESCE($10,'13:45'),COALESCE($11,'14:30'),COALESCE($12,'19:00'),COALESCE($13,'19:30')) RETURNING *`,
+      [
+        input.name.trim(), input.address ?? null, input.latitude, input.longitude, input.allowed_radius_meters, input.standard_shift_hours ?? 8, req.user!.id,
+        input.shift_start_time ?? null, input.late_after_time ?? null, input.lunch_start_time ?? null, input.lunch_end_time ?? null, input.shift_end_time ?? null, input.overtime_after_time ?? null,
+      ]
     );
     const site = inserted.rows[0];
     if (input.employee_ids) await syncAssignments(site.id, input.employee_ids);
@@ -298,9 +309,14 @@ adminRouter.put(
     const input = parsed.data;
     const updated = await query(
       `UPDATE geofence_sites SET name = COALESCE($1, name), address = COALESCE($2, address), latitude = COALESCE($3, latitude),
-         longitude = COALESCE($4, longitude), allowed_radius_meters = COALESCE($5, allowed_radius_meters), standard_shift_hours = COALESCE($6, standard_shift_hours)
+         longitude = COALESCE($4, longitude), allowed_radius_meters = COALESCE($5, allowed_radius_meters), standard_shift_hours = COALESCE($6, standard_shift_hours),
+         shift_start_time = COALESCE($8, shift_start_time), late_after_time = COALESCE($9, late_after_time), lunch_start_time = COALESCE($10, lunch_start_time),
+         lunch_end_time = COALESCE($11, lunch_end_time), shift_end_time = COALESCE($12, shift_end_time), overtime_after_time = COALESCE($13, overtime_after_time)
        WHERE id = $7 RETURNING *`,
-      [input.name?.trim() ?? null, input.address ?? null, input.latitude ?? null, input.longitude ?? null, input.allowed_radius_meters ?? null, input.standard_shift_hours ?? null, id]
+      [
+        input.name?.trim() ?? null, input.address ?? null, input.latitude ?? null, input.longitude ?? null, input.allowed_radius_meters ?? null, input.standard_shift_hours ?? null, id,
+        input.shift_start_time ?? null, input.late_after_time ?? null, input.lunch_start_time ?? null, input.lunch_end_time ?? null, input.shift_end_time ?? null, input.overtime_after_time ?? null,
+      ]
     );
     if (!updated.rows.length) {
       res.status(404).json({ error: 'SITE_NOT_FOUND', message: 'Site not found' });
@@ -330,7 +346,7 @@ adminRouter.get(
   '/employees',
   asyncHandler(async (_req, res) => {
     const [usersRes, sitesRes, activeRes] = await Promise.all([
-      query('SELECT id, email, full_name, role, phone, employee_code, bank_account, bank_ifsc, pan_number, site_id, monthly_base_salary, standard_shift_hours, is_active, created_at FROM users WHERE role = \'EMPLOYEE\' ORDER BY full_name ASC'),
+      query('SELECT id, email, full_name, role, phone, employee_code, bank_account, bank_ifsc, bank_account_name, site_id, monthly_base_salary, standard_shift_hours, is_active, created_at FROM users WHERE role = \'EMPLOYEE\' ORDER BY full_name ASC'),
       query('SELECT id, name FROM geofence_sites'),
       query('SELECT id, user_id, punch_in_time FROM attendance_logs WHERE status = \'PUNCHED_IN\''),
     ]);
@@ -488,7 +504,7 @@ adminRouter.put(
       res.status(400).json({ error: 'VALIDATION_ERROR', message: 'A valid employee id is required' });
       return;
     }
-    const { full_name, phone, employee_code, bank_account, bank_ifsc, pan_number, site_id, monthly_base_salary, standard_shift_hours, is_active } = req.body as Record<string, unknown>;
+    const { full_name, phone, employee_code, bank_account, bank_ifsc, bank_account_name, site_id, monthly_base_salary, standard_shift_hours, is_active } = req.body as Record<string, unknown>;
     const updated = await query(
       `UPDATE users SET
         full_name = COALESCE($1, full_name),
@@ -500,8 +516,8 @@ adminRouter.put(
         is_active = COALESCE($7, is_active),
         bank_account = COALESCE($9, bank_account),
         bank_ifsc = COALESCE($10, bank_ifsc),
-        pan_number = COALESCE($11, pan_number)
-       WHERE id = $8 AND role = 'EMPLOYEE' RETURNING id, email, full_name, role, phone, employee_code, bank_account, bank_ifsc, pan_number, site_id, monthly_base_salary, standard_shift_hours, is_active, created_at`,
+        bank_account_name = COALESCE($11, bank_account_name)
+       WHERE id = $8 AND role = 'EMPLOYEE' RETURNING id, email, full_name, role, phone, employee_code, bank_account, bank_ifsc, bank_account_name, site_id, monthly_base_salary, standard_shift_hours, is_active, created_at`,
       [
         full_name ?? null,
         phone ?? null,
@@ -513,7 +529,7 @@ adminRouter.put(
         id,
         typeof bank_account === 'string' && bank_account.trim() ? bank_account.trim() : null,
         typeof bank_ifsc === 'string' && bank_ifsc.trim() ? bank_ifsc.trim().toUpperCase() : null,
-        typeof pan_number === 'string' && pan_number.trim() ? pan_number.trim().toUpperCase() : null,
+        typeof bank_account_name === 'string' && bank_account_name.trim() ? bank_account_name.trim() : null,
       ]
     );
     if (!updated.rows.length) {
