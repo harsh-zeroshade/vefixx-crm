@@ -219,7 +219,7 @@ export default function Header() {
                     </span>
                     <b>360°</b>
                     <span className="cghd-ft">
-                      One partner for IT, security, fire, networking, ELV, automation and ongoing
+                      One partner for IT, security, websites, apps, networking, ELV, automation and ongoing
                       support.
                     </span>
                   </a>

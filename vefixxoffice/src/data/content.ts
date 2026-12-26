@@ -42,13 +42,13 @@ export const SERVICES: Service[] = [
     img: '/images/svc-cctv.jpg',
   },
   {
-    id: 'fire',
-    name: 'Fire & Safety',
-    blurb: 'Fire detection, alarm systems, safety infrastructure, installation and AMC support.',
-    desc: 'Fire detection, alarm systems, safety infrastructure, installation and AMC support.',
-    chips: ['Detection', 'Alarm systems', 'Safety infrastructure', 'Installation', 'AMC'],
-    layer: 'FIRE',
-    img: '/images/svc-fire.jpg',
+    id: 'itservices',
+    name: 'IT Services',
+    blurb: 'Websites, mobile apps, custom software and CMS development.',
+    desc: 'Websites, mobile apps, custom software and CMS development for your business.',
+    chips: ['Websites', 'Apps', 'Software', 'CMS'],
+    layer: 'IT SVC',
+    img: '/images/svc-infra.jpg',
   },
   {
     id: 'automation',
@@ -109,7 +109,7 @@ export const PILLARS = [
     code: 'ELV',
     name: 'Security & Communication',
     sector: 'Extra low voltage',
-    title: 'CCTV, fire, access control and the systems that watch over the site',
+    title: 'CCTV, access control and the systems that watch over the site',
     img: '/images/svc-cctv.jpg',
   },
   {
@@ -175,7 +175,7 @@ export const ABOUT = {
   approach:
     'Our approach is simple: understand the requirement, execute professionally and remain available when the system needs us.',
   hindi:
-    'Aapko alag-alag vendors manage karne ki zarurat nahi — Vefixx ek hi place par IT, security, fire, networking, ELV, automation aur ongoing support provide karta hai.',
+    'Aapko alag-alag vendors manage karne ki zarurat nahi — Vefixx ek hi place par IT, security, websites, apps, networking, ELV, automation aur ongoing support provide karta hai.',
 }
 
 export const CONTACT = {
@@ -184,7 +184,7 @@ export const CONTACT = {
   channels: [
     {
       title: 'Sales & Projects',
-      body: 'For new projects, quotations, CCTV, fire, networking, automation and IT requirements.',
+      body: 'For new projects, quotations, CCTV, websites, apps, software, networking, automation and IT requirements.',
       value: 'info@vefixx.com',
       href: 'mailto:info@vefixx.com',
     },
