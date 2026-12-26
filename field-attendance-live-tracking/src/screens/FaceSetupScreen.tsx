@@ -88,7 +88,7 @@ export default function FaceSetupScreen() {
           Camera Access Required
         </Text>
         <Text style={{ fontSize: font.base, color: colors.textMuted, textAlign: 'center', lineHeight: 22, marginBottom: 28 }}>
-          SERA needs one live selfie to register your face. Every punch-in and punch-out selfie must match this face.
+          Vefixx needs one live selfie to register your face. Every punch-in and punch-out selfie must match this face.
         </Text>
         {permission.canAskAgain ? (
           <Button label="Allow Camera Access" variant="primary" size="lg" icon="camera-outline" fullWidth onPress={requestPermission} />

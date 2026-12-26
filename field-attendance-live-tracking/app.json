@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "SERA",
+    "name": "Vefixx",
     "slug": "vefixx",
     "version": "1.0.5",
     "runtimeVersion": "1.0.0",
@@ -13,10 +13,10 @@
       "bundleIdentifier": "in.vefixx.attendance",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSCameraUsageDescription": "SERA by Vefixx uses the front camera to capture a live selfie when you clock in or out. Gallery photos are never accepted.",
-        "NSLocationWhenInUseUsageDescription": "SERA by Vefixx uses your precise location to confirm you are inside your assigned site zone before you clock in or out.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "While you are clocked in, SERA by Vefixx shares your live location with your supervisor every 30 seconds, even when the app is in the background.",
-        "NSLocationAlwaysUsageDescription": "While you are clocked in, SERA by Vefixx shares your live location with your supervisor every 30 seconds.",
+        "NSCameraUsageDescription": "Vefixx uses the front camera to capture a live selfie when you clock in or out. Gallery photos are never accepted.",
+        "NSLocationWhenInUseUsageDescription": "Vefixx uses your precise location to confirm you are inside your assigned site zone before you clock in or out.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "While you are clocked in, Vefixx shares your live location with your supervisor every 30 seconds, even when the app is in the background.",
+        "NSLocationAlwaysUsageDescription": "While you are clocked in, Vefixx shares your live location with your supervisor every 30 seconds.",
         "UIBackgroundModes": [
           "location",
           "fetch"
@@ -49,8 +49,8 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "SERA by Vefixx uses your precise location to confirm you are inside your assigned site zone before you clock in.",
-          "locationAlwaysAndWhenInUsePermission": "While you are clocked in, SERA by Vefixx shares your live location with your supervisor every 30 seconds, even in the background.",
+          "locationWhenInUsePermission": "Vefixx uses your precise location to confirm you are inside your assigned site zone before you clock in.",
+          "locationAlwaysAndWhenInUsePermission": "While you are clocked in, Vefixx shares your live location with your supervisor every 30 seconds, even in the background.",
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true,
           "isIosBackgroundLocationEnabled": true
@@ -59,7 +59,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "SERA by Vefixx uses the front camera to capture a live selfie when you clock in or out.",
+          "cameraPermission": "Vefixx uses the front camera to capture a live selfie when you clock in or out.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": false
         }

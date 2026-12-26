@@ -6,8 +6,8 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: '1. About this policy',
     body: [
-      'SERA by Vefixx is a field workforce platform for attendance, geofenced selfie punch-in and punch-out, live location tracking, payroll, leave management, projects and daily tasks. This policy explains what data SERA collects and how it is used.',
-      'Your company administrator controls the company account. SERA processes company data only to provide the service to that company.',
+      'Vefixx is a field workforce platform for attendance, geofenced selfie punch-in and punch-out, live location tracking, payroll, leave management, projects and daily tasks. This policy explains what data Vefixx collects and how it is used.',
+      'Your company administrator controls the company account. Vefixx processes company data only to provide the service to that company.',
     ],
   },
   {
@@ -74,7 +74,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: '11. Contact',
     body: [
-      'For privacy questions, use the demo or support form on the SERA website. We reply within one working day.',
+      'For privacy questions, use the demo or support form on the Vefixx website. We reply within one working day.',
     ],
   },
 ];

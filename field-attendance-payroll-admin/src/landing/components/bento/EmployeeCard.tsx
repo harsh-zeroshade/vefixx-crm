@@ -105,7 +105,7 @@ export default function EmployeeCard() {
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1.5">
                       <Logo className="h-5 w-auto" />
-                      <span className="font-display text-xs font-bold tracking-tight">SERA ID</span>
+                      <span className="font-display text-xs font-bold tracking-tight">VEFIXX ID</span>
                     </span>
                     {emp.verified && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-volt/15 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-volt">

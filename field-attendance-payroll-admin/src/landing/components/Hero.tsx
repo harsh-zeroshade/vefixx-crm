@@ -165,7 +165,7 @@ export default function Hero() {
             className="mb-5 inline-flex items-center gap-2.5 rounded-full glass px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-white/70 sm:text-[11px]"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-volt shadow-[0_0_12px_#22e6ff]" />
-            SERA by Vefixx
+            Vefixx
           </motion.div>
 
           <Kinetic
@@ -183,7 +183,7 @@ export default function Hero() {
             transition={{ duration: 1, delay: 0.75, ease: EASE_OUT }}
             className="mt-5 max-w-2xl text-sm leading-relaxed text-white/60 sm:mt-6 sm:text-lg"
           >
-            SERA by Vefixx unites attendance, payroll, work logs, projects, people, geofence sites and alerts
+            Vefixx unites attendance, payroll, work logs, projects, people, geofence sites and alerts
             into one live network — built for Indian field teams, so every hour worked turns into accurate pay in rupees.
           </motion.p>
 

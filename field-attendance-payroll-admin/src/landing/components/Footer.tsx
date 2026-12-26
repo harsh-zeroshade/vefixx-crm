@@ -18,11 +18,11 @@ export default function Footer() {
 
           {/* Brand */}
           <div className="md:col-span-5">
-            <a href="#top" className="flex items-center gap-2.5" aria-label="SERA by Vefixx home">
+            <a href="#top" className="flex items-center gap-2.5" aria-label="Vefixx home">
               <Logo />
             </a>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/55">
-              SERA by Vefixx — geofenced attendance, automated payroll
+              Vefixx — geofenced attendance, automated payroll
               with PF/ESI, live GPS tracking and leave management on one network.
             </p>
             <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/8 bg-white/[0.03] px-3 py-1.5 font-mono text-[11px] text-white/60">
@@ -87,7 +87,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/8 pt-6 text-xs text-white/40 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} SERA by Vefixx. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Vefixx. All rights reserved.</p>
           <p className="font-mono uppercase tracking-[0.2em]">Field Attendance · Live Tracking · Payroll</p>
         </div>
       </div>

@@ -241,10 +241,10 @@ export default function HomeScreen({ navigation }: Props) {
         {/* ── Top bar ── */}
         <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
           <Image
-            source={require('../../assets/sera-logo.png')}
+            source={require('../../assets/vefixx-logo.png')}
             style={{ width: 96, height: 34 }}
             resizeMode="contain"
-            accessibilityLabel="SERA by Vefixx"
+            accessibilityLabel="Vefixx"
           />
           <View
             style={{
@@ -399,7 +399,7 @@ export default function HomeScreen({ navigation }: Props) {
               </Text>
             </View>
             <Text style={{ fontSize: font.sm, color: colors.warningText, lineHeight: 20 }}>
-              SERA needs your location to verify you are on-site before clocking in or out.
+              Vefixx needs your location to verify you are on-site before clocking in or out.
             </Text>
             <Button label="Allow Location Access" variant="warning" size="sm" icon="location-outline" onPress={refreshPermissions} />
           </Card>

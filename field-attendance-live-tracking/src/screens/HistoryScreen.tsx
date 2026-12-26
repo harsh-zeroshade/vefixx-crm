@@ -610,7 +610,7 @@ export default function HistoryScreen() {
                   }}
                 >
                   <Text style={{ fontSize: font.xs, fontWeight: '700', color: colors.primary, letterSpacing: 0.8 }}>
-                    SERA · BY VEFIXX
+                    VEFIXX
                   </Text>
                   <Text style={{ fontSize: font.lg, fontWeight: '800', color: colors.text, marginTop: 2 }}>
                     {slip.employeeName}

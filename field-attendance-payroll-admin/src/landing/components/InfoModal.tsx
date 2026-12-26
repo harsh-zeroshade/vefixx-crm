@@ -57,7 +57,7 @@ export default function InfoModal() {
 
             {content ? (
               <>
-                <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-volt">SERA · by Vefixx</div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-volt">Vefixx</div>
                 <h3 className="mt-2 font-display text-2xl font-bold sm:text-3xl">{content.title}</h3>
                 <div className="mt-5 space-y-4 text-sm leading-relaxed text-white/70">
                   {content.body.split('\n\n').map((para, i) => (

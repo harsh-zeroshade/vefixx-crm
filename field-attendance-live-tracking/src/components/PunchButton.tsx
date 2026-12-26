@@ -12,7 +12,7 @@ interface PunchButtonProps {
   onPress: () => void;
 }
 
-/** Big clock button styled after the SERA reference design. */
+/** Big clock button styled after the Vefixx reference design. */
 export default function PunchButton({ mode, enabled, loading = false, reason, onPress }: PunchButtonProps) {
   const { colors, radius, font } = useTheme();
   const isIn = mode === 'in';

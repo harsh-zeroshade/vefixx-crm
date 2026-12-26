@@ -52,7 +52,7 @@ export default function App() {
     return (
       <Boot>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <BrandLoader label="Starting SERA…" />
+          <BrandLoader label="Starting Vefixx…" />
         </View>
       </Boot>
     );

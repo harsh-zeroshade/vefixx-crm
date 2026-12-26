@@ -125,14 +125,14 @@ export default function DemoModal() {
                   onClick={closeDemo}
                   className="btn-volt mt-7 rounded-full px-6 py-3 text-sm font-semibold"
                 >
-                  Back to SERA
+                  Back to Vefixx
                 </button>
               </div>
             ) : (
               <>
                 <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-volt">Request a demo</div>
                 <h3 id="demo-title" className="mt-2 font-display text-2xl font-bold sm:text-3xl">
-                  See SERA on your sites
+                  See Vefixx on your sites
                 </h3>
                 <p className="mt-2 text-sm text-white/60">
                   A 30-minute walkthrough with your own shifts, sites and payroll rules.

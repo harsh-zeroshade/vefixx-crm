@@ -37,7 +37,7 @@ function DownloadSection() {
         </h2>
 
         <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/55">
-          The SERA employee app by Vefixx handles geofenced selfie clock-in, live GPS pings to your admin console,
+          The Vefixx employee app by Vefixx handles geofenced selfie clock-in, live GPS pings to your admin console,
           daily tasks you add or receive, monthly salary slips in rupees and leave requests — made for Indian field teams.
         </p>
 
@@ -46,7 +46,7 @@ function DownloadSection() {
           {/* Android APK */}
           <a
             href="https://github.com/harsh-zeroshade/vefixx-crm/releases/download/v1.0.0/vefixx-employee.apk"
-            download="SERA-Employee.apk"
+            download="Vefixx-Employee.apk"
             className="inline-flex w-full max-w-xs items-center justify-center gap-3 rounded-2xl px-5 py-4 text-white transition glass hover:border-white/20 sm:w-auto sm:max-w-none sm:px-6"
           >
             <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none">
@@ -55,7 +55,7 @@ function DownloadSection() {
             </svg>
             <div className="text-left">
               <div className="text-[11px] font-medium text-white/50">Download for</div>
-              <div className="text-base font-semibold">SERA Android APK</div>
+              <div className="text-base font-semibold">Vefixx Android APK</div>
             </div>
           </a>
 

@@ -111,7 +111,7 @@ const lightColors: Theme['colors'] = {
   shimmer: '#E8EDF2',
 };
 
-// SERA reference design palette (#070b14 dark blue, #4388ff blue, #2fd97f green).
+// Vefixx reference design palette (#070b14 dark blue, #4388ff blue, #2fd97f green).
 const darkColors: Theme['colors'] = {
   background: '#070B14',
   surface: '#0D1729',

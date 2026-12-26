@@ -500,7 +500,7 @@ export default function ProfileScreen() {
         </Card>
 
         <Text style={{ fontSize: font.xs, color: colors.textFaint, textAlign: 'center' }}>
-          SERA by Vefixx
+          Vefixx
         </Text>
       </ScrollView>
 

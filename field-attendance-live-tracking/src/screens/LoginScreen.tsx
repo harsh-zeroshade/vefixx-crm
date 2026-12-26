@@ -212,7 +212,7 @@ export default function LoginScreen() {
           >
             <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.success }} />
             <Text style={{ fontFamily: MONO_FONT, fontSize: 9, letterSpacing: 0.8, color: '#A5B3C8' }}>
-              SERA NODE · LIVE
+              VEFIXX · LIVE
             </Text>
           </View>
         </View>
@@ -221,10 +221,10 @@ export default function LoginScreen() {
           {/* ── Brand ── */}
           <View style={{ alignItems: 'center', marginBottom: 28 }}>
             <Image
-              source={require('../../assets/sera-logo.png')}
+              source={require('../../assets/vefixx-logo.png')}
               style={{ width: 210, height: 80 }}
               resizeMode="contain"
-              accessibilityLabel="SERA by Vefixx"
+              accessibilityLabel="Vefixx"
             />
           </View>
 
@@ -465,7 +465,7 @@ export default function LoginScreen() {
                 />
 
                 <Text style={{ fontFamily: MONO_FONT, fontSize: 8, letterSpacing: 0.6, color: colors.textFaint, textAlign: 'center', marginTop: 2 }}>
-                  SERA by Vefixx · Secure workforce operations
+                  Vefixx · Secure workforce operations
                 </Text>
               </>
             )}
@@ -568,7 +568,7 @@ export default function LoginScreen() {
           )}
 
           <Text style={{ fontSize: font.xs, color: colors.textFaint, textAlign: 'center', marginTop: 28 }}>
-            SERA by Vefixx
+            Vefixx
           </Text>
         </View>
       </ScrollView>

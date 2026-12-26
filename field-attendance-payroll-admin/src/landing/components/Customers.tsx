@@ -15,7 +15,7 @@ export default function Customers() {
           kicker="Customers"
           title="Teams that stopped chasing timesheets"
           highlight={['stopped']}
-          description="Operations leaders across construction, utilities and facility management run their field workforce on SERA by Vefixx — from Pune to Chennai."
+          description="Operations leaders across construction, utilities and facility management run their field workforce on Vefixx — from Pune to Chennai."
         />
 
         <div ref={ref} className="mt-12 grid gap-4 lg:grid-cols-3">

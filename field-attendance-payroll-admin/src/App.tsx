@@ -34,7 +34,7 @@ function GlobalLoader() {
         background: '#060D1A', zIndex: 9999,
       }}
     >
-      <img src="/images/sera-logo.png" alt="SERA by Vefixx" style={{ height: 72, width: 'auto', objectFit: 'contain' }} />
+      <img src="/images/vefixx-logo.png" alt="Vefixx" style={{ height: 72, width: 'auto', objectFit: 'contain' }} />
     </div>
   );
 }

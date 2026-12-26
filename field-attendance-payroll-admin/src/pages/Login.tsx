@@ -42,7 +42,7 @@ export default function Login() {
     try {
       const u = await login(email.trim(), password);
       if (u.role !== 'ADMIN') {
-        setError('Employee account — use the SERA mobile app to punch in.');
+        setError('Employee account — use the Vefixx mobile app to punch in.');
         return;
       }
       navigate(from, { replace: true });
@@ -90,7 +90,7 @@ export default function Login() {
       const u = await login(verifyEmail, password);
       if (u.role !== 'ADMIN') {
         setVerifyEmail(null);
-        setError('Employee account — use the SERA mobile app to punch in.');
+        setError('Employee account — use the Vefixx mobile app to punch in.');
         return;
       }
       navigate(from, { replace: true });
@@ -212,7 +212,7 @@ export default function Login() {
           </h1>
 
           <p style={{ marginTop: 16, fontSize: 14, lineHeight: 1.7, color: '#8AA3C0', maxWidth: 400 }}>
-            SERA by Vefixx turns field attendance into hard evidence — geofenced selfie punch-ins, live GPS tracking and payroll that calculates itself.
+            Vefixx turns field attendance into hard evidence — geofenced selfie punch-ins, live GPS tracking and payroll that calculates itself.
           </p>
 
           {/* Feature bullets */}
@@ -437,7 +437,7 @@ export default function Login() {
           {/* Register + footer */}
           <div style={{ marginTop: 20, textAlign: 'center' }}>
             <p style={{ fontSize: 12, color: '#546A85' }}>
-              New to SERA?{' '}
+              New to Vefixx?{' '}
               <a href="/register" style={{ color: '#3B82F6', fontWeight: 600 }}>
                 Register your company →
               </a>

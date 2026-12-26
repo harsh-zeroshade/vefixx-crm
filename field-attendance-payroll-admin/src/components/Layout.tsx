@@ -63,8 +63,8 @@ export function Logo({ collapsed = false }: { collapsed?: boolean }) {
     <div className="flex items-center gap-3 overflow-hidden">
       {/* Icon — always visible */}
       <img
-        src="/images/sera-icon.png"
-        alt="SERA"
+        src="/images/vefixx-icon.png"
+        alt="Vefixx"
         className="shrink-0 object-contain"
         style={{ height: 36, width: 36, flexShrink: 0 }}
       />
@@ -74,8 +74,8 @@ export function Logo({ collapsed = false }: { collapsed?: boolean }) {
         style={{ opacity: collapsed ? 0 : 1, width: collapsed ? 0 : 'auto', transition: 'opacity 0.3s ease, width 0.3s ease' }}
       >
         <img
-          src="/images/sera-logo.png"
-          alt="SERA by Vefixx"
+          src="/images/vefixx-logo.png"
+          alt="Vefixx"
           className="object-contain"
           style={{ height: 30, width: 'auto', maxWidth: 160 }}
         />
@@ -391,7 +391,7 @@ export default function Layout() {
             {/* Breadcrumb */}
             <div className="hidden items-center gap-1.5 sm:flex" style={{ color: '#546A85', fontSize: 12 }}>
               <Zap className="h-3 w-3" style={{ color: '#3B82F6' }} />
-              <span className="font-semibold uppercase tracking-[0.16em]">SERA</span>
+              <span className="font-semibold uppercase tracking-[0.16em]">Vefixx</span>
               <span style={{ color: '#1A2D48' }}>/</span>
               <span className="font-medium" style={{ color: '#C8D8EC' }}>{pageLabel}</span>
             </div>

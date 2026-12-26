@@ -74,11 +74,11 @@ export function buildSalarySlipHtml(data: SalarySlipData): string {
     `<td style="padding:10px 0;color:#0A1628;font-size:13px;font-weight:600;text-align:right;border-bottom:1px solid #E2E8F0">${escapeHtml(value)}</td></tr>`;
   return `<!doctype html>
 <html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>SERA Salary Slip - ${escapeHtml(data.monthLabel)}</title></head>
+<title>Vefixx Salary Slip - ${escapeHtml(data.monthLabel)}</title></head>
 <body style="margin:0;padding:28px;background:#F0F4F8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif">
   <div style="max-width:640px;margin:0 auto;background:#FFFFFF;border-radius:18px;overflow:hidden;border:1px solid #E2E8F0">
     <div style="background:#1A56DB;padding:24px 26px;color:#FFFFFF">
-      <div style="font-size:24px;font-weight:800;letter-spacing:0.6px">SERA</div>
+      <div style="font-size:24px;font-weight:800;letter-spacing:0.6px">Vefixx</div>
       <div style="font-size:12px;opacity:0.85;margin-top:2px">by Vefixx</div>
       <div style="font-size:16px;font-weight:700;margin-top:14px">Salary Slip — ${escapeHtml(data.monthLabel)}</div>
     </div>
@@ -97,7 +97,7 @@ export function buildSalarySlipHtml(data: SalarySlipData): string {
         <div style="font-size:13px;font-weight:700;color:#1241B0;text-transform:uppercase;letter-spacing:0.6px">Net salary earned</div>
         <div style="font-size:24px;font-weight:800;color:#1241B0">${formatCurrency(data.earnedSalary)}</div>
       </div>
-      <p style="margin:18px 0 0;font-size:11px;line-height:1.6;color:#8898AA">Generated on ${escapeHtml(data.generatedAt)} by the SERA employee app. This slip shows salary earned from recorded shifts for the month. Contact your administrator for payroll queries.</p>
+      <p style="margin:18px 0 0;font-size:11px;line-height:1.6;color:#8898AA">Generated on ${escapeHtml(data.generatedAt)} by the Vefixx employee app. This slip shows salary earned from recorded shifts for the month. Contact your administrator for payroll queries.</p>
     </div>
   </div>
 </body></html>`;
@@ -106,7 +106,7 @@ export function buildSalarySlipHtml(data: SalarySlipData): string {
 /** Saves the slip as a PDF on phone and opens the share/save sheet. */
 export async function downloadSalarySlip(data: SalarySlipData): Promise<string> {
   const html = buildSalarySlipHtml(data);
-  const fileBase = `SERA-Salary-Slip-${data.monthKey}`;
+  const fileBase = `Vefixx-Salary-Slip-${data.monthKey}`;
 
   if (Platform.OS === 'web') {
     const win = window.open('', '_blank');

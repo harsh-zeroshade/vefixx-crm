@@ -37,7 +37,7 @@ export default function Navbar() {
             : 'border border-white/8 bg-white/[0.035] backdrop-blur-md'
         }`}
       >
-        <a href="#top" className="flex min-w-0 items-center gap-2 pl-1.5 sm:gap-2.5 sm:pl-2" aria-label="SERA by Vefixx home">
+        <a href="#top" className="flex min-w-0 items-center gap-2 pl-1.5 sm:gap-2.5 sm:pl-2" aria-label="Vefixx home">
           <Logo />
         </a>
 
@@ -59,7 +59,7 @@ export default function Navbar() {
             href="/login"
             className="btn-volt hidden items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold sm:inline-flex"
           >
-            Sign In to SERA
+            Sign In to Vefixx
             <ArrowUpRight className="h-4 w-4" />
           </a>
           <button

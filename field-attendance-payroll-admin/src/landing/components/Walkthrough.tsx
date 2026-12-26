@@ -370,7 +370,7 @@ export default function Walkthrough() {
               className="mt-4 font-display text-3xl font-bold leading-[1.04] tracking-[-0.035em] xl:text-5xl"
             />
             <p className="mt-3 max-w-md text-sm leading-relaxed text-white/55 xl:text-base">
-              Scroll to follow a single shift as it travels through SERA — every event verified, every hour
+              Scroll to follow a single shift as it travels through Vefixx — every event verified, every hour
               accounted for.
             </p>
 
@@ -466,7 +466,7 @@ export default function Walkthrough() {
             className="mt-4 font-display text-[clamp(2rem,7vw,3rem)] font-bold leading-[1.04] tracking-[-0.035em]"
           />
           <p className="mt-4 text-base leading-relaxed text-white/60">
-            Follow a single shift as it travels through SERA — every event verified, every hour accounted for.
+            Follow a single shift as it travels through Vefixx — every event verified, every hour accounted for.
           </p>
 
           <div className="mt-10 space-y-5">
