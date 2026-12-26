@@ -5,6 +5,7 @@ import {
   Pressable,
   ScrollView,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
 import { useShift } from '../context/ShiftContext';
 import { isWeb } from '../lib/runtimeConfig';
+import { apiPut } from '../lib/apiClient';
 import { CONTENT_MAX_WIDTH, useTheme } from '../theme';
 import Card from '../components/Card';
 import Button from '../components/Button';
@@ -19,8 +21,11 @@ import { InfoRow, SectionLabel } from '../components/StatTile';
 import AppDialog from '../components/AppDialog';
 import ScreenHeader from '../components/ScreenHeader';
 
+const IFSC_RE = /^[A-Z]{4}0[A-Z0-9]{6}$/;
+const PAN_RE = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+
 export default function ProfileScreen() {
-  const { employee, logout } = useAuth();
+  const { employee, logout, patchEmployee } = useAuth();
   const insets = useSafeAreaInsets();
   const { permissions, refreshPermissions, faceEnrolled } = useShift();
   const theme = useTheme();
@@ -28,6 +33,68 @@ export default function ProfileScreen() {
 
   const [logoutDialogVisible, setLogoutDialogVisible] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+
+  // Bank details editor
+  const [editingBank, setEditingBank] = useState(false);
+  const [bankAccount, setBankAccount] = useState('');
+  const [bankIfsc, setBankIfsc] = useState('');
+  const [panNumber, setPanNumber] = useState('');
+  const [savingBank, setSavingBank] = useState(false);
+  const [bankError, setBankError] = useState<string | null>(null);
+  const [bankSaved, setBankSaved] = useState(false);
+
+  const openBankEditor = () => {
+    setBankAccount(employee?.bankAccount || '');
+    setBankIfsc(employee?.bankIfsc || '');
+    setPanNumber(employee?.panNumber || '');
+    setBankError(null);
+    setBankSaved(false);
+    setEditingBank(true);
+  };
+
+  const saveBankDetails = async () => {
+    const account = bankAccount.trim();
+    const ifsc = bankIfsc.trim().toUpperCase();
+    const pan = panNumber.trim().toUpperCase();
+    if (account && !/^[0-9]{9,18}$/.test(account)) {
+      setBankError('Account number must be 9 to 18 digits.');
+      return;
+    }
+    if (ifsc && !IFSC_RE.test(ifsc)) {
+      setBankError('IFSC code must be 11 characters. Example: SBIN0001234');
+      return;
+    }
+    if (pan && !PAN_RE.test(pan)) {
+      setBankError('PAN number must be 10 characters. Example: ABCDE1234F');
+      return;
+    }
+    if (!account && !ifsc && !pan) {
+      setBankError('Enter at least one bank detail.');
+      return;
+    }
+    setSavingBank(true);
+    setBankError(null);
+    try {
+      const res = await apiPut<{
+        employee?: { bank_account?: string | null; bank_ifsc?: string | null; pan_number?: string | null };
+      }>(
+        '/api/employee/my-site',
+        { bank_account: account || null, bank_ifsc: ifsc || null, pan_number: pan || null },
+        { timeoutMs: 15_000 }
+      );
+      patchEmployee({
+        bankAccount: res?.employee?.bank_account ?? (account || null),
+        bankIfsc: res?.employee?.bank_ifsc ?? (ifsc || null),
+        panNumber: res?.employee?.pan_number ?? (pan || null),
+      });
+      setEditingBank(false);
+      setBankSaved(true);
+    } catch (err: any) {
+      setBankError(err?.backendMessage || err?.message || 'Could not save bank details. Try again.');
+    } finally {
+      setSavingBank(false);
+    }
+  };
 
   const initials = employee?.name
     ? employee.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
@@ -213,18 +280,131 @@ export default function ProfileScreen() {
 
         {/* Bank account details */}
         <Card style={{ marginBottom: 14 }}>
-          <SectionLabel label="Bank Account Details" />
-          {employee?.bankAccount || employee?.bankIfsc || employee?.panNumber ? (
+          <SectionLabel
+            label="Bank Account Details"
+            right={
+              !editingBank ? (
+                <Button
+                  label={employee?.bankAccount || employee?.bankIfsc || employee?.panNumber ? 'Edit' : 'Add'}
+                  variant="ghost"
+                  size="xs"
+                  icon="create-outline"
+                  onPress={openBankEditor}
+                />
+              ) : undefined
+            }
+          />
+          {editingBank ? (
+            <View style={{ gap: 10 }}>
+              <View>
+                <Text style={{ fontSize: font.xs, color: colors.textMuted, marginBottom: 4 }}>Bank account number</Text>
+                <TextInput
+                  value={bankAccount}
+                  onChangeText={(v) => setBankAccount(v.replace(/\D/g, '').slice(0, 18))}
+                  placeholder="e.g. 123456789012"
+                  placeholderTextColor={colors.textFaint}
+                  keyboardType="number-pad"
+                  maxLength={18}
+                  style={{
+                    backgroundColor: colors.surfaceAlt,
+                    borderRadius: radius.md,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    paddingHorizontal: 12,
+                    paddingVertical: 10,
+                    fontSize: font.base,
+                    color: colors.text,
+                  }}
+                />
+              </View>
+              <View>
+                <Text style={{ fontSize: font.xs, color: colors.textMuted, marginBottom: 4 }}>IFSC code</Text>
+                <TextInput
+                  value={bankIfsc}
+                  onChangeText={(v) => setBankIfsc(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11))}
+                  placeholder="e.g. SBIN0001234"
+                  placeholderTextColor={colors.textFaint}
+                  autoCapitalize="characters"
+                  autoCorrect={false}
+                  maxLength={11}
+                  style={{
+                    backgroundColor: colors.surfaceAlt,
+                    borderRadius: radius.md,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    paddingHorizontal: 12,
+                    paddingVertical: 10,
+                    fontSize: font.base,
+                    color: colors.text,
+                  }}
+                />
+              </View>
+              <View>
+                <Text style={{ fontSize: font.xs, color: colors.textMuted, marginBottom: 4 }}>PAN number</Text>
+                <TextInput
+                  value={panNumber}
+                  onChangeText={(v) => setPanNumber(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10))}
+                  placeholder="e.g. ABCDE1234F"
+                  placeholderTextColor={colors.textFaint}
+                  autoCapitalize="characters"
+                  autoCorrect={false}
+                  maxLength={10}
+                  style={{
+                    backgroundColor: colors.surfaceAlt,
+                    borderRadius: radius.md,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    paddingHorizontal: 12,
+                    paddingVertical: 10,
+                    fontSize: font.base,
+                    color: colors.text,
+                  }}
+                />
+              </View>
+              {bankError ? (
+                <Text style={{ fontSize: font.sm, color: colors.danger }}>{bankError}</Text>
+              ) : null}
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <View style={{ flex: 1 }}>
+                  <Button
+                    label="Save"
+                    variant="primary"
+                    size="sm"
+                    icon="checkmark-outline"
+                    loading={savingBank}
+                    fullWidth
+                    onPress={saveBankDetails}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Button
+                    label="Cancel"
+                    variant="secondary"
+                    size="sm"
+                    disabled={savingBank}
+                    fullWidth
+                    onPress={() => {
+                      setEditingBank(false);
+                      setBankError(null);
+                    }}
+                  />
+                </View>
+              </View>
+            </View>
+          ) : employee?.bankAccount || employee?.bankIfsc || employee?.panNumber ? (
             <View>
               <InfoRow label="Account number" value={employee?.bankAccount || 'Not added'} icon="card-outline" />
               <InfoRow label="IFSC code" value={employee?.bankIfsc || 'Not added'} icon="business-outline" />
               <InfoRow label="PAN number" value={employee?.panNumber || 'Not added'} icon="document-text-outline" />
+              {bankSaved ? (
+                <Text style={{ fontSize: font.xs, color: colors.success, marginTop: 4 }}>Bank details saved.</Text>
+              ) : null}
             </View>
           ) : (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: 12, borderWidth: 1, borderColor: colors.border }}>
               <Ionicons name="information-circle-outline" size={18} color={colors.textMuted} />
               <Text style={{ flex: 1, fontSize: font.sm, color: colors.textMuted, lineHeight: 19 }}>
-                Bank details are not added yet. Contact your admin or HR to update them.
+                Bank details are not added yet. Tap Add to enter your account number, IFSC code and PAN.
               </Text>
             </View>
           )}

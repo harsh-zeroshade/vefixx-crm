@@ -2,7 +2,7 @@
   "expo": {
     "name": "SERA",
     "slug": "vefixx",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "runtimeVersion": "1.0.0",
     "scheme": "vefixx",
     "orientation": "portrait",
@@ -25,7 +25,7 @@
     },
     "android": {
       "package": "in.vefixx.attendance",
-      "versionCode": 5,
+      "versionCode": 6,
       "adaptiveIcon": {
         "backgroundColor": "#070B14",
         "foregroundImage": "./assets/android-icon-foreground.png",
