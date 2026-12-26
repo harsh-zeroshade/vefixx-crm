@@ -1,16 +1,49 @@
+import { z } from 'zod';
 import supabase from '../db-client.js';
-import { applyCors, sendError, methodNotAllowed } from '../../lib/api/http.js';
+import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
 import { requireAuth } from '../../lib/api/auth.js';
 import { getActiveShift, punchInLateMinutes, punchOutOvertimeMinutes } from '../../lib/api/attendance-core.js';
 import { getWorkingDaysInMonth, calculateHourlyRate, todayDateString } from '../../lib/api/salary.js';
 import { round } from '../../lib/api/geo.js';
 
+const bankDetailsSchema = z.object({
+  bank_account: z.string().trim().max(30).optional().nullable(),
+  bank_ifsc: z.string().trim().max(15).optional().nullable().transform((v) => (v ? v.toUpperCase() : v)),
+  pan_number: z.string().trim().max(15).optional().nullable().transform((v) => (v ? v.toUpperCase() : v)),
+});
+
 export default async function handler(req, res) {
   if (applyCors(req, res)) return;
-  if (req.method !== 'GET') return methodNotAllowed(res);
+  if (req.method !== 'GET' && req.method !== 'PUT') return methodNotAllowed(res);
   try {
     const user = await requireAuth(req, res, ['EMPLOYEE', 'ADMIN']);
     if (!user) return;
+
+    if (req.method === 'PUT') {
+      const parsed = bankDetailsSchema.safeParse(req.body || {});
+      if (!parsed.success) return sendError(res, 400, 'VALIDATION_ERROR', { details: zodDetails(parsed.error) });
+      const input = parsed.data;
+      const updates = {};
+      for (const key of ['bank_account', 'bank_ifsc', 'pan_number']) {
+        if (input[key] !== undefined) updates[key] = input[key] ? input[key] : null;
+      }
+      if (Object.keys(updates).length === 0) return sendError(res, 400, 'VALIDATION_ERROR', { message: 'No fields to update' });
+      const { data: updated, error: updateErr } = await supabase
+        .from('users')
+        .update(updates)
+        .eq('id', user.id)
+        .select('bank_account, bank_ifsc, pan_number')
+        .maybeSingle();
+      if (updateErr) throw updateErr;
+      return res.status(200).json({
+        ok: true,
+        employee: {
+          bank_account: updated?.bank_account ?? null,
+          bank_ifsc: updated?.bank_ifsc ?? null,
+          pan_number: updated?.pan_number ?? null,
+        },
+      });
+    }
 
     let site = null;
     if (user.site_id) {

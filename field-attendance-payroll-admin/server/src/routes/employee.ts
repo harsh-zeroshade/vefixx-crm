@@ -39,6 +39,9 @@ employeeRouter.get(
         name: user.full_name,
         role: user.role,
         phone: user.phone,
+        bank_account: (user as any).bank_account ?? null,
+        bank_ifsc: (user as any).bank_ifsc ?? null,
+        pan_number: (user as any).pan_number ?? null,
       },
       site: site
         ? {
@@ -72,6 +75,60 @@ employeeRouter.get(
       server_time: now.toISOString(),
       max_gps_accuracy_meters: 40,
       elapsed_hours: active ? round(Math.max(0, (now.getTime() - new Date(active.punch_in_time).getTime()) / 3600000), 2) : 0,
+    });
+  })
+);
+
+// PUT /api/employee/my-site — employee updates own bank details
+employeeRouter.put(
+  '/my-site',
+  authenticate,
+  requireRole('EMPLOYEE', 'ADMIN'),
+  asyncHandler(async (req: AuthedRequest, res) => {
+    const userId = req.user!.id;
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const pickText = (value: unknown, upper = false) => {
+      if (value === undefined) return undefined;
+      if (value === null) return null;
+      const text = String(value).trim();
+      if (!text) return null;
+      return upper ? text.toUpperCase() : text;
+    };
+    const bankAccount = pickText(body.bank_account);
+    const bankIfsc = pickText(body.bank_ifsc, true);
+    const panNumber = pickText(body.pan_number, true);
+    if (bankAccount === undefined && bankIfsc === undefined && panNumber === undefined) {
+      res.status(400).json({ error: 'VALIDATION_ERROR', message: 'No fields to update' });
+      return;
+    }
+    if (typeof bankAccount === 'string' && !/^[0-9]{9,18}$/.test(bankAccount)) {
+      res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Bank account number must be 9 to 18 digits' });
+      return;
+    }
+    if (typeof bankIfsc === 'string' && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(bankIfsc)) {
+      res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Enter a valid IFSC code' });
+      return;
+    }
+    if (typeof panNumber === 'string' && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(panNumber)) {
+      res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Enter a valid PAN number' });
+      return;
+    }
+    const updated = await query(
+      `UPDATE users SET
+        bank_account = COALESCE($1, bank_account),
+        bank_ifsc = COALESCE($2, bank_ifsc),
+        pan_number = COALESCE($3, pan_number)
+       WHERE id = $4 RETURNING bank_account, bank_ifsc, pan_number`,
+      [bankAccount ?? null, bankIfsc ?? null, panNumber ?? null, userId]
+    );
+    const row = updated.rows[0] ?? {};
+    res.json({
+      ok: true,
+      employee: {
+        bank_account: row.bank_account ?? null,
+        bank_ifsc: row.bank_ifsc ?? null,
+        pan_number: row.pan_number ?? null,
+      },
     });
   })
 );

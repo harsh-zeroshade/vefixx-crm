@@ -111,6 +111,9 @@ export interface EmployeePayload {
   password: string;
   phone?: string | null;
   employee_code?: string | null;
+  bank_account?: string | null;
+  bank_ifsc?: string | null;
+  pan_number?: string | null;
   site_id?: number | null;
   monthly_base_salary: number;
   standard_shift_hours?: number;
@@ -121,6 +124,9 @@ export interface EmployeeUpdatePayload {
   full_name?: string;
   phone?: string | null;
   employee_code?: string | null;
+  bank_account?: string | null;
+  bank_ifsc?: string | null;
+  pan_number?: string | null;
   site_id?: number | null;
   monthly_base_salary?: number;
   standard_shift_hours?: number;

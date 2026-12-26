@@ -330,7 +330,7 @@ adminRouter.get(
   '/employees',
   asyncHandler(async (_req, res) => {
     const [usersRes, sitesRes, activeRes] = await Promise.all([
-      query('SELECT id, email, full_name, role, phone, employee_code, site_id, monthly_base_salary, standard_shift_hours, is_active, created_at FROM users WHERE role = \'EMPLOYEE\' ORDER BY full_name ASC'),
+      query('SELECT id, email, full_name, role, phone, employee_code, bank_account, bank_ifsc, pan_number, site_id, monthly_base_salary, standard_shift_hours, is_active, created_at FROM users WHERE role = \'EMPLOYEE\' ORDER BY full_name ASC'),
       query('SELECT id, name FROM geofence_sites'),
       query('SELECT id, user_id, punch_in_time FROM attendance_logs WHERE status = \'PUNCHED_IN\''),
     ]);
@@ -488,7 +488,7 @@ adminRouter.put(
       res.status(400).json({ error: 'VALIDATION_ERROR', message: 'A valid employee id is required' });
       return;
     }
-    const { full_name, phone, employee_code, site_id, monthly_base_salary, standard_shift_hours, is_active } = req.body as Record<string, unknown>;
+    const { full_name, phone, employee_code, bank_account, bank_ifsc, pan_number, site_id, monthly_base_salary, standard_shift_hours, is_active } = req.body as Record<string, unknown>;
     const updated = await query(
       `UPDATE users SET
         full_name = COALESCE($1, full_name),
@@ -497,8 +497,11 @@ adminRouter.put(
         site_id = $4,
         monthly_base_salary = COALESCE($5, monthly_base_salary),
         standard_shift_hours = COALESCE($6, standard_shift_hours),
-        is_active = COALESCE($7, is_active)
-       WHERE id = $8 AND role = 'EMPLOYEE' RETURNING id, email, full_name, role, phone, employee_code, site_id, monthly_base_salary, standard_shift_hours, is_active, created_at`,
+        is_active = COALESCE($7, is_active),
+        bank_account = COALESCE($9, bank_account),
+        bank_ifsc = COALESCE($10, bank_ifsc),
+        pan_number = COALESCE($11, pan_number)
+       WHERE id = $8 AND role = 'EMPLOYEE' RETURNING id, email, full_name, role, phone, employee_code, bank_account, bank_ifsc, pan_number, site_id, monthly_base_salary, standard_shift_hours, is_active, created_at`,
       [
         full_name ?? null,
         phone ?? null,
@@ -508,6 +511,9 @@ adminRouter.put(
         standard_shift_hours !== undefined ? Number(standard_shift_hours) : null,
         is_active !== undefined ? Boolean(is_active) : null,
         id,
+        typeof bank_account === 'string' && bank_account.trim() ? bank_account.trim() : null,
+        typeof bank_ifsc === 'string' && bank_ifsc.trim() ? bank_ifsc.trim().toUpperCase() : null,
+        typeof pan_number === 'string' && pan_number.trim() ? pan_number.trim().toUpperCase() : null,
       ]
     );
     if (!updated.rows.length) {
