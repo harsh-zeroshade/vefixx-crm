@@ -85,10 +85,30 @@ export function istMinutesOfDay(date: Date = new Date()): number {
   return (date.getUTCHours() * 60 + date.getUTCMinutes() + 330) % 1440;
 }
 
-/** True during the daily 1:45 PM – 2:30 PM IST lunch break (outside zone allowed). */
-export function isLunchBreak(date: Date = new Date()): boolean {
+/** Convert 'HH:MM' (24 hour, IST) to a 12-hour label like '1:45 PM'. */
+export function formatIstTime(hhmm: string): string {
+  const [h, m] = hhmm.split(':').map(Number);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return hhmm;
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  return `${h12}:${String(m).padStart(2, '0')} ${ampm}`;
+}
+
+function minutesFromHHMM(hhmm: string | undefined, fallback: number): number {
+  if (!hhmm || !/^([01]\d|2[0-3]):[0-5]\d$/.test(hhmm)) return fallback;
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+}
+
+/** True during the site's lunch break (default 1:45 PM – 2:30 PM IST); outside zone allowed. */
+export function isLunchBreak(
+  site?: { lunchStart?: string; lunchEnd?: string } | null,
+  date: Date = new Date()
+): boolean {
   const m = istMinutesOfDay(date);
-  return m >= 13 * 60 + 45 && m < 14 * 60 + 30;
+  const start = minutesFromHHMM(site?.lunchStart, 13 * 60 + 45);
+  const end = minutesFromHHMM(site?.lunchEnd, 14 * 60 + 30);
+  return m >= start && m < end;
 }
 
 export function toLocalDateKey(date: Date): string {

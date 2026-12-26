@@ -22,6 +22,7 @@ import {
   formatAccuracy,
   formatDistance,
   formatDuration,
+  formatIstTime,
   formatRelativeAgo,
   formatTime,
   toLocalDateKey,
@@ -103,6 +104,16 @@ export default function HomeScreen({ navigation }: Props) {
   } = useShift();
 
   const { shiftElapsedSeconds } = useShiftTimer();
+
+  // Office hours come from the employee's assigned site (with defaults while loading).
+  const officeHours = {
+    shiftStart: site?.shiftStart || '10:00',
+    lateAfter: site?.lateAfter || '10:20',
+    lunchStart: site?.lunchStart || '13:45',
+    lunchEnd: site?.lunchEnd || '14:30',
+    shiftEnd: site?.shiftEnd || '19:00',
+    overtimeAfter: site?.overtimeAfter || '19:30',
+  };
   const [refreshing, setRefreshing] = useState(false);
   const [now, setNow] = useState(new Date());
   const [tasks, setTasks] = useState<DailyTask[]>([]);
@@ -347,7 +358,7 @@ export default function HomeScreen({ navigation }: Props) {
                 geo.inside
                   ? `${site?.name ?? 'Site'} · ${formatDistance(geo.distance ?? 0)} from centre`
                   : geo.lunchBreak
-                    ? 'Allowed until 2:30 PM. Return to the zone to punch.'
+                    ? `Allowed until ${formatIstTime(officeHours.lunchEnd)}. Return to the zone to punch.`
                     : `${formatDistance(geo.outsideBy)} beyond allowed radius`
               }
             />
@@ -475,7 +486,7 @@ export default function HomeScreen({ navigation }: Props) {
               <Text style={cardTitle}>{shift ? 'Shift Active' : 'Not Clocked In'}</Text>
             </View>
             <View style={chipStyle(colors)}>
-              <Text style={{ fontFamily: MONO_FONT, fontSize: 8, color: '#778CA9' }}>10:00 AM — 7:00 PM</Text>
+              <Text style={{ fontFamily: MONO_FONT, fontSize: 8, color: '#778CA9' }}>{formatIstTime(officeHours.shiftStart)} — {formatIstTime(officeHours.shiftEnd)}</Text>
             </View>
           </View>
 
@@ -619,9 +630,9 @@ export default function HomeScreen({ navigation }: Props) {
             </View>
           </View>
           {[
-            { label: 'Shift starts', value: '10:00 AM · Late after 10:20 AM' },
-            { label: 'Lunch window', value: '1:45 PM — 2:30 PM' },
-            { label: 'Shift ends', value: '7:00 PM · Overtime after 7:30 PM' },
+            { label: 'Shift starts', value: `${formatIstTime(officeHours.shiftStart)} · Late after ${formatIstTime(officeHours.lateAfter)}` },
+            { label: 'Lunch window', value: `${formatIstTime(officeHours.lunchStart)} — ${formatIstTime(officeHours.lunchEnd)}` },
+            { label: 'Shift ends', value: `${formatIstTime(officeHours.shiftEnd)} · Overtime after ${formatIstTime(officeHours.overtimeAfter)}` },
             { label: 'Working days', value: 'Monday — Saturday' },
           ].map((row, idx) => (
             <View

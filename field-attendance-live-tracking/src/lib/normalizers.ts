@@ -81,7 +81,7 @@ export function normalizeEmployee(raw: unknown, fallback?: Partial<Employee>): E
       pick(source, ['face_enrolled_at', 'faceEnrolledAt']) ?? fallback?.faceEnrolledAt ?? null,
     bankAccount: pick(source, ['bank_account', 'bankAccount']) ?? fallback?.bankAccount ?? null,
     bankIfsc: pick(source, ['bank_ifsc', 'bankIfsc', 'ifsc']) ?? fallback?.bankIfsc ?? null,
-    panNumber: pick(source, ['pan_number', 'panNumber', 'pan']) ?? fallback?.panNumber ?? null,
+    bankFullName: pick(source, ['bank_account_name', 'bankAccountName', 'bankFullName']) ?? fallback?.bankFullName ?? null,
   };
 }
 
@@ -123,6 +123,11 @@ export function normalizeSite(raw: unknown): Site | null {
       ])
     ) ?? 100;
 
+  const time = (keys: string[], fallback: string): string => {
+    const value = pick(source, keys);
+    return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value.slice(0, 5)) ? value.slice(0, 5) : fallback;
+  };
+
   return {
     id: String(pick(source, ['id', '_id', 'site_id', 'siteId']) ?? 'site'),
     name: String(pick(source, ['name', 'site_name', 'siteName', 'title']) ?? 'Assigned Site'),
@@ -130,6 +135,12 @@ export function normalizeSite(raw: unknown): Site | null {
     lat,
     lng,
     allowedRadiusMeters: radius,
+    shiftStart: time(['shift_start_time', 'shiftStart'], '10:00'),
+    lateAfter: time(['late_after_time', 'lateAfter'], '10:20'),
+    lunchStart: time(['lunch_start_time', 'lunchStart'], '13:45'),
+    lunchEnd: time(['lunch_end_time', 'lunchEnd'], '14:30'),
+    shiftEnd: time(['shift_end_time', 'shiftEnd'], '19:00'),
+    overtimeAfter: time(['overtime_after_time', 'overtimeAfter'], '19:30'),
   };
 }
 

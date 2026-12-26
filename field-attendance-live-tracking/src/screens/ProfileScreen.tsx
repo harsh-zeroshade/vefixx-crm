@@ -22,7 +22,7 @@ import AppDialog from '../components/AppDialog';
 import ScreenHeader from '../components/ScreenHeader';
 
 const IFSC_RE = /^[A-Z]{4}0[A-Z0-9]{6}$/;
-const PAN_RE = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+const BANK_NAME_RE = /^[A-Za-z][A-Za-z .'-]{1,99}$/;
 
 export default function ProfileScreen() {
   const { employee, logout, patchEmployee } = useAuth();
@@ -38,7 +38,7 @@ export default function ProfileScreen() {
   const [editingBank, setEditingBank] = useState(false);
   const [bankAccount, setBankAccount] = useState('');
   const [bankIfsc, setBankIfsc] = useState('');
-  const [panNumber, setPanNumber] = useState('');
+  const [bankFullName, setBankFullName] = useState('');
   const [savingBank, setSavingBank] = useState(false);
   const [bankError, setBankError] = useState<string | null>(null);
   const [bankSaved, setBankSaved] = useState(false);
@@ -46,7 +46,7 @@ export default function ProfileScreen() {
   const openBankEditor = () => {
     setBankAccount(employee?.bankAccount || '');
     setBankIfsc(employee?.bankIfsc || '');
-    setPanNumber(employee?.panNumber || '');
+    setBankFullName(employee?.bankFullName || '');
     setBankError(null);
     setBankSaved(false);
     setEditingBank(true);
@@ -55,7 +55,7 @@ export default function ProfileScreen() {
   const saveBankDetails = async () => {
     const account = bankAccount.trim();
     const ifsc = bankIfsc.trim().toUpperCase();
-    const pan = panNumber.trim().toUpperCase();
+    const fullName = bankFullName.trim();
     if (account && !/^[0-9]{9,18}$/.test(account)) {
       setBankError('Account number must be 9 to 18 digits.');
       return;
@@ -64,11 +64,11 @@ export default function ProfileScreen() {
       setBankError('IFSC code must be 11 characters. Example: SBIN0001234');
       return;
     }
-    if (pan && !PAN_RE.test(pan)) {
-      setBankError('PAN number must be 10 characters. Example: ABCDE1234F');
+    if (fullName && !BANK_NAME_RE.test(fullName)) {
+      setBankError('Full name can use letters, spaces, dot and hyphen only.');
       return;
     }
-    if (!account && !ifsc && !pan) {
+    if (!account && !ifsc && !fullName) {
       setBankError('Enter at least one bank detail.');
       return;
     }
@@ -76,16 +76,16 @@ export default function ProfileScreen() {
     setBankError(null);
     try {
       const res = await apiPut<{
-        employee?: { bank_account?: string | null; bank_ifsc?: string | null; pan_number?: string | null };
+        employee?: { bank_account?: string | null; bank_ifsc?: string | null; bank_account_name?: string | null };
       }>(
         '/api/employee/my-site',
-        { bank_account: account || null, bank_ifsc: ifsc || null, pan_number: pan || null },
+        { bank_account: account || null, bank_ifsc: ifsc || null, bank_account_name: fullName || null },
         { timeoutMs: 15_000 }
       );
       patchEmployee({
         bankAccount: res?.employee?.bank_account ?? (account || null),
         bankIfsc: res?.employee?.bank_ifsc ?? (ifsc || null),
-        panNumber: res?.employee?.pan_number ?? (pan || null),
+        bankFullName: res?.employee?.bank_account_name ?? (fullName || null),
       });
       setEditingBank(false);
       setBankSaved(true);
@@ -285,7 +285,7 @@ export default function ProfileScreen() {
             right={
               !editingBank ? (
                 <Button
-                  label={employee?.bankAccount || employee?.bankIfsc || employee?.panNumber ? 'Edit' : 'Add'}
+                  label={employee?.bankAccount || employee?.bankIfsc || employee?.bankFullName ? 'Edit' : 'Add'}
                   variant="ghost"
                   size="xs"
                   icon="create-outline"
@@ -340,15 +340,15 @@ export default function ProfileScreen() {
                 />
               </View>
               <View>
-                <Text style={{ fontSize: font.xs, color: colors.textMuted, marginBottom: 4 }}>PAN number</Text>
+                <Text style={{ fontSize: font.xs, color: colors.textMuted, marginBottom: 4 }}>Full name</Text>
                 <TextInput
-                  value={panNumber}
-                  onChangeText={(v) => setPanNumber(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10))}
-                  placeholder="e.g. ABCDE1234F"
+                  value={bankFullName}
+                  onChangeText={(v) => setBankFullName(v.replace(/[^A-Za-z .'-]/g, '').slice(0, 100))}
+                  placeholder="Name as in bank account"
                   placeholderTextColor={colors.textFaint}
-                  autoCapitalize="characters"
+                  autoCapitalize="words"
                   autoCorrect={false}
-                  maxLength={10}
+                  maxLength={100}
                   style={{
                     backgroundColor: colors.surfaceAlt,
                     borderRadius: radius.md,
@@ -391,11 +391,11 @@ export default function ProfileScreen() {
                 </View>
               </View>
             </View>
-          ) : employee?.bankAccount || employee?.bankIfsc || employee?.panNumber ? (
+          ) : employee?.bankAccount || employee?.bankIfsc || employee?.bankFullName ? (
             <View>
               <InfoRow label="Account number" value={employee?.bankAccount || 'Not added'} icon="card-outline" />
               <InfoRow label="IFSC code" value={employee?.bankIfsc || 'Not added'} icon="business-outline" />
-              <InfoRow label="PAN number" value={employee?.panNumber || 'Not added'} icon="document-text-outline" />
+              <InfoRow label="Full name" value={employee?.bankFullName || 'Not added'} icon="person-outline" />
               {bankSaved ? (
                 <Text style={{ fontSize: font.xs, color: colors.success, marginTop: 4 }}>Bank details saved.</Text>
               ) : null}
@@ -404,7 +404,7 @@ export default function ProfileScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: 12, borderWidth: 1, borderColor: colors.border }}>
               <Ionicons name="information-circle-outline" size={18} color={colors.textMuted} />
               <Text style={{ flex: 1, fontSize: font.sm, color: colors.textMuted, lineHeight: 19 }}>
-                Bank details are not added yet. Tap Add to enter your account number, IFSC code and PAN.
+                Bank details are not added yet. Tap Add to enter your account number, IFSC code and full name.
               </Text>
             </View>
           )}

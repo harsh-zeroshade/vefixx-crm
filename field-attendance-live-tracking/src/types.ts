@@ -12,7 +12,7 @@ export interface Employee {
   faceEnrolledAt?: string | null;
   bankAccount?: string | null;
   bankIfsc?: string | null;
-  panNumber?: string | null;
+  bankFullName?: string | null;
 }
 
 export type DailyTaskStatus = 'pending' | 'in_progress' | 'completed';
@@ -38,6 +38,13 @@ export interface Site {
   lat: number;
   lng: number;
   allowedRadiusMeters: number;
+  /** Office hours for this site (IST, 'HH:MM'). */
+  shiftStart?: string;
+  lateAfter?: string;
+  lunchStart?: string;
+  lunchEnd?: string;
+  shiftEnd?: string;
+  overtimeAfter?: string;
 }
 
 export interface AttendanceRecord {

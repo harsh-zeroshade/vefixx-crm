@@ -22,7 +22,7 @@ import type {
 import { ApiError, apiGet, apiPost, toApiError } from '../lib/apiClient';
 import { normalizeAttendance, normalizeHistory, normalizeMySite } from '../lib/normalizers';
 import { distanceMeters } from '../lib/geo';
-import { isLunchBreak, toLocalDateKey } from '../lib/format';
+import { formatIstTime, isLunchBreak, toLocalDateKey } from '../lib/format';
 import { MAX_ACCEPTABLE_ACCURACY_M, MAX_ACCEPTABLE_ACCURACY_WEB_M } from '../lib/config';
 import { STORAGE_KEYS, storageDelete, storageGet, storageSet } from '../lib/storage';
 import { isWeb } from '../lib/runtimeConfig';
@@ -225,7 +225,7 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
           faceEnrolledAt: siteEmployee.faceEnrolledAt,
           bankAccount: siteEmployee.bankAccount,
           bankIfsc: siteEmployee.bankIfsc,
-          panNumber: siteEmployee.panNumber,
+          bankFullName: siteEmployee.bankFullName,
         });
       }
 
@@ -452,7 +452,7 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
           currentFix.accuracy <= (isWeb ? MAX_ACCEPTABLE_ACCURACY_WEB_M : MAX_ACCEPTABLE_ACCURACY_M))
     );
     const mocked = Boolean(currentFix?.mocked);
-    const lunchBreak = isLunchBreak();
+    const lunchBreak = isLunchBreak(currentSite);
 
     let blockCode: GeoState['blockCode'] = null;
     let blockReason: string | null = null;
@@ -475,7 +475,7 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
     } else if (!inside) {
       blockCode = 'outside';
       blockReason = lunchBreak
-        ? 'Lunch break (1:45–2:30 PM) — outside zone allowed. Move inside the zone to punch.'
+        ? `Lunch break (${formatIstTime(currentSite.lunchStart || '13:45')}–${formatIstTime(currentSite.lunchEnd || '14:30')}) — outside zone allowed. Move inside the zone to punch.`
         : `Outside Zone by ${Math.round((distance ?? 0) - currentSite.allowedRadiusMeters)} meters — Move closer to Punch`;
     }
 
