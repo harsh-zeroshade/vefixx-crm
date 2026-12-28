@@ -7,7 +7,7 @@ const LINKS = [
   { label: 'About', href: '#about', ext: false },
   { label: 'ZeroShades Technology', href: COLLAB.website, ext: true },
   { label: 'WhatsApp', href: BRAND.whatsapp, ext: true },
-  { label: 'CRM', href: '/crm', ext: false },
+  { label: 'HRMS', href: '/hrms', ext: false },
   { label: 'Back to top', href: '#top', ext: false },
 ]
 

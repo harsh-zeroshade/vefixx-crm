@@ -88,7 +88,8 @@ export default function App() {
       <Routes>
         {/* ── Public ── */}
         <Route path="/"            element={<LandingPage />} />
-        <Route path="/crm"         element={<LandingPage />} />
+        <Route path="/hrms"        element={<LandingPage />} />
+        <Route path="/crm"         element={<Navigate to="/hrms" replace />} />
         <Route path="/login"       element={<Login />} />
         <Route path="/register"    element={<Register />} />
         <Route path="/privacy"     element={<PrivacyPolicy />} />

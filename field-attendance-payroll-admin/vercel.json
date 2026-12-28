@@ -31,6 +31,13 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/crm",
+      "destination": "/hrms",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",
@@ -41,12 +48,12 @@
       "destination": "/office.html"
     },
     {
-      "source": "/crm",
-      "destination": "/crm.html"
+      "source": "/hrms",
+      "destination": "/hrms.html"
     },
     {
-      "source": "/((?!api/|office-assets/|office-favicon\\.webp|images/|office\\.html|crm\\.html|sitemap\\.xml).*)",
-      "destination": "/crm.html"
+      "source": "/((?!api/|office-assets/|office-favicon\\.webp|images/|office\\.html|hrms\\.html|sitemap\\.xml).*)",
+      "destination": "/hrms.html"
     }
   ]
 }
