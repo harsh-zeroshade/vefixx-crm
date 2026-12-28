@@ -24,10 +24,7 @@ function normalizeEmail(email) {
 async function sendMail({ to, subject, text, html }) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return { delivered: false };
-  const from = process.env.EMAIL_FROM;
-  if (!from) {
-    throw new Error('EMAIL_FROM environment variable is required to send email. Set it to "VeFixx <noreply@your-verified-domain.com>".');
-  }
+  const from = process.env.EMAIL_FROM || 'VeFixx <onboarding@resend.dev>';
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {

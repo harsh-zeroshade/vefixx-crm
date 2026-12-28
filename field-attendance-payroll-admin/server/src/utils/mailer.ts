@@ -17,9 +17,6 @@ export async function sendMail(message: MailMessage): Promise<{ delivered: boole
     return { delivered: false };
   }
   const from = config.mailFrom;
-  if (!from) {
-    throw new Error('EMAIL_FROM environment variable is required to send email. Set it to "VeFixx <noreply@your-verified-domain.com>".');
-  }
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
