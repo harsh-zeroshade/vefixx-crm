@@ -27,6 +27,7 @@ import employeeDailyTasks from '../handlers/employee/daily-tasks.js';
 import employeeFace from '../handlers/employee/face.js';
 import employeeMySite from '../handlers/employee/my-site.js';
 import holidaysList from '../handlers/holidays/list.js';
+import enquiry from '../handlers/enquiry.js';
 import health from '../handlers/health.js';
 import leaveRequests from '../handlers/leave/requests.js';
 import leaveReview from '../handlers/leave/review.js';
@@ -62,6 +63,7 @@ const routes = {
   'employee/daily-tasks': employeeDailyTasks,
   'employee/face': employeeFace,
   'employee/my-site': employeeMySite,
+  enquiry,
   holidays: holidaysList,
   health,
   'leave/requests': leaveRequests,

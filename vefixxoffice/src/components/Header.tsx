@@ -219,8 +219,8 @@ export default function Header() {
                     </span>
                     <b>360°</b>
                     <span className="cghd-ft">
-                      One partner for IT, security, websites, apps, networking, ELV, automation and ongoing
-                      support.
+                      Vefixx covers IT, security, networking, ELV, automation and ongoing support.
+                      Digital services come through our collaboration with ZeroShades Technology.
                     </span>
                   </a>
                 </div>

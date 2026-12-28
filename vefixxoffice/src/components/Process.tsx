@@ -28,7 +28,7 @@ export default function Process() {
               <div className="cg-eb-wrap">
                 <Eyebrow>How we work</Eyebrow>
               </div>
-              <Heading lines={['One partner,', 'start to *support.*']} />
+              <Heading lines={['One team,', 'start to *support.*']} />
               <p>
                 From the first site survey to long-term maintenance, the same team designs,
                 deploys and looks after the system.
@@ -80,7 +80,7 @@ export default function Process() {
                       </div>
                       <b>Your project</b>
                       <div className="cgps-ticket-foot">
-                        <span>One partner</span>
+                        <span>One team</span>
                         <i />
                       </div>
                     </motion.div>

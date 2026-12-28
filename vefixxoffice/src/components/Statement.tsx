@@ -83,8 +83,8 @@ export default function About() {
           <Reveal className="cgst-copy" delay={0.1}>
             <p>{ABOUT.lead}</p>
             <p>{ABOUT.approach}</p>
-            <CgButton href="#contact" variant="ghost">
-              Talk to us
+            <CgButton href="#collaboration" variant="ghost">
+              See the collaboration
             </CgButton>
           </Reveal>
         </div>

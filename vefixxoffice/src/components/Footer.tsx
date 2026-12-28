@@ -1,11 +1,12 @@
 import { motion } from 'framer-motion'
-import { BRAND, NAV } from '../data/content'
+import { BRAND, COLLAB, NAV } from '../data/content'
 import { EASE_OUT, viewportSoft } from '../lib/motion'
 
 const LINKS = [
   ...NAV.map((n) => ({ label: n.label, href: n.href, ext: false })),
+  { label: 'About', href: '#about', ext: false },
+  { label: 'ZeroShades Technology', href: COLLAB.website, ext: true },
   { label: 'WhatsApp', href: BRAND.whatsapp, ext: true },
-  { label: 'Email', href: `mailto:${BRAND.email}`, ext: false },
   { label: 'CRM', href: '/crm', ext: false },
   { label: 'Back to top', href: '#top', ext: false },
 ]
@@ -25,7 +26,16 @@ export default function Footer() {
         >
           <div>
             <p className="cgft-eb">Vefixx Technologies®</p>
-            <p className="cgft-tag">We fix technology. One partner, end to end.</p>
+            <p className="cgft-tag">
+              We fix technology. Physical infrastructure, connected with digital innovation.
+            </p>
+            <p className="cgft-collab">
+              Vefixx collaborates with{' '}
+              <a href={COLLAB.website} target="_blank" rel="noreferrer">
+                ZeroShades Technology
+              </a>{' '}
+              for digital engineering. Both are independent companies.
+            </p>
           </div>
 
           <ul className="cgft-links">
@@ -71,6 +81,8 @@ export default function Footer() {
             <a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>
             <i aria-hidden="true">·</i>
             <a href={BRAND.phoneHref}>+91 {BRAND.phone}</a>
+            <i aria-hidden="true">·</i>
+            <a href={`mailto:${COLLAB.email}`}>{COLLAB.email}</a>
           </span>
         </motion.div>
       </div>

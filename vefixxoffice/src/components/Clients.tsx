@@ -23,24 +23,26 @@ export default function Industries() {
             <Heading lines={['Technology that', 'fits your', '*environment.*']} />
           </div>
           <p>
-            Solutions designed for commercial, institutional and infrastructure environments.
+            Infrastructure and software capabilities work together for each sector — from site
+            security and networks to dashboards and business applications.
           </p>
         </div>
 
-        <div className={`cgcl-grid ${hot !== null ? 'is-dim' : ''}`}>
+        <div className={`cgcl-grid cgcl-grid-3 ${hot !== null ? 'is-dim' : ''}`}>
           {INDUSTRIES.map((c, i) => (
             <motion.div
               key={c.name}
-              className={`cgcl-cell is-text ${hot === i ? 'is-hot' : ''}`}
+              className={`cgcl-cell is-text is-desc ${hot === i ? 'is-hot' : ''}`}
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={viewportSoft}
-              transition={{ duration: 0.8, ease: EASE_OUT, delay: (i % 4) * 0.07 }}
+              transition={{ duration: 0.8, ease: EASE_OUT, delay: (i % 3) * 0.07 }}
               onMouseEnter={() => setHot(i)}
               onMouseLeave={() => setHot(null)}
             >
               <i>{`0${i + 1}`}</i>
               <span className="cgcl-logo">{c.name}</span>
+              <span className="cgcl-desc">{c.desc}</span>
               <span className="cgcl-out">{c.tag}</span>
             </motion.div>
           ))}

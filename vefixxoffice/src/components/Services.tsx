@@ -117,7 +117,7 @@ export default function Services() {
 
   const iso = (
     <svg className="cgsv-iso" viewBox="0 0 640 700" role="img" aria-label="Six stacked technology layers">
-      {[5, 4, 3, 2, 1, 0].map((i) => (
+      {SERVICES.map((_, j) => SERVICES.length - 1 - j).map((i) => (
         <Layer key={i} i={i} active={idx === i} label={SERVICES[i].layer} />
       ))}
     </svg>
@@ -131,7 +131,7 @@ export default function Services() {
             <div className="cg-eb-wrap">
               <Eyebrow dark>What we do</Eyebrow>
             </div>
-            <Heading className="is-sm" lines={['Technology &', 'automation', '*under one roof*']} />
+                            <Heading className="is-sm" lines={['Core Vefixx', '*technology services.*']} />
           </div>
           {iso}
           {SERVICES.map((_, i) => (
@@ -151,7 +151,7 @@ export default function Services() {
       data-theme="dark"
       ref={ref}
       style={{ height: `${100 + SERVICES.length * 58}vh` }}
-      aria-label="Complete technology and automation solutions under one roof"
+      aria-label="Core Vefixx technology services"
     >
       <div className="cgsv-pin">
         <div className="cg-wrap">
@@ -161,7 +161,7 @@ export default function Services() {
                 <div className="cg-eb-wrap">
                   <Eyebrow dark>What we do</Eyebrow>
                 </div>
-                <Heading className="is-sm" lines={['Technology &', 'automation', '*under one roof*']} />
+                <Heading className="is-sm" lines={['Core Vefixx', '*technology services.*']} />
               </div>
 
               <div style={{ minHeight: 340, position: 'relative' }}>

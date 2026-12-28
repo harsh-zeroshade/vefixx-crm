@@ -22,14 +22,20 @@ function useClock(timeZone: string) {
 export default function Hero() {
   const ref = useRef<HTMLElement | null>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const l1 = useTransform(scrollYProgress, [0, 1], ['0vw', '-14vw'])
-  const l2 = useTransform(scrollYProgress, [0, 1], ['0vw', '14vw'])
+  const l1 = useTransform(scrollYProgress, [0, 1], ['0vw', '-10vw'])
+  const l2 = useTransform(scrollYProgress, [0, 1], ['0vw', '10vw'])
   const objY = useTransform(scrollYProgress, [0, 1], ['0vh', '-12vh'])
   const objScale = useTransform(scrollYProgress, [0, 1], [1, 0.88])
   const time = useClock(BRAND.timezone)
 
   return (
-    <section className="cg cg-dark cgh" ref={ref} id="top" data-theme="dark" aria-label="We fix technology">
+    <section
+      className="cg cg-dark cgh"
+      ref={ref}
+      id="top"
+      data-theme="dark"
+      aria-label="Complete Technology Solutions. Connected Through Innovation."
+    >
       <div className="cgh-glow" aria-hidden="true" />
       <div className="cgh-grain" aria-hidden="true" />
 
@@ -52,28 +58,33 @@ export default function Hero() {
           </span>
         </motion.div>
 
-        <h1 className="cgh-h1" aria-label="We fix technology.">
-          <span className="cgh-l cgh-l1" aria-hidden="true">
-            <motion.span
-              style={{ x: l1 }}
-              initial={{ opacity: 0, y: 90 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, ease: EASE_OUT, delay: 0.18 }}
-            >
-              We fix
-            </motion.span>
-          </span>
-          <span className="cgh-l cgh-l2" aria-hidden="true">
-            <motion.span
-              style={{ x: l2 }}
-              initial={{ opacity: 0, y: 90 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, ease: EASE_OUT, delay: 0.3 }}
-            >
-              <em className="cgh-acc">technology.</em>
-            </motion.span>
-          </span>
-        </h1>
+        <div className="cgh-head">
+          <h1
+            className="cgh-h1 is-collab"
+            aria-label="Complete Technology Solutions. Connected Through Innovation."
+          >
+            <span className="cgh-l cgh-l1" aria-hidden="true">
+              <motion.span
+                style={{ x: l1 }}
+                initial={{ opacity: 0, y: 90 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1, ease: EASE_OUT, delay: 0.18 }}
+              >
+                Complete
+              </motion.span>
+            </span>
+            <span className="cgh-l cgh-l2" aria-hidden="true">
+              <motion.span
+                style={{ x: l2 }}
+                initial={{ opacity: 0, y: 90 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1, ease: EASE_OUT, delay: 0.3 }}
+              >
+                <em className="cgh-acc">Technology Solutions.</em>
+              </motion.span>
+            </span>
+          </h1>
+        </div>
       </div>
 
       <motion.div
@@ -93,10 +104,6 @@ export default function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease: EASE_OUT, delay: 0.52 }}
         >
-          <p className="cgh-sub">
-            Vefixx delivers end-to-end technology, security and automation solutions for modern
-            businesses, institutions and smart buildings.
-          </p>
           <div className="cgh-btns">
             <CgButton href="#solutions">Explore solutions</CgButton>
             <CgButton href="#services" variant="ghost">

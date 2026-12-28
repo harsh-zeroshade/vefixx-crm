@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { motion, useMotionValueEvent, useScroll } from 'framer-motion'
-import { ABOUT, PILLARS } from '../data/content'
+import { COLLAB, INTEGRATED } from '../data/content'
 import { CgButton, Eyebrow, Heading, pad } from './ui'
 import { EASE_OUT } from '../lib/motion'
 
@@ -10,7 +10,7 @@ export default function Solutions() {
   const { scrollYProgress } = useScroll({ target: pinRef, offset: ['start start', 'end end'] })
 
   useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    setActive(Math.min(PILLARS.length - 1, Math.max(0, Math.floor(v * PILLARS.length))))
+    setActive(Math.min(INTEGRATED.length - 1, Math.max(0, Math.floor(v * INTEGRATED.length))))
   })
 
   const jump = (i: number) => {
@@ -18,32 +18,36 @@ export default function Solutions() {
     if (!el) return
     const top = el.getBoundingClientRect().top + window.scrollY
     const total = el.offsetHeight - window.innerHeight
-    window.scrollTo({ top: top + (total * (i + 0.5)) / PILLARS.length, behavior: 'smooth' })
+    window.scrollTo({ top: top + (total * (i + 0.5)) / INTEGRATED.length, behavior: 'smooth' })
   }
 
-  const c = PILLARS[active]
+  const c = INTEGRATED[active]
 
   return (
     <section
       className="cg cg-light-sec cgwk"
       id="solutions"
       data-theme="light"
-      aria-label="One partner. Complete coverage."
+      aria-label="Physical Infrastructure Meets Digital Intelligence"
     >
       <div className="cg-sec-pad">
         <div className="cg-wrap">
           <div className="cg-top">
             <div>
               <div className="cg-eb-wrap">
-                <Eyebrow>Solutions</Eyebrow>
+                <Eyebrow>Integrated technology solutions</Eyebrow>
               </div>
-              <Heading lines={['One partner.', 'Complete *coverage.*']} />
+              <Heading lines={['Physical infrastructure', 'meets', '*digital intelligence.*']} />
             </div>
-            <p>{ABOUT.hindi}</p>
+            <p>
+              Practical collaborative solution areas where Vefixx physical systems and ZeroShades
+              Technology software can work together. These are collaborative capabilities and
+              potential project solutions. Scope is confirmed for each project.
+            </p>
           </div>
 
           <div className="cgwk-tabs">
-            {PILLARS.map((p, i) => (
+            {INTEGRATED.map((p, i) => (
               <button
                 key={p.id}
                 type="button"
@@ -57,7 +61,7 @@ export default function Solutions() {
           </div>
 
           <div className="cgwk-grid cgwk-grid-4">
-            {PILLARS.map((p, i) => (
+            {INTEGRATED.map((p, i) => (
               <motion.button
                 key={p.id}
                 type="button"
@@ -79,10 +83,10 @@ export default function Solutions() {
         </div>
       </div>
 
-      <div className="cgwk-case" data-theme="dark" ref={pinRef} style={{ height: `${PILLARS.length * 100}vh` }}>
+      <div className="cgwk-case" data-theme="dark" ref={pinRef} style={{ height: `${INTEGRATED.length * 100}vh` }}>
         <div className="cgwk-case-in">
           <div className="cgwk-bg">
-            {PILLARS.map((p, i) => (
+            {INTEGRATED.map((p, i) => (
               <motion.img
                 key={p.id}
                 src={p.img}
@@ -97,17 +101,17 @@ export default function Solutions() {
 
           <div className="cgwk-prog">
             <span>
-              <b>{pad(active + 1)}</b> / {pad(PILLARS.length)}
+              <b>{pad(active + 1)}</b> / {pad(INTEGRATED.length)}
             </span>
             <span className="cgwk-segs">
-              {PILLARS.map((p, i) => (
+              {INTEGRATED.map((p, i) => (
                 <i key={p.id} className={i <= active ? 'is-on' : ''} />
               ))}
             </span>
           </div>
 
-          <div className="cgwk-body">
-            <div>
+          <div className="cgwk-body cgwk-body-split">
+            <div className="cgwk-main">
               <motion.div
                 key={c.id}
                 initial={{ opacity: 0, y: 22 }}
@@ -115,13 +119,27 @@ export default function Solutions() {
                 transition={{ duration: 0.55, ease: EASE_OUT }}
               >
                 <div className="cgwk-meta">
-                  {c.name} · {c.sector}
+                  Collaborative solution {c.code} · {c.name}
                 </div>
                 <h3 className="cgwk-h">{c.title}</h3>
+
+                <div className="cgwk-pair">
+                  <div className="cgwk-side is-vefixx">
+                    <b>Vefixx</b>
+                    <span>Physical infrastructure</span>
+                    <p>{c.vefixx}</p>
+                  </div>
+                  <div className="cgwk-side is-zeros">
+                    <b>{COLLAB.name}</b>
+                    <span>Digital engineering</span>
+                    <p>{c.zeros}</p>
+                  </div>
+                </div>
+
                 <div className="cgwk-btns">
-                  <CgButton href="#contact">Talk to us</CgButton>
+                  <CgButton href="#contact">Discuss a project</CgButton>
                   <CgButton href="#services" variant="quiet">
-                    Our services
+                    Vefixx services
                   </CgButton>
                 </div>
               </motion.div>
