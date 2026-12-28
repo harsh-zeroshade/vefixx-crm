@@ -130,7 +130,10 @@ export default async function handler(req, res) {
       const issued = await issueVerificationCode(lowerEmail, company_name.trim());
       verificationSent = issued.sent;
     } catch (error) {
-      if (!(error instanceof VerificationError)) throw error;
+      // Remove the partially created account so the user can retry after fixing email setup.
+      await supabase.from('users').delete().eq('company_id', company.id);
+      await supabase.from('companies').delete().eq('id', company.id);
+      throw error;
     }
 
     let parentVerificationSent = false;
