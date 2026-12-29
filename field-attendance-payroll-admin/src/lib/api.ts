@@ -203,6 +203,8 @@ export const endpoints = {
   dashboard: () => api<DashboardData>('/api/admin/dashboard'),
 
   listSites: () => api<{ sites: Site[] }>('/api/admin/sites'),
+  reverseGeocode: (lat: number, lng: number) =>
+    api<{ address: string }>(`/api/admin/reverse-geocode?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`),
   createSite: (payload: SitePayload) =>
     api<{ site: Site; sites: Site[] }>('/api/admin/sites', { method: 'POST', body: JSON.stringify(payload) }),
   updateSite: (payload: SitePayload & { id: number }) =>

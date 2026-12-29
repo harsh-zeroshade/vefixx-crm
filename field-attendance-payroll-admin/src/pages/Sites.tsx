@@ -168,6 +168,12 @@ export default function Sites() {
         setFlyTo({ lat, lng, zoom: 16, key: Date.now() });
         setLocating(false);
         push({ tone: 'success', title: 'Location filled', message: `${lat}, ${lng}` });
+        void endpoints
+          .reverseGeocode(lat, lng)
+          .then((res) => {
+            if (res.address) setDraft((d) => (d ? { ...d, address: res.address } : d));
+          })
+          .catch(() => undefined);
       },
       (err) => {
         setLocating(false);
@@ -193,6 +199,7 @@ export default function Sites() {
 
   const validate = (d: DraftState): string | null => {
     if (d.name.trim().length < 2) return 'Site name must be at least 2 characters.';
+    if (d.address.trim().length < 3) return 'Address is required.';
     if (!Number.isFinite(d.latitude) || d.latitude < -90 || d.latitude > 90) return 'Latitude must be between -90 and 90.';
     if (!Number.isFinite(d.longitude) || d.longitude < -180 || d.longitude > 180) return 'Longitude must be between -180 and 180.';
     if (d.allowed_radius_meters < 50 || d.allowed_radius_meters > 500) return 'Allowed radius must be between 50 m and 500 m.';
@@ -488,7 +495,7 @@ export default function Sites() {
 
                   <div className="sm:col-span-2">
                     <label className="label" htmlFor="site-address">
-                      Address <span className="normal-case tracking-normal text-[#546A85]">(optional)</span>
+                      Address
                     </label>
                     <input
                       id="site-address"
@@ -497,7 +504,12 @@ export default function Sites() {
                       value={draft.address}
                       onChange={(e) => setDraft({ ...draft, address: e.target.value })}
                       maxLength={200}
+                      required
+                      aria-required="true"
                     />
+                    <div className="mt-1 text-[11px] text-[#546A85]">
+                      Address is required. Use my location fills it from the pin.
+                    </div>
                   </div>
 
                   <div className="sm:col-span-2">
@@ -564,7 +576,7 @@ export default function Sites() {
                       </button>
                     </div>
                     <div className="mt-0.5 text-[11px] text-[#546A85]">
-                      Use the button to fill latitude and longitude from this device. You can also click the map or type the values.
+                      Use the button to fill latitude, longitude and address from this device. You can also click the map or type the values.
                     </div>
                   </div>
 

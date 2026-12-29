@@ -12,6 +12,7 @@ import adminPayroll from '../handlers/admin/payroll.js';
 import adminProjects from '../handlers/admin/projects.js';
 import adminSimulatePing from '../handlers/admin/simulate-ping.js';
 import adminSites from '../handlers/admin/sites.js';
+import adminReverseGeocode from '../handlers/admin/reverse-geocode.js';
 import attendanceHistory from '../handlers/attendance/history.js';
 import automationDailySummary from '../handlers/automation/daily-summary.js';
 import automationMissingPunches from '../handlers/automation/missing-punches.js';
@@ -62,6 +63,7 @@ const routes = {
   'admin/projects': adminProjects,
   'admin/simulate-ping': adminSimulatePing,
   'admin/sites': adminSites,
+  'admin/reverse-geocode': adminReverseGeocode,
   'attendance/history': attendanceHistory,
   'automation/daily-summary': automationDailySummary,
   'automation/missing-punches': automationMissingPunches,

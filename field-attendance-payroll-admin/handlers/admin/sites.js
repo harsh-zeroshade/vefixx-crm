@@ -9,7 +9,7 @@ const hhmm = z.string().trim().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Time must be 
 
 const siteSchema = z.object({
   name: z.string().min(2, 'Site name is required').max(80),
-  address: z.string().max(200).optional().nullable(),
+  address: z.string().trim().min(3, 'Address is required').max(200),
   latitude: z.coerce.number().min(-90).max(90),
   longitude: z.coerce.number().min(-180).max(180),
   allowed_radius_meters: z.coerce.number().int('Radius must be a whole number').min(50, 'Minimum radius is 50 m').max(500, 'Maximum radius is 500 m'),
@@ -99,7 +99,7 @@ export default async function handler(req, res) {
         .insert({
           company_id: cid,
           name: input.name.trim(),
-          address: input.address || null,
+          address: input.address,
           latitude: input.latitude,
           longitude: input.longitude,
           allowed_radius_meters: input.allowed_radius_meters,
@@ -125,7 +125,7 @@ export default async function handler(req, res) {
       const input = parsed.data;
       const updates = {};
       if (input.name !== undefined) updates.name = input.name.trim();
-      if (input.address !== undefined) updates.address = input.address || null;
+      if (input.address !== undefined) updates.address = input.address;
       if (input.latitude !== undefined) updates.latitude = input.latitude;
       if (input.longitude !== undefined) updates.longitude = input.longitude;
       if (input.allowed_radius_meters !== undefined) updates.allowed_radius_meters = input.allowed_radius_meters;
