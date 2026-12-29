@@ -56,6 +56,7 @@ export default function Sites() {
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<DraftState | null>(null);
   const [saving, setSaving] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Site | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -149,6 +150,35 @@ export default function Sites() {
       return;
     }
     setDraft({ ...draft, latitude: Number(lat.toFixed(6)), longitude: Number(lng.toFixed(6)) });
+  };
+
+  const useMyLocation = () => {
+    if (!draft) return;
+    if (!('geolocation' in navigator)) {
+      setFormError('This browser cannot read your location.');
+      return;
+    }
+    setLocating(true);
+    setFormError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        setDraft((d) => (d ? { ...d, latitude: lat, longitude: lng } : d));
+        setFlyTo({ lat, lng, zoom: 16, key: Date.now() });
+        setLocating(false);
+        push({ tone: 'success', title: 'Location filled', message: `${lat}, ${lng}` });
+      },
+      (err) => {
+        setLocating(false);
+        setFormError(
+          err.code === err.PERMISSION_DENIED
+            ? 'Location access was denied. Allow location in your browser and try again.'
+            : 'Could not get your location. Check that GPS or location is on and try again.',
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+    );
   };
 
   const toggleEmployee = (id: number) => {
@@ -517,6 +547,24 @@ export default function Sites() {
                           {preset} m
                         </button>
                       ))}
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="label mb-0">Coordinates</div>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={useMyLocation}
+                        disabled={locating}
+                      >
+                        {locating ? <Spinner /> : <Crosshair className="h-3.5 w-3.5" />}
+                        {locating ? 'Finding location…' : 'Use my location'}
+                      </button>
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-[#546A85]">
+                      Use the button to fill latitude and longitude from this device. You can also click the map or type the values.
                     </div>
                   </div>
 

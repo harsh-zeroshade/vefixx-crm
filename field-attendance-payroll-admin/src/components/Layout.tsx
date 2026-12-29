@@ -205,8 +205,8 @@ export default function Layout() {
 
         {/* Nav links */}
         <div
-          className="flex-1 overflow-hidden"
-          style={{ padding: '16px 10px', overflowY: isCollapsed ? 'hidden' : 'auto' }}
+          className="no-scrollbar flex-1 overflow-hidden"
+          style={{ padding: '16px 10px', overflowY: isCollapsed ? 'hidden' : 'auto', overscrollBehavior: 'contain' }}
         >
           {!isCollapsed && (
             <div
