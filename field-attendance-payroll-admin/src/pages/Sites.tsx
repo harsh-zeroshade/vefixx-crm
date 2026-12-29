@@ -57,6 +57,10 @@ export default function Sites() {
   const [draft, setDraft] = useState<DraftState | null>(null);
   const [saving, setSaving] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [placeQuery, setPlaceQuery] = useState('');
+  const [placeResults, setPlaceResults] = useState<{ display_name: string; lat: number; lng: number }[]>([]);
+  const [placeSearching, setPlaceSearching] = useState(false);
+  const [placeError, setPlaceError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Site | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -98,6 +102,12 @@ export default function Sites() {
     const lng = sites.reduce((s, x) => s + x.longitude, 0) / sites.length;
     return [lat, lng];
   }, [sites]);
+
+  useEffect(() => {
+    setPlaceQuery('');
+    setPlaceResults([]);
+    setPlaceError(null);
+  }, [draft?.id, draft === null]);
 
   const scrollToEditor = () => {
     window.setTimeout(() => editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
@@ -144,12 +154,56 @@ export default function Sites() {
     scrollToEditor();
   };
 
+  const autoFillAddress = (lat: number, lng: number) => {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return;
+    void endpoints
+      .reverseGeocode(lat, lng)
+      .then((res) => {
+        if (res.address) setDraft((d) => (d ? { ...d, address: res.address.slice(0, 200) } : d));
+      })
+      .catch(() => undefined);
+  };
+
   const handlePick = (lat: number, lng: number) => {
     if (!draft) {
       startCreate({ lat, lng });
+      autoFillAddress(lat, lng);
       return;
     }
     setDraft({ ...draft, latitude: Number(lat.toFixed(6)), longitude: Number(lng.toFixed(6)) });
+    autoFillAddress(lat, lng);
+  };
+
+  const searchPlace = async () => {
+    const q = placeQuery.trim();
+    if (q.length < 2) {
+      setPlaceError('Type at least 2 characters.');
+      return;
+    }
+    setPlaceSearching(true);
+    setPlaceError(null);
+    setPlaceResults([]);
+    try {
+      const res = await endpoints.geocodePlace(q);
+      if (!res.results.length) setPlaceError('No place found in India. Try a city or area name.');
+      else setPlaceResults(res.results);
+    } catch (err) {
+      setPlaceError(errorMessage(err));
+    } finally {
+      setPlaceSearching(false);
+    }
+  };
+
+  const pickPlace = (r: { display_name: string; lat: number; lng: number }) => {
+    if (!draft) return;
+    const lat = Number(r.lat.toFixed(6));
+    const lng = Number(r.lng.toFixed(6));
+    setDraft({ ...draft, latitude: lat, longitude: lng, address: r.display_name.slice(0, 200) });
+    setFlyTo({ lat, lng, zoom: 16, key: Date.now() });
+    setPlaceResults([]);
+    setPlaceQuery('');
+    push({ tone: 'success', title: 'Place selected', message: r.display_name.slice(0, 80) });
   };
 
   const useMyLocation = () => {
@@ -168,12 +222,7 @@ export default function Sites() {
         setFlyTo({ lat, lng, zoom: 16, key: Date.now() });
         setLocating(false);
         push({ tone: 'success', title: 'Location filled', message: `${lat}, ${lng}` });
-        void endpoints
-          .reverseGeocode(lat, lng)
-          .then((res) => {
-            if (res.address) setDraft((d) => (d ? { ...d, address: res.address } : d));
-          })
-          .catch(() => undefined);
+        autoFillAddress(lat, lng);
       },
       (err) => {
         setLocating(false);
@@ -226,7 +275,7 @@ export default function Sites() {
     setFormError(null);
     const payload = {
       name: draft.name.trim(),
-      address: draft.address.trim() || null,
+      address: draft.address.trim(),
       latitude: draft.latitude,
       longitude: draft.longitude,
       allowed_radius_meters: Math.round(draft.allowed_radius_meters),
@@ -508,8 +557,61 @@ export default function Sites() {
                       aria-required="true"
                     />
                     <div className="mt-1 text-[11px] text-[#546A85]">
-                      Address is required. Use my location fills it from the pin.
+                      Address is required. It fills from the place search, the map pin, or Use my location.
                     </div>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="label" htmlFor="site-place-search">
+                      Search a place anywhere in India
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        id="site-place-search"
+                        className="field flex-1"
+                        placeholder="e.g. Connaught Place, Delhi or MG Road, Bengaluru"
+                        value={placeQuery}
+                        onChange={(e) => setPlaceQuery(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            void searchPlace();
+                          }
+                        }}
+                        maxLength={120}
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        onClick={() => void searchPlace()}
+                        disabled={placeSearching}
+                      >
+                        {placeSearching ? <Spinner /> : <MapPin className="h-4 w-4" />}
+                        Search
+                      </button>
+                    </div>
+                    {placeError && <div className="mt-2 text-[11px] text-[#F87171]">{placeError}</div>}
+                    {placeResults.length > 0 && (
+                      <ul className="scroll-thin mt-2 max-h-56 overflow-y-auto rounded-xl border border-white/10 bg-[#0A1424]">
+                        {placeResults.map((r, i) => (
+                          <li key={`${r.lat}-${r.lng}-${i}`} className="border-b border-white/[0.06] last:border-b-0">
+                            <button
+                              type="button"
+                              onClick={() => pickPlace(r)}
+                              className="flex w-full items-start gap-2 px-3 py-2.5 text-left text-xs text-[#C8D8EC] transition hover:bg-white/[0.05]"
+                            >
+                              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3B82F6]" />
+                              <span className="min-w-0">
+                                <span className="block">{r.display_name}</span>
+                                <span className="mono mt-0.5 block text-[10px] text-[#546A85]">
+                                  {r.lat.toFixed(5)}, {r.lng.toFixed(5)}
+                                </span>
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
 
                   <div className="sm:col-span-2">
@@ -576,7 +678,7 @@ export default function Sites() {
                       </button>
                     </div>
                     <div className="mt-0.5 text-[11px] text-[#546A85]">
-                      Use the button to fill latitude, longitude and address from this device. You can also click the map or type the values.
+                      Use the button for this device. Search a place above, click the map, or type the values. Latitude, longitude and address fill each other.
                     </div>
                   </div>
 
@@ -591,6 +693,7 @@ export default function Sites() {
                       className="field mono"
                       value={draft.latitude}
                       onChange={(e) => setDraft({ ...draft, latitude: Number(e.target.value) })}
+                      onBlur={(e) => autoFillAddress(Number(e.target.value), draft.longitude)}
                     />
                   </div>
                   <div>
@@ -604,6 +707,7 @@ export default function Sites() {
                       className="field mono"
                       value={draft.longitude}
                       onChange={(e) => setDraft({ ...draft, longitude: Number(e.target.value) })}
+                      onBlur={(e) => autoFillAddress(draft.latitude, Number(e.target.value))}
                     />
                   </div>
 

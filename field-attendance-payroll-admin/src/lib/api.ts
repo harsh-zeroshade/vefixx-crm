@@ -205,6 +205,8 @@ export const endpoints = {
   listSites: () => api<{ sites: Site[] }>('/api/admin/sites'),
   reverseGeocode: (lat: number, lng: number) =>
     api<{ address: string }>(`/api/admin/reverse-geocode?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`),
+  geocodePlace: (q: string) =>
+    api<{ results: { display_name: string; lat: number; lng: number }[] }>(`/api/admin/geocode?q=${encodeURIComponent(q)}`),
   createSite: (payload: SitePayload) =>
     api<{ site: Site; sites: Site[] }>('/api/admin/sites', { method: 'POST', body: JSON.stringify(payload) }),
   updateSite: (payload: SitePayload & { id: number }) =>
