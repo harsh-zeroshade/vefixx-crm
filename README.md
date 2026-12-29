@@ -175,9 +175,41 @@ Vercel serves the admin web app and the serverless API from `field-attendance-pa
    - `RESEND_API_KEY`, `EMAIL_FROM` — email OTP codes. Without `RESEND_API_KEY`, codes print in the Vercel function logs. `EMAIL_FROM` is required when `RESEND_API_KEY` is set (no fallback to onboarding@resend.dev). Verify the sender domain in Resend.
    - `APP_URL` — public site URL, defaults to `https://vefixx.com`. Used for links in emails (unsubscribe, reset).
    - `ALLOWED_ORIGINS` — optional extra origins allowed to call the API.
+   - `YOUPI_API_URL`, `YOUPI_MERCHANT_ID`, `YOUPI_WEBHOOK_SECRET` — YouPI-PG UPI payment gateway (see below).
+   - `GEMINI_API_KEY`, `GEMINI_MODEL` — optional free Google AI Studio key for the AI insight summary.
+   - `AUTOMATION_SECRET` — shared secret (16+ characters) for the n8n automation endpoints.
 5. Run the SQL migrations on the Supabase database, in order (all files in `server/migrations/`):
-   `001_init.sql` through `010_auth_password_and_optout.sql`. Each file is safe to run more than once.
+   `001_init.sql` through `011_payment_orders_and_webhooks.sql`. Each file is safe to run more than once.
 6. Deploy.
+
+## UPI subscription payments (YouPI-PG)
+
+Billing page: `/billing` in HRMS. The admin picks a plan and months, the server creates an order, calls `POST {YOUPI_API_URL}/api/v1/payments` with the `X-Merchant-Id` header, and redirects the browser to the YouPI checkout page.
+
+1. Self-host YouPI-PG (see `docs/INSTALLATION.md` in its repo) and create a merchant in the YouPI merchant admin.
+2. Set the webhook URL in the YouPI merchant admin to `https://vefixx.com/api/billing/youpi-webhook`.
+3. Add `YOUPI_API_URL`, `YOUPI_MERCHANT_ID` and `YOUPI_WEBHOOK_SECRET` in Vercel.
+4. Run migration `011_payment_orders_and_webhooks.sql`.
+
+Payment confirmation follows the YouPI rule: the plan is marked paid only on a signed webhook with `event = RECONCILED`, `method = UPI` and `settlementState = RECONCILED`, with a matching order id and amount. `OBSERVED_SUCCESS` only sets the order to `awaiting_reconciliation`. Import the bank statement CSV in the YouPI merchant admin so paid orders reconcile. Webhook retries are ignored by delivery id.
+
+## Fake-GPS location-jump check
+
+Besides the phone's mock-location flag, the server now compares every punch and every live ping with the last stored ping. A move that needs more than 250 km/h over 500 m or more is rejected with `403 LOCATION_SPOOF_SUSPECTED` and logged as a `LOCATION_JUMP` alert.
+
+## AI insights (free Gemini)
+
+`GET /api/admin/insights` returns rule-based insights: open shifts over 12 hours, 3+ late arrivals in 7 days, fake-GPS alerts, leave requests pending over 48 hours, employees not punched in after 11:00 IST, and 2+ hours overtime. If `GEMINI_API_KEY` is set, a short plain-English summary is added from the aggregated numbers only. The dashboard shows these in the **Smart insights** panel.
+
+## n8n automation
+
+Import the ready workflows from `automation/n8n/` into n8n (self-hosted is free): daily attendance summary at 7 PM IST, missing punch-in/punch-out reminders, trial/plan expiry reminders, and pending leave reminders. Set `AUTOMATION_SECRET` in Vercel and `VEFIXX_AUTOMATION_SECRET` in n8n. See `automation/n8n/README.md` for the endpoint table and steps.
+
+Automation endpoints (header `X-Automation-Secret`):
+- `GET /api/automation/daily-summary?date=YYYY-MM-DD&send=1`
+- `GET /api/automation/missing-punches?type=in|out&send=1`
+- `GET /api/automation/trial-expiry?days=3&send=1`
+- `GET /api/automation/pending-leaves?hours=24&send=1`
 
 API routes live in `field-attendance-payroll-admin/api/` and run as Vercel functions. The Express server in `server/` and Socket.io are not part of the Vercel deployment.
 

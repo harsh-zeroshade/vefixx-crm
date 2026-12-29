@@ -278,6 +278,75 @@ export interface DailyTask {
   updated_at?: string;
 }
 
+export interface SubscriptionPlan {
+  id: number;
+  slug: string;
+  name: string;
+  price_per_employee_per_month: number;
+  max_employees: number;
+  features: string[];
+}
+
+export type PaymentOrderStatus =
+  | 'pending'
+  | 'awaiting_reconciliation'
+  | 'paid'
+  | 'failed'
+  | 'expired'
+  | 'cancelled'
+  | 'manual_review';
+
+export interface PaymentOrder {
+  id?: number;
+  order_id: string;
+  plan_id: number | null;
+  amount: number;
+  currency: string;
+  months: number;
+  employee_count: number;
+  status: PaymentOrderStatus;
+  utr?: string | null;
+  method?: string | null;
+  paid_at?: string | null;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface BillingSummary {
+  company: {
+    id: number;
+    name: string;
+    email: string;
+    plan_id: number | null;
+    plan_expires_at: string | null;
+    trial_ends_at: string | null;
+    created_at?: string;
+  } | null;
+  plan: SubscriptionPlan | null;
+  plans: SubscriptionPlan[];
+  employee_count: number;
+  orders: PaymentOrder[];
+  gateway_configured: boolean;
+}
+
+export interface InsightItem {
+  id: string;
+  level: 'high' | 'medium' | 'info';
+  category: string;
+  title: string;
+  detail: string;
+  user_id?: number;
+}
+
+export interface InsightsData {
+  generated_at: string;
+  date: string;
+  ai_enabled: boolean;
+  ai_summary: string | null;
+  insights: InsightItem[];
+  stats: Record<string, number>;
+}
+
 export interface SimulateResult {
   simulated: boolean;
   mode: string;

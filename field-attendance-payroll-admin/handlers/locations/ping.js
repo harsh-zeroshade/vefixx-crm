@@ -3,7 +3,7 @@ import { z } from 'zod';
 import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
 import { requireAuth } from '../../lib/api/auth.js';
-import { getActiveShift, parseBool, isLunchBreak, maybeLogOutsideAlert } from '../../lib/api/attendance-core.js';
+import { getActiveShift, parseBool, isLunchBreak, maybeLogOutsideAlert, detectLocationJump, logGeofenceAlert } from '../../lib/api/attendance-core.js';
 import { calculateHaversineDistance, round } from '../../lib/api/geo.js';
 import { checkRateLimit, rateLimitResponse } from '../../lib/api/rateLimit.js';
 
@@ -33,6 +33,27 @@ export default async function handler(req, res) {
 
     const active = await getActiveShift(user.id);
     if (!active) return sendError(res, 409, 'NO_ACTIVE_SHIFT', { message: 'Location pings are only accepted while punched in' });
+
+    // Fake-GPS check: reject pings that jump faster than 250 km/h over 500 m+.
+    const jump = await detectLocationJump(user.id, input.lat, input.lng, new Date());
+    if (jump.suspicious) {
+      await logGeofenceAlert({
+        userId: user.id,
+        siteId: active.site_id ?? null,
+        lat: input.lat,
+        lng: input.lng,
+        distanceMeters: jump.distance_meters,
+        allowedRadius: null,
+        reason: 'LOCATION_JUMP',
+        gpsAccuracy: input.accuracy ?? null,
+        companyId: active.company_id ?? user.company_id ?? null,
+      });
+      return sendError(res, 403, 'LOCATION_SPOOF_SUSPECTED', {
+        message: 'This location jumped too far, too fast. Turn off fake GPS apps and try again.',
+        distance_meters: jump.distance_meters,
+        speed_kmh: jump.speed_kmh,
+      });
+    }
 
     let recordedAt = new Date().toISOString();
     if (input.timestamp) {

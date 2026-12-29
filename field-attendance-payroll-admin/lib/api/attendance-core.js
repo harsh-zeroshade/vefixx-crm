@@ -157,7 +157,7 @@ export function validateGpsPayload(fields = {}) {
   };
 }
 
-async function logGeofenceAlert({ userId, siteId, lat, lng, distanceMeters, allowedRadius, reason, gpsAccuracy, companyId }) {
+export async function logGeofenceAlert({ userId, siteId, lat, lng, distanceMeters, allowedRadius, reason, gpsAccuracy, companyId }) {
   try {
     await supabase.from('geofence_alerts').insert({
       user_id: userId,
@@ -182,6 +182,45 @@ async function logGeofenceAlert({ userId, siteId, lat, lng, distanceMeters, allo
  *   3. no assigned site              -> 400 NO_SITE_ASSIGNED
  *   4. distance > allowed_radius     -> 403 OUT_OF_GEOFENCE { distance_meters, allowed_radius }
  */
+export const MAX_PLAUSIBLE_SPEED_KMH = 250;
+export const MIN_JUMP_DISTANCE_METERS = 500;
+
+/**
+ * Fake-GPS / location-jump check: compares this position with the user's last
+ * stored ping. A move that needs more than 250 km/h over at least 500 m is not
+ * physically possible, so it is treated as a spoofed location.
+ */
+export async function detectLocationJump(userId, lat, lng, at = new Date()) {
+  try {
+    const { data: last, error } = await supabase
+      .from('location_pings')
+      .select('lat, lng, recorded_at')
+      .eq('user_id', userId)
+      .lte('recorded_at', at.toISOString())
+      .order('recorded_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw error;
+    if (!last) return { suspicious: false };
+    const prevAt = new Date(last.recorded_at);
+    const seconds = (at.getTime() - prevAt.getTime()) / 1000;
+    if (!Number.isFinite(seconds) || seconds <= 0 || seconds > 6 * 3600) return { suspicious: false };
+    const distance = calculateHaversineDistance(Number(last.lat), Number(last.lng), lat, lng);
+    if (!Number.isFinite(distance) || distance < MIN_JUMP_DISTANCE_METERS) return { suspicious: false };
+    const speedKmh = distance / 1000 / (seconds / 3600);
+    if (speedKmh <= MAX_PLAUSIBLE_SPEED_KMH) return { suspicious: false };
+    return {
+      suspicious: true,
+      distance_meters: round(distance, 1),
+      speed_kmh: round(speedKmh, 1),
+      seconds: Math.round(seconds),
+    };
+  } catch (err) {
+    console.warn('[attendance-core] jump check failed:', err?.message || err);
+    return { suspicious: false };
+  }
+}
+
 export async function evaluatePunchAttempt({ user, site, gps }) {
   const companyId = user?.company_id ?? site?.company_id ?? null;
   const distanceToSite = site
@@ -230,6 +269,32 @@ export async function evaluatePunchAttempt({ user, site, gps }) {
         message: `GPS accuracy is ${round(gps.accuracy, 1)} m; it must be ${MAX_GPS_ACCURACY_METERS} m or better.`,
         gps_accuracy: round(gps.accuracy, 2),
         max_allowed: MAX_GPS_ACCURACY_METERS,
+      },
+    };
+  }
+
+  // Location-jump check (fake GPS apps that move the phone instantly).
+  const jump = await detectLocationJump(user.id, gps.lat, gps.lng, new Date());
+  if (jump.suspicious) {
+    await logGeofenceAlert({
+      userId: user.id,
+      siteId: site?.id ?? null,
+      lat: gps.lat,
+      lng: gps.lng,
+      distanceMeters: jump.distance_meters,
+      allowedRadius: site?.allowed_radius_meters ?? null,
+      reason: 'LOCATION_JUMP',
+      gpsAccuracy: gps.accuracy,
+      companyId,
+    });
+    return {
+      ok: false,
+      status: 403,
+      body: {
+        error: 'LOCATION_SPOOF_SUSPECTED',
+        message: 'This location jumped too far, too fast. Turn off fake GPS apps and try again.',
+        distance_meters: jump.distance_meters,
+        speed_kmh: jump.speed_kmh,
       },
     };
   }

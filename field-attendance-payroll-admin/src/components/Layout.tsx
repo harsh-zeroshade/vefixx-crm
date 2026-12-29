@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ChevronLeft,
   ClipboardCheck,
+  CreditCard,
   FolderKanban,
   LayoutDashboard,
   ListChecks,
@@ -31,6 +32,7 @@ const NAV_ITEMS = [
   { to: '/leave',      label: 'Leave',          icon: CalendarDays,    end: false },
   { to: '/payroll',    label: 'Payroll',        icon: Wallet,          end: false },
   { to: '/employees',  label: 'Employees',      icon: Users,           end: false },
+  { to: '/billing',    label: 'Billing & Plan', icon: CreditCard,      end: false },
   { to: '/profile',    label: 'Profile',        icon: UserRound,       end: true  },
 ];
 
@@ -46,6 +48,7 @@ const PAGE_PREFETCH: Record<string, () => Promise<unknown>> = {
   '/payroll':    () => import('../pages/Payroll'),
   '/employees':  () => import('../pages/Employees'),
   '/profile':    () => import('../pages/Profile'),
+  '/billing':    () => import('../pages/Billing'),
 };
 
 const PAGE_LABELS: Record<string, string> = {
@@ -59,6 +62,7 @@ const PAGE_LABELS: Record<string, string> = {
   '/payroll':    'Payroll',
   '/employees':  'Employees',
   '/profile':    'Profile & Security',
+  '/billing':    'Billing & Plan',
 };
 
 /* ── Logo (re-used by Login page) ────────────────────────── */

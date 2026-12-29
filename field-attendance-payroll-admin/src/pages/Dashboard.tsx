@@ -11,6 +11,7 @@ import {
   Radar,
   RefreshCw,
   ShieldAlert,
+  Sparkles,
   TrendingUp,
   Users,
   Wallet,
@@ -33,7 +34,7 @@ import {
   monthLabel,
   timeAgo,
 } from '../lib/format';
-import type { DashboardData, GeofenceAlert } from '../lib/types';
+import type { DashboardData, GeofenceAlert, InsightsData, InsightItem } from '../lib/types';
 
 const ACCENTS = {
   blue: {
@@ -149,7 +150,20 @@ export default function Dashboard() {
   const [alertsOpen, setAlertsOpen] = useState(false);
   const [allAlerts, setAllAlerts] = useState<GeofenceAlert[] | null>(null);
   const [alertsLoading, setAlertsLoading] = useState(false);
+  const [insights, setInsights] = useState<InsightsData | null>(null);
+  const [insightsLoading, setInsightsLoading] = useState(true);
   const [, setTick] = useState(0);
+
+  const loadInsights = useCallback(async () => {
+    try {
+      const res = await endpoints.insights();
+      setInsights(res);
+    } catch {
+      // Insights are optional; keep the dashboard working if this call fails.
+    } finally {
+      setInsightsLoading(false);
+    }
+  }, []);
 
   const load = useCallback(async (silent = false) => {
     if (!silent) setRefreshing(true);
@@ -168,13 +182,16 @@ export default function Dashboard() {
 
   useEffect(() => {
     load(true);
+    void loadInsights();
     const poll = window.setInterval(() => load(true), 15000);
+    const insightPoll = window.setInterval(() => void loadInsights(), 120000);
     const tick = window.setInterval(() => setTick((t) => t + 1), 30000);
     return () => {
       window.clearInterval(poll);
+      window.clearInterval(insightPoll);
       window.clearInterval(tick);
     };
-  }, [load]);
+  }, [load, loadInsights]);
 
   const openAlerts = async () => {
     setAlertsOpen(true);
@@ -277,6 +294,61 @@ export default function Dashboard() {
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <KpiCard label="Late arrivals today" value={String(kpis.late_today)} sub={<>Punch-ins after 10:20 AM IST</>} icon={<Clock className="h-[18px] w-[18px]" />} accent="coral" delay={0.2} />
         <KpiCard label="Overtime today" value={String(kpis.overtime_today)} sub={<>Punch-outs after 7:30 PM IST</>} icon={<Clock className="h-[18px] w-[18px]" />} accent="blue" delay={0.25} />
+      </div>
+
+      {/* Smart insights (rule-based + optional free AI summary) */}
+      <div className="panel mt-5 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#8B5CF6]/25 bg-[#8B5CF6]/10 text-[#A78BFA]">
+              <Sparkles className="h-[18px] w-[18px]" />
+            </span>
+            <div>
+              <h2 className="font-display text-base font-semibold text-[#F0F5FF]">Smart insights</h2>
+              <p className="mt-0.5 text-xs text-[#8AA3C0]">Automatic checks for late patterns, fake GPS, open shifts and pending leave.</p>
+            </div>
+          </div>
+          {insights?.ai_enabled && <Badge tone="violet">AI summary</Badge>}
+        </div>
+
+        {insightsLoading ? (
+          <div className="mt-4 space-y-2">
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="h-4 w-1/2" />
+          </div>
+        ) : !insights || insights.insights.length === 0 ? (
+          <div className="mt-4 rounded-xl border border-[#22C55E]/20 bg-[#22C55E]/[0.06] px-4 py-3 text-sm text-[#86EFAC]">
+            All clear. No attendance problems found right now.
+          </div>
+        ) : (
+          <div className="mt-4 grid gap-3 lg:grid-cols-2">
+            {insights.insights.map((item: InsightItem) => {
+              const tone =
+                item.level === 'high'
+                  ? { dot: '#F87171', border: 'rgba(248,113,113,0.25)', bg: 'rgba(248,113,113,0.06)' }
+                  : item.level === 'medium'
+                    ? { dot: '#FBBF24', border: 'rgba(251,191,36,0.25)', bg: 'rgba(251,191,36,0.05)' }
+                    : { dot: '#38BDF8', border: 'rgba(56,189,248,0.22)', bg: 'rgba(56,189,248,0.05)' };
+              return (
+                <div key={item.id} className="rounded-xl px-3.5 py-3" style={{ border: `1px solid ${tone.border}`, background: tone.bg }}>
+                  <div className="flex items-start gap-2.5">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: tone.dot }} />
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-[#F0F5FF]">{item.title}</div>
+                      <div className="mt-0.5 text-xs leading-relaxed text-[#8AA3C0]">{item.detail}</div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {insights?.ai_summary && (
+          <div className="mt-4 rounded-xl border border-[#8B5CF6]/25 bg-[#8B5CF6]/[0.06] px-4 py-3 text-sm leading-relaxed text-[#C8D8EC] whitespace-pre-line">
+            {insights.ai_summary}
+          </div>
+        )}
       </div>
 
       {data.upcoming_holidays.length > 0 && (

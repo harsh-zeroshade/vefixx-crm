@@ -40,6 +40,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/billing/youpi-webhook",
+      "destination": "/api/youpi-webhook"
+    },
+    {
       "source": "/api/:path*",
       "destination": "/api/[...path]"
     },

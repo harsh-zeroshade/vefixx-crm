@@ -2,6 +2,7 @@
 // The Hobby plan allows at most 12 functions per deployment, so every handler
 // lives in /handlers and is imported here with a static route table.
 import adminAttendanceLogs from '../handlers/admin/attendance-logs.js';
+import adminInsights from '../handlers/admin/insights.js';
 import adminDailyTasks from '../handlers/admin/daily-tasks.js';
 import adminDashboard from '../handlers/admin/dashboard.js';
 import adminEmployees from '../handlers/admin/employees.js';
@@ -12,6 +13,13 @@ import adminProjects from '../handlers/admin/projects.js';
 import adminSimulatePing from '../handlers/admin/simulate-ping.js';
 import adminSites from '../handlers/admin/sites.js';
 import attendanceHistory from '../handlers/attendance/history.js';
+import automationDailySummary from '../handlers/automation/daily-summary.js';
+import automationMissingPunches from '../handlers/automation/missing-punches.js';
+import automationPendingLeaves from '../handlers/automation/pending-leaves.js';
+import automationTrialExpiry from '../handlers/automation/trial-expiry.js';
+import billingOrder from '../handlers/billing/order.js';
+import billingSummary from '../handlers/billing/summary.js';
+import billingWebhook from '../handlers/billing/webhook.js';
 import attendancePunchIn from '../handlers/attendance/punch-in.js';
 import attendancePunchOut from '../handlers/attendance/punch-out.js';
 import authChangePassword from '../handlers/auth/change-password.js';
@@ -44,6 +52,7 @@ import unsubscribe from '../handlers/unsubscribe.js';
 
 const routes = {
   'admin/attendance-logs': adminAttendanceLogs,
+  'admin/insights': adminInsights,
   'admin/daily-tasks': adminDailyTasks,
   'admin/dashboard': adminDashboard,
   'admin/employees': adminEmployees,
@@ -54,6 +63,13 @@ const routes = {
   'admin/simulate-ping': adminSimulatePing,
   'admin/sites': adminSites,
   'attendance/history': attendanceHistory,
+  'automation/daily-summary': automationDailySummary,
+  'automation/missing-punches': automationMissingPunches,
+  'automation/pending-leaves': automationPendingLeaves,
+  'automation/trial-expiry': automationTrialExpiry,
+  'billing/order': billingOrder,
+  'billing/summary': billingSummary,
+  'billing/youpi-webhook': billingWebhook,
   'attendance/punch-in': attendancePunchIn,
   'attendance/punch-out': attendancePunchOut,
   'auth/change-password': authChangePassword,

@@ -1,10 +1,13 @@
 import type {
   AttendanceLog,
+  BillingSummary,
   DailyTask,
   DailyTaskStatus,
   DashboardData,
   GeofenceAlert,
+  InsightsData,
   LiveLocationsResponse,
+  PaymentOrder,
   PayrollData,
   Project,
   ProjectStatus,
@@ -256,6 +259,16 @@ export const endpoints = {
   deleteDailyTask: (id: number) => api<{ ok: boolean }>(`/api/admin/daily-tasks?id=${id}`, { method: 'DELETE' }),
 
   payroll: (month: string) => api<PayrollData>(`/api/admin/payroll?month=${encodeURIComponent(month)}`),
+  insights: () => api<InsightsData>('/api/admin/insights'),
+
+  billingSummary: () => api<BillingSummary>('/api/billing/summary'),
+  createBillingOrder: (plan_id: number, months: number) =>
+    api<{ order: PaymentOrder; checkout_url: string; billing_month: string }>('/api/billing/order', {
+      method: 'POST',
+      body: JSON.stringify({ plan_id, months }),
+    }),
+  billingOrder: (order_id: string) =>
+    api<{ order: PaymentOrder }>(`/api/billing/order?order_id=${encodeURIComponent(order_id)}`),
   geofenceAlerts: (limit = 50, scope: 'today' | 'all' = 'all') =>
     api<{ alerts: GeofenceAlert[]; count: number }>(`/api/admin/geofence-alerts?limit=${limit}&scope=${scope}`),
 };
