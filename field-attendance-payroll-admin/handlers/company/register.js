@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
-import { hashPassword } from '../../lib/api/auth.js';
+import { hashPassword, passwordPolicyError } from '../../lib/api/auth.js';
 import { VerificationError, issueVerificationCode } from '../../lib/api/emailVerification.js';
 import {
   ParentVerificationError,
@@ -44,6 +44,13 @@ export default async function handler(req, res) {
     }
     const { company_name, email, password, phone, industry, age } = parsed.data;
     const lowerEmail = email.trim().toLowerCase();
+    const policyError = passwordPolicyError(password, lowerEmail);
+    if (policyError) {
+      return sendError(res, 400, 'WEAK_PASSWORD', {
+        message: policyError,
+        details: [{ field: 'password', message: policyError }],
+      });
+    }
     const needsParent = typeof age === 'number' && age < 18;
     if (needsParent && !isValidPhone(parsed.data.parent_phone)) {
       return sendError(res, 400, 'PARENT_PHONE_REQUIRED', {

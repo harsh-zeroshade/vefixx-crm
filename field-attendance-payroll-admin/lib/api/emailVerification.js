@@ -2,6 +2,7 @@
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import supabase from '../../handlers/db-client.js';
+import { renderOtpEmail } from './emailTemplate.js';
 
 export const CODE_TTL_MINUTES = 10;
 const RESEND_COOLDOWN_SECONDS = 45;
@@ -21,7 +22,7 @@ function normalizeEmail(email) {
   return String(email || '').trim().toLowerCase();
 }
 
-async function sendMail({ to, subject, text, html }) {
+export async function sendMail({ to, subject, text, html, headers }) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return { delivered: false };
   const from = process.env.EMAIL_FROM;
@@ -34,7 +35,7 @@ async function sendMail({ to, subject, text, html }) {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ from, to: [to], subject, text, html }),
+    body: JSON.stringify({ from, to: [to], subject, text, html, ...(headers ? { headers } : {}) }),
   });
   if (!response.ok) {
     let body = {};
@@ -85,14 +86,21 @@ export async function issueVerificationCode(rawEmail, name) {
   );
   if (upsertErr) throw upsertErr;
 
-  const greeting = name ? `Hi ${String(name).split(' ')[0]},` : 'Hi,';
   let delivered = false;
   try {
+    const mail = renderOtpEmail({
+      name,
+      code,
+      purpose: 'verification',
+      ttlMinutes: CODE_TTL_MINUTES,
+      email,
+    });
     const result = await sendMail({
       to: email,
-      subject: `Your VeFixx verification code: ${code}`,
-      text: `${greeting}\n\nYour VeFixx email verification code is ${code}.\nIt expires in ${CODE_TTL_MINUTES} minutes.\n\nIf you did not request this, ignore this mail.`,
-      html: `<p>${greeting}</p><p>Your VeFixx email verification code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${code}</p><p>It expires in ${CODE_TTL_MINUTES} minutes. If you did not request this, ignore this mail.</p>`,
+      subject: mail.subject,
+      text: mail.text,
+      html: mail.html,
+      headers: mail.headers,
     });
     delivered = result.delivered;
   } catch (error) {

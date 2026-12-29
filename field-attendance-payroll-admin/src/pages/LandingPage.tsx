@@ -18,7 +18,7 @@ import { Smartphone } from 'lucide-react';
 /** App download section */
 function DownloadSection() {
   return (
-    <section id="download" className="py-16 sm:py-28">
+    <section id="download" className="py-[clamp(4rem,2.6rem+5.5vw,7rem)]">
       <div className="mx-auto max-w-4xl px-4 text-center sm:px-5">
         <div
           className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.2em] mb-6"
@@ -30,7 +30,7 @@ function DownloadSection() {
 
         <h2
           className="font-display font-bold leading-[1.05] tracking-tight"
-          style={{ fontSize: 'clamp(2rem,5vw,3.5rem)', color: '#F0F5FF' }}
+          style={{ fontSize: 'clamp(2rem, 1.41rem + 2.61vw, 3.5rem)', color: '#F0F5FF' }}
         >
           Your team punches in from the field.<br />
           <span style={{ color: '#22e6ff' }}>You see it happen, live.</span>
@@ -105,7 +105,7 @@ function DownloadSection() {
 export default function LandingPage() {
   return (
     <AppProvider>
-      <div className="relative min-h-screen overflow-x-clip bg-obsidian text-ink">
+      <div className="relative min-h-dvh overflow-x-clip bg-obsidian text-ink">
         <Navbar />
         <main>
           <Hero />

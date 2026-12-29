@@ -10,6 +10,7 @@ export interface Employee {
   monthlyBaseSalary?: number;
   faceEnrolled?: boolean;
   faceEnrolledAt?: string | null;
+  mustChangePassword?: boolean;
   bankAccount?: string | null;
   bankIfsc?: string | null;
   bankFullName?: string | null;

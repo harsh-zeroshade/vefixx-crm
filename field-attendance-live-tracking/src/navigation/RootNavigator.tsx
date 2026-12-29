@@ -13,6 +13,7 @@ import HistoryScreen from '../screens/HistoryScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import SelfieScreen from '../screens/SelfieScreen';
 import FaceSetupScreen from '../screens/FaceSetupScreen';
+import ChangePasswordScreen from '../screens/ChangePasswordScreen';
 import LeaveScreen from '../screens/LeaveScreen';
 import TasksScreen from '../screens/TasksScreen';
 import type { RootStackParamList, MainTabParamList } from './types';
@@ -107,7 +108,7 @@ function MainTabs() {
 }
 
 export default function RootNavigator() {
-  const { status } = useAuth();
+  const { status, employee } = useAuth();
   const { faceEnrolled } = useShift();
   const theme = useTheme();
   const { colors } = theme;
@@ -153,6 +154,8 @@ export default function RootNavigator() {
         {status === 'authenticated' ? (
           faceEnrolled === false ? (
             <RootStack.Screen name="FaceSetup" component={FaceSetupScreen} />
+          ) : employee?.mustChangePassword ? (
+            <RootStack.Screen name="ChangePassword" component={ChangePasswordScreen} />
           ) : (
             <>
               <RootStack.Screen name="Main" component={MainTabs} />

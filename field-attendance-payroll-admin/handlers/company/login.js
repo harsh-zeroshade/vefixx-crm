@@ -1,18 +1,29 @@
+import { z } from 'zod';
 import supabase from '../db-client.js';
-import { applyCors, sendError, methodNotAllowed } from '../../lib/api/http.js';
+import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
 import { verifyPassword, signToken } from '../../lib/api/auth.js';
 import { VerificationError, issueVerificationCode } from '../../lib/api/emailVerification.js';
+import { clientIp, enforceRateLimit } from '../../lib/api/rateLimit.js';
+
+const schema = z.object({
+  email: z.string().trim().min(3, 'Email is required'),
+  password: z.string().min(1, 'Password is required'),
+});
 
 // POST /api/company/login — company admin login
 export default async function handler(req, res) {
   if (applyCors(req, res)) return;
   if (req.method !== 'POST') return methodNotAllowed(res);
   try {
-    const { email, password } = req.body || {};
-    if (!email || !password) {
-      return sendError(res, 400, 'VALIDATION_ERROR', { message: 'Email and password are required.' });
+    const parsed = schema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return sendError(res, 400, 'VALIDATION_ERROR', { message: 'Email and password are required.', details: zodDetails(parsed.error) });
     }
+    const { email, password } = parsed.data;
     const lowerEmail = String(email).trim().toLowerCase();
+    const ip = clientIp(req);
+    if (!(await enforceRateLimit(req, res, `company-login:ip:${ip}`, { windowMs: 300_000, max: 40, durable: true, message: 'Too many sign-in attempts. Try again in a few minutes.' }))) return;
+    if (!(await enforceRateLimit(req, res, `company-login:email:${lowerEmail}`, { windowMs: 300_000, max: 15, durable: true, message: 'Too many sign-in attempts for this email. Try again in a few minutes.' }))) return;
     const { data: company, error } = await supabase
       .from('companies')
       .select('*')

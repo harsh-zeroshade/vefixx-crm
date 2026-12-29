@@ -8,6 +8,9 @@ export interface User {
   full_name: string;
   role: Role;
   phone: string | null;
+  designation?: string | null;
+  company_id?: number | null;
+  must_change_password?: boolean;
   employee_code: string | null;
   bank_account: string | null;
   bank_ifsc: string | null;

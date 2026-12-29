@@ -14,10 +14,14 @@ import adminSites from '../handlers/admin/sites.js';
 import attendanceHistory from '../handlers/attendance/history.js';
 import attendancePunchIn from '../handlers/attendance/punch-in.js';
 import attendancePunchOut from '../handlers/attendance/punch-out.js';
+import authChangePassword from '../handlers/auth/change-password.js';
 import authEmailSend from '../handlers/auth/email/send.js';
 import authEmailVerify from '../handlers/auth/email/verify.js';
 import authLogin from '../handlers/auth/login.js';
 import authMe from '../handlers/auth/me.js';
+import authPasswordForgot from '../handlers/auth/password/forgot.js';
+import authPasswordReset from '../handlers/auth/password/reset.js';
+import authProfile from '../handlers/auth/profile.js';
 import authParentSend from '../handlers/auth/parent/send.js';
 import authParentVerify from '../handlers/auth/parent/verify.js';
 import authRegisterEmployee from '../handlers/auth/register-employee.js';
@@ -36,6 +40,7 @@ import leavesIndex from '../handlers/leaves/index.js';
 import leavesBalance from '../handlers/leaves/balance.js';
 import leavesCancel from '../handlers/leaves/cancel.js';
 import locationsPing from '../handlers/locations/ping.js';
+import unsubscribe from '../handlers/unsubscribe.js';
 
 const routes = {
   'admin/attendance-logs': adminAttendanceLogs,
@@ -51,10 +56,14 @@ const routes = {
   'attendance/history': attendanceHistory,
   'attendance/punch-in': attendancePunchIn,
   'attendance/punch-out': attendancePunchOut,
+  'auth/change-password': authChangePassword,
   'auth/email/send': authEmailSend,
   'auth/email/verify': authEmailVerify,
   'auth/login': authLogin,
   'auth/me': authMe,
+  'auth/password/forgot': authPasswordForgot,
+  'auth/password/reset': authPasswordReset,
+  'auth/profile': authProfile,
   'auth/parent/send': authParentSend,
   'auth/parent/verify': authParentVerify,
   'auth/register-employee': authRegisterEmployee,
@@ -72,6 +81,7 @@ const routes = {
   leaves: leavesIndex,
   'leaves/balance': leavesBalance,
   'locations/ping': locationsPing,
+  unsubscribe,
 };
 
 function routeKey(req) {

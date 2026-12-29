@@ -24,6 +24,9 @@ interface AuthContextValue {
   login: (identifier: string, password: string) => Promise<void>;
   verifyEmail: (email: string, code: string) => Promise<void>;
   resendVerification: (email: string) => Promise<{ message?: string; delivered?: boolean }>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  requestPasswordReset: (email: string) => Promise<{ message?: string; delivered?: boolean }>;
+  resetPassword: (email: string, code: string, newPassword: string) => Promise<{ message?: string }>;
   logout: (notice?: string) => Promise<void>;
   sessionNotice: string | null;
   clearNotice: () => void;
@@ -135,6 +138,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     );
   }, []);
 
+  const requestPasswordReset = useCallback(async (email: string) => {
+    return apiPost<{ message?: string; delivered?: boolean }>(
+      '/api/auth/password/forgot',
+      { email: email.trim().toLowerCase() },
+      { skipAuth: true, timeoutMs: 20_000 }
+    );
+  }, []);
+
+  const resetPassword = useCallback(async (email: string, code: string, newPassword: string) => {
+    return apiPost<{ message?: string }>(
+      '/api/auth/password/reset',
+      { email: email.trim().toLowerCase(), code, new_password: newPassword },
+      { skipAuth: true, timeoutMs: 20_000 }
+    );
+  }, []);
+
   const patchEmployee = useCallback((patch: Partial<Employee>) => {
     setEmployee((current) => {
       if (!current) return current;
@@ -143,6 +162,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return next;
     });
   }, []);
+
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    await apiPost<unknown>(
+      '/api/auth/change-password',
+      { current_password: currentPassword, new_password: newPassword },
+      { timeoutMs: 20_000 }
+    );
+    patchEmployee({ mustChangePassword: false });
+  }, [patchEmployee]);
 
   const clearNotice = useCallback(() => setSessionNotice(null), []);
 
@@ -154,12 +182,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       login,
       verifyEmail,
       resendVerification,
+      changePassword,
+      requestPasswordReset,
+      resetPassword,
       logout,
       sessionNotice,
       clearNotice,
       patchEmployee,
     }),
-    [status, employee, token, login, verifyEmail, resendVerification, logout, sessionNotice, clearNotice, patchEmployee]
+    [status, employee, token, login, verifyEmail, resendVerification, changePassword, requestPasswordReset, resetPassword, logout, sessionNotice, clearNotice, patchEmployee]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

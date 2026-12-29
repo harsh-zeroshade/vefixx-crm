@@ -96,7 +96,7 @@ export default function DemoModal() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ duration: 0.4, ease: EASE_OUT }}
-            className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl glass-nav p-6 sm:p-8"
+            className="relative max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-3xl glass-nav p-6 sm:p-8"
           >
             <button
               type="button"

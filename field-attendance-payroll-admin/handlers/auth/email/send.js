@@ -24,11 +24,15 @@ export default async function handler(req, res) {
     const email = parsed.data.email.trim().toLowerCase();
     if (!(await enforceRateLimit(req, res, `email-send:${clientIp(req)}:${email}`, { windowMs: 600_000, max: 6, durable: true, message: 'Too many code requests. Try again later.' }))) return;
     const account = await findAccount(email);
-    if (!account) {
-      return sendError(res, 404, 'ACCOUNT_NOT_FOUND', { message: 'No account exists for this email.' });
-    }
-    if (account.row.email_verified) {
-      return sendError(res, 400, 'ALREADY_VERIFIED', { message: 'This email is already verified. You can sign in.' });
+    // Do not reveal whether an account exists for this email.
+    if (!account || account.row.email_verified) {
+      return res.status(200).json({
+        ok: true,
+        sent: true,
+        delivered: false,
+        expires_in_seconds: 600,
+        message: 'If this email needs verification, we sent a 6-digit verification code.',
+      });
     }
 
     const name = account.kind === 'user' ? account.row.full_name : account.row.name;

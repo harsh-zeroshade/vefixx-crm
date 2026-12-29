@@ -138,7 +138,10 @@ export default function Employees() {
   const validate = (f: EmployeeForm): string | null => {
     if (f.full_name.trim().length < 2) return 'Full name must be at least 2 characters.';
     if (!f.id && !EMAIL_RE.test(f.email.trim())) return 'Enter a valid work email address.';
-    if (!f.id && f.password.length < 6) return 'Password must be at least 6 characters.';
+    if (!f.id && f.password.length < 8) return 'Temporary password must be at least 8 characters.';
+    if (!f.id && !(/[A-Za-z]/.test(f.password) && /[0-9]/.test(f.password))) {
+      return 'Temporary password must include at least one letter and one number.';
+    }
     const salary = Number(f.monthly_base_salary);
     if (!Number.isFinite(salary) || salary < 0) return 'Monthly base salary must be 0 or more.';
     const shift = Number(f.standard_shift_hours);
@@ -577,7 +580,7 @@ export default function Employees() {
                     id="emp-password"
                     type="text"
                     className="field mono"
-                    placeholder="min. 6 characters"
+                    placeholder="min. 8 characters (letter + number)"
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
                   />
@@ -728,7 +731,7 @@ export default function Employees() {
             </div>
 
             <div className="panel-inset mt-4 px-3.5 py-3 text-[11px] leading-relaxed text-[#8AA3C0]">
-              Hourly rate = monthly base ÷ (weekdays in month × shift hours). Example:{' '}
+              Hourly rate = monthly base ÷ (working days in month × shift hours). The employee must change this temporary password on first app sign in. Example:{' '}
               <span className="mono text-[#C8D8EC]">
                 {fmtCurrency(Number(form.monthly_base_salary) || 0)} ÷ (23 × {Number(form.standard_shift_hours) || 8}h) ={' '}
                 {fmtCurrency(

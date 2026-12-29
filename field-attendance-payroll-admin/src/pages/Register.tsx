@@ -233,7 +233,7 @@ export default function Register() {
                   autoComplete="one-time-code"
                   maxLength={6}
                   placeholder="123456"
-                  style={{ letterSpacing: '0.5em', fontSize: 20, fontWeight: 700, textAlign: 'center', fontFamily: '"JetBrains Mono",monospace' }}
+                  style={{ letterSpacing: '0.5em', fontSize: '1.25rem', fontWeight: 700, textAlign: 'center', fontFamily: '"JetBrains Mono",monospace' }}
                   value={parentCode}
                   onChange={e => setParentCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 />
@@ -292,7 +292,7 @@ export default function Register() {
                   autoComplete="one-time-code"
                   maxLength={6}
                   placeholder="123456"
-                  style={{ letterSpacing: '0.5em', fontSize: 20, fontWeight: 700, textAlign: 'center', fontFamily: '"JetBrains Mono",monospace' }}
+                  style={{ letterSpacing: '0.5em', fontSize: '1.25rem', fontWeight: 700, textAlign: 'center', fontFamily: '"JetBrains Mono",monospace' }}
                   value={code}
                   onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 />

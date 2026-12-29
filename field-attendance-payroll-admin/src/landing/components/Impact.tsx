@@ -8,7 +8,7 @@ export default function Impact() {
   const ref = useStaggerReveal<HTMLDivElement>(stats.length > 0);
 
   return (
-    <section id="impact" className="relative scroll-mt-20 py-16 sm:py-24">
+    <section id="impact" className="relative scroll-mt-20 py-[clamp(4rem,2.2rem+5vw,6rem)]">
       <div className="mx-auto max-w-7xl px-5">
         <div ref={ref} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {stats.map((s) => (

@@ -20,6 +20,7 @@ const Leave        = lazy(() => import('./pages/Leave'));
 const Projects     = lazy(() => import('./pages/Projects'));
 const DailyTasks   = lazy(() => import('./pages/DailyTasks'));
 const Payroll      = lazy(() => import('./pages/Payroll'));
+const Profile      = lazy(() => import('./pages/Profile'));
 
 /**
  * Full-screen loading splash shown while AuthContext restores the JWT session.
@@ -113,6 +114,7 @@ export default function App() {
           <Route path="/daily-tasks" element={<DailyTasks />} />
           <Route path="/payroll"     element={<Payroll />} />
           <Route path="/employees"   element={<Employees />} />
+          <Route path="/profile"     element={<Profile />} />
         </Route>
 
         {/* ── Catch-all: smart redirect based on auth state ── */}

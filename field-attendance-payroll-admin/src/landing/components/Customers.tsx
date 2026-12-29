@@ -9,7 +9,7 @@ export default function Customers() {
   const ref = useStaggerReveal<HTMLDivElement>(customers.length > 0);
 
   return (
-    <section id="customers" className="relative scroll-mt-20 py-24 sm:py-32">
+    <section id="customers" className="relative scroll-mt-20 py-[clamp(4rem,2.6rem+5.5vw,7rem)]">
       <div className="mx-auto max-w-7xl px-5">
         <SectionHeader
           kicker="Customers"

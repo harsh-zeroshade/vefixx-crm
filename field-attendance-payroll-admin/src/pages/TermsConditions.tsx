@@ -47,7 +47,14 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: '7. Plans and payment',
     body: [
       'Paid plans are billed in Indian Rupees (INR), exclusive of GST, as shown on the website. The free trial lasts 14 days. The Starter plan is free for up to 25 employees.',
-      'Unpaid accounts may be limited or paused after the due date.',
+      'Unpaid accounts may be limited or paused after the due date. Invoices and GST details are provided on request.',
+    ],
+  },
+  {
+    title: '7A. Indian law compliance',
+    body: [
+      'Vefixx operates in compliance with the Information Technology Act, 2000 (as amended), the Digital Personal Data Protection Act, 2023 and the Consumer Protection Act, 2019. We do not host or transmit content prohibited by Indian law.',
+      'Employers must use attendance, location, selfie and payroll data only for lawful employment purposes and must give employees the notices required by the DPDP Act, 2023. Payroll and statutory deductions (PF, ESI, professional tax) must be verified by the employer before payment.',
     ],
   },
   {
@@ -76,9 +83,10 @@ const SECTIONS: { title: string; body: string[] }[] = [
     ],
   },
   {
-    title: '12. Contact',
+    title: '12. Grievance redressal and contact',
     body: [
-      'For questions about these terms, use the demo or support form on the Vefixx website. We reply within one working day.',
+      'Grievance Officer: VeFixx, email info@vefixx.com. For questions about these terms, billing or account issues, write to the Grievance Officer. We acknowledge complaints within 48 hours and aim to resolve them within 30 days.',
+      'You can unsubscribe from non-essential emails with the unsubscribe link in the email footer. Emails about account security (OTP codes) are transactional and are sent only when you request them.',
     ],
   },
 ];
@@ -104,7 +112,7 @@ export default function TermsConditions() {
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#3B82F6]">Legal</div>
               <h1 className="mt-1 font-display text-2xl font-semibold text-[#F0F5FF] sm:text-3xl">Terms &amp; Conditions</h1>
-              <p className="mt-1 text-sm text-[#8AA3C0]">Last updated: December 2026</p>
+              <p className="mt-1 text-sm text-[#8AA3C0]">Last updated: December 2026 · Governed by Indian law</p>
             </div>
           </div>
 

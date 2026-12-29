@@ -79,6 +79,10 @@ export function normalizeEmployee(raw: unknown, fallback?: Partial<Employee>): E
         : fallback?.faceEnrolled,
     faceEnrolledAt:
       pick(source, ['face_enrolled_at', 'faceEnrolledAt']) ?? fallback?.faceEnrolledAt ?? null,
+    mustChangePassword:
+      typeof pick(source, ['must_change_password', 'mustChangePassword']) === 'boolean'
+        ? pick(source, ['must_change_password', 'mustChangePassword'])
+        : fallback?.mustChangePassword,
     bankAccount: pick(source, ['bank_account', 'bankAccount']) ?? fallback?.bankAccount ?? null,
     bankIfsc: pick(source, ['bank_ifsc', 'bankIfsc', 'ifsc']) ?? fallback?.bankIfsc ?? null,
     bankFullName: pick(source, ['bank_account_name', 'bankAccountName', 'bankFullName']) ?? fallback?.bankFullName ?? null,

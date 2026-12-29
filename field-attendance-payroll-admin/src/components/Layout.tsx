@@ -11,6 +11,7 @@ import {
   MapPinned,
   Menu,
   Radar,
+  UserRound,
   Users,
   Wallet,
   X,
@@ -30,6 +31,7 @@ const NAV_ITEMS = [
   { to: '/leave',      label: 'Leave',          icon: CalendarDays,    end: false },
   { to: '/payroll',    label: 'Payroll',        icon: Wallet,          end: false },
   { to: '/employees',  label: 'Employees',      icon: Users,           end: false },
+  { to: '/profile',    label: 'Profile',        icon: UserRound,       end: true  },
 ];
 
 /* Prefetch the lazy page chunk as soon as the user hovers/focuses a nav item. */
@@ -43,6 +45,7 @@ const PAGE_PREFETCH: Record<string, () => Promise<unknown>> = {
   '/leave':      () => import('../pages/Leave'),
   '/payroll':    () => import('../pages/Payroll'),
   '/employees':  () => import('../pages/Employees'),
+  '/profile':    () => import('../pages/Profile'),
 };
 
 const PAGE_LABELS: Record<string, string> = {
@@ -55,6 +58,7 @@ const PAGE_LABELS: Record<string, string> = {
   '/leave':      'Leave Management',
   '/payroll':    'Payroll',
   '/employees':  'Employees',
+  '/profile':    'Profile & Security',
 };
 
 /* ── Logo (re-used by Login page) ────────────────────────── */
@@ -325,11 +329,11 @@ export default function Layout() {
   };
 
   return (
-    <div className="flex min-h-screen" style={{ background: '#060D1A' }}>
+    <div className="flex min-h-dvh" style={{ background: '#060D1A' }}>
 
       {/* ── Desktop sidebar — CSS width transition like reference ── */}
       <aside
-        className="sticky top-0 hidden h-screen flex-shrink-0 overflow-hidden lg:block"
+        className="sticky top-0 hidden h-dvh flex-shrink-0 overflow-hidden lg:block"
         style={{
           width: collapsed ? 72 : 260,
           transition: 'width 0.4s ease',
@@ -365,7 +369,7 @@ export default function Layout() {
       </aside>
 
       {/* ── Main content ── */}
-      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
 
         {/* Top bar */}
         <header

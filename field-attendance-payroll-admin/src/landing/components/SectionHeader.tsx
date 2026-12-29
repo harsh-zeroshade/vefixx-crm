@@ -30,7 +30,7 @@ export default function SectionHeader({
         as="h2"
         text={title}
         highlight={highlight}
-        className="mt-4 font-display text-[clamp(2rem,4.6vw,3.75rem)] font-bold leading-[1.03] tracking-[-0.035em]"
+        className="mt-4 font-display text-[clamp(2rem,1.32rem_+_3.04vw,3.75rem)] font-bold leading-[1.03] tracking-[-0.035em] [overflow-wrap:break-word]"
       />
       {description && (
         <p className="mt-5 text-base leading-relaxed text-white/60 sm:text-lg">{description}</p>

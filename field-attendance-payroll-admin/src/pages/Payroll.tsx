@@ -5,6 +5,7 @@ import {
   Clock,
   Download,
   FileSpreadsheet,
+  Printer,
   RefreshCw,
   Users,
   Wallet,
@@ -47,6 +48,16 @@ export default function Payroll() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<PayrollRow | null>(null);
+  const [companyName, setCompanyName] = useState('VeFixx');
+
+  useEffect(() => {
+    endpoints
+      .profile()
+      .then((res) => {
+        if (res.company?.name) setCompanyName(res.company.name);
+      })
+      .catch(() => {});
+  }, []);
 
   const load = useCallback(
     async (silent = false, m: string = month) => {
@@ -83,6 +94,94 @@ export default function Payroll() {
     if (!data) return 0;
     return Math.max(1, ...data.rows.map((r) => r.earned_salary));
   }, [data]);
+
+  const printSalarySlip = (row: PayrollRow, month: string) => {
+    const r2 = (v: number) => Math.round(v * 100) / 100;
+    const gross = r2(row.earned_salary || 0);
+    const basic = r2(gross * 0.5);
+    const hra = r2(basic * 0.4);
+    const other = r2(gross - basic - hra);
+    const pfEmployee = r2(basic * 0.12);
+    const esiEmployee = gross > 0 && gross <= 21000 ? r2(gross * 0.0075) : 0;
+    const pt = gross > 10000 ? 200 : 0;
+    const totalDeductions = r2(pfEmployee + esiEmployee + pt);
+    const netPay = Math.max(0, r2(gross - totalDeductions));
+    const pfEmployer = Math.min(r2(basic * 0.12), 1800);
+    const esiEmployer = gross > 0 && gross <= 21000 ? r2(gross * 0.0325) : 0;
+    const esc = (v: unknown) =>
+      String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const inr = (v: number) =>
+      new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 }).format(v);
+    const slipNo = `VF-${month.replace('-', '')}-${String(row.user_id).padStart(4, '0')}`;
+    const html = `<!doctype html><html><head><meta charset="utf-8" /><title>Salary Slip ${esc(slipNo)}</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;padding:24px;background:#eef2f7;font-family:Arial,Helvetica,sans-serif;color:#0f172a}
+  .slip{max-width:820px;margin:0 auto;background:#fff;border:1px solid #d7dfea;border-radius:10px;overflow:hidden}
+  .hd{display:flex;justify-content:space-between;gap:16px;padding:20px 26px;background:#0b1b33;color:#fff}
+  .brand{font-size:22px;font-weight:800;letter-spacing:.4px} .sub{font-size:11px;color:#9db9e2;margin-top:3px}
+  .slip-title{text-align:right} .slip-title h1{margin:0;font-size:16px;letter-spacing:1.6px;text-transform:uppercase;color:#fff}
+  .slip-title div{font-size:11px;color:#9db9e2;margin-top:4px}
+  .sec{padding:18px 26px;border-bottom:1px solid #e5eaf1}
+  .sec h2{margin:0 0 10px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#2563eb}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;font-size:12.5px}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed #e5eaf1}
+  .row span:first-child{color:#64748b} .row span:last-child{font-weight:600;text-align:right}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#64748b;padding:6px 0;border-bottom:1px solid #cbd5e1}
+  th:last-child,td:last-child{text-align:right} td{padding:7px 0;border-bottom:1px solid #eef2f6;color:#1e293b}
+  .total td{font-weight:700;border-top:1.5px solid #0f172a;border-bottom:none;padding-top:9px}
+  .net{margin:18px 26px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px}
+  .net span{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#1d4ed8}
+  .net strong{font-size:24px;color:#1d4ed8}
+  .ft{padding:14px 26px 22px;font-size:10.5px;line-height:1.6;color:#64748b}
+  .sign{display:flex;justify-content:space-between;margin-top:18px;font-size:11px;color:#475569}
+  @media print{body{background:#fff;padding:0}.slip{border:none;border-radius:0}}
+</style></head><body><div class="slip">
+<div class="hd"><div><div class="brand">${esc(companyName)}</div><div class="sub">Salary slip generated from VeFixx HRMS</div></div>
+<div class="slip-title"><h1>Salary Slip</h1><div>${esc(monthLabel(month))} · ${esc(slipNo)}</div></div></div>
+<div class="sec"><h2>Employee details</h2><div class="grid">
+<div><div class="row"><span>Employee name</span><span>${esc(row.full_name)}</span></div>
+<div class="row"><span>Employee code</span><span>${esc(row.employee_code || '—')}</span></div>
+<div class="row"><span>Email</span><span>${esc(row.email)}</span></div></div>
+<div><div class="row"><span>Work site</span><span>${esc(row.site_name)}</span></div>
+<div class="row"><span>Pay period</span><span>${esc(monthLabel(month))}</span></div>
+<div class="row"><span>Working days</span><span>${row.days_worked} of ${row.working_days_in_month} · ${row.standard_shift_hours}h shift</span></div></div>
+</div></div>
+<div class="sec"><h2>Earnings &amp; deductions</h2><div class="cols">
+<div><table><thead><tr><th>Earnings</th><th>Amount (INR)</th></tr></thead><tbody>
+<tr><td>Basic salary (50% of gross)</td><td>${esc(inr(basic))}</td></tr>
+<tr><td>House rent allowance (40% of basic)</td><td>${esc(inr(hra))}</td></tr>
+<tr><td>Other allowances &amp; overtime</td><td>${esc(inr(other))}</td></tr>
+<tr class="total"><td>Gross earnings</td><td>${esc(inr(gross))}</td></tr>
+</tbody></table></div>
+<div><table><thead><tr><th>Deductions</th><th>Amount (INR)</th></tr></thead><tbody>
+<tr><td>Provident Fund (12% of basic)</td><td>${esc(inr(pfEmployee))}</td></tr>
+<tr><td>ESI employee (0.75%)</td><td>${esc(inr(esiEmployee))}</td></tr>
+<tr><td>Professional tax</td><td>${esc(inr(pt))}</td></tr>
+<tr class="total"><td>Total deductions</td><td>${esc(inr(totalDeductions))}</td></tr>
+</tbody></table></div></div></div>
+<div class="net"><span>Net salary payable</span><strong>${esc(inr(netPay))}</strong></div>
+<div class="sec"><h2>Attendance &amp; employer contributions</h2><div class="grid">
+<div><div class="row"><span>Days worked</span><span>${row.days_worked}</span></div>
+<div class="row"><span>Completed shifts</span><span>${row.shifts_completed}</span></div>
+<div class="row"><span>Net working hours</span><span>${fmtHours(row.total_net_hours)}</span></div></div>
+<div><div class="row"><span>Employer PF contribution (info)</span><span>${esc(inr(pfEmployer))}</span></div>
+<div class="row"><span>Employer ESI contribution (info)</span><span>${esc(inr(esiEmployer))}</span></div>
+<div class="row"><span>Bank account</span><span>${row.bank_account ? '••••' + esc(row.bank_account.slice(-4)) : 'Not added'}</span></div></div>
+</div></div>
+<div class="ft">Statutory deductions are calculated at the current India rates: Provident Fund 12% of basic (employee), ESI 0.75% of gross when gross is up to ₹21,000, and professional tax of ₹200 when gross is above ₹10,000. Employer PF is capped at ₹1,800 per month. Deductions may vary by state and company policy. This is a system generated salary slip. For payroll queries, contact your company administrator.<div class="sign"><span>Generated on ${esc(fmtDateTimeUTC(new Date().toISOString()))}</span><span>Authorised signatory</span></div></div>
+</div></body></html>`;
+    const win = window.open('', '_blank');
+    if (win) {
+      win.document.write(html);
+      win.document.close();
+      win.focus();
+      window.setTimeout(() => win.print(), 350);
+    } else {
+      push({ tone: 'error', title: 'Popup blocked', message: 'Allow pop-ups for this site to open the salary slip.' });
+    }
+  };
 
   const exportCsv = () => {
     if (!data) return;
@@ -247,7 +346,7 @@ export default function Payroll() {
               <div className="mt-3 font-display text-[34px] font-semibold leading-none tracking-tight text-[#F0F5FF]">
                 {data.working_days_in_month}
               </div>
-              <div className="mt-3 text-xs text-[#8AA3C0]">Monday–Friday weekdays used as the payroll divisor</div>
+              <div className="mt-3 text-xs text-[#8AA3C0]">Monday–Saturday working days (Sunday off) used as the payroll divisor</div>
             </div>
 
             <div className="panel relative overflow-hidden p-5">
@@ -445,7 +544,7 @@ export default function Payroll() {
           <div className="mt-4 flex items-start gap-2.5 px-1 text-[11px] leading-relaxed text-[#546A85]">
             <Calculator className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3B82F6]/70" />
             <span>
-              Working days are counted as Monday–Friday weekdays in {monthLabel(data.month)}. Each employee&apos;s hourly rate
+              Working days are counted as Monday–Saturday (Sunday off) in {monthLabel(data.month)}. Each employee&apos;s hourly rate
               uses their own monthly base salary and standard shift hours. Open shifts accrue live on the dashboard but are
               only added to payroll once punched out.
             </span>
@@ -462,6 +561,12 @@ export default function Payroll() {
       >
         {selected && (
           <div className="space-y-3 text-sm">
+            <div className="flex justify-end">
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => printSalarySlip(selected, data?.month || month)}>
+                <Printer className="h-3.5 w-3.5" />
+                Print salary slip / Save PDF
+              </button>
+            </div>
             <div className="panel-inset p-4">
               <div className="text-[10px] uppercase tracking-[0.1em] text-[#546A85]">Name as in bank account</div>
               <div className="mt-1 text-[#F0F5FF]">{selected.bank_account_name || '—'}</div>

@@ -133,7 +133,7 @@ export default function Hero() {
   const dash = loading && !sites.length ? '—' : null;
 
   return (
-    <section id="top" ref={wrapRef} className="relative h-[205vh] sm:h-[235vh]">
+    <section id="top" ref={wrapRef} className="relative h-[205svh] sm:h-[235svh]">
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_45%,rgba(34,230,255,0.06),transparent_70%)]" />
         <Suspense
@@ -174,7 +174,7 @@ export default function Hero() {
             delay={0.25}
             text="Workforce Intelligence in Motion"
             highlight={['Motion']}
-            className="font-display text-[clamp(2.5rem,8.2vw,7.4rem)] font-bold leading-[0.94] tracking-[-0.045em]"
+            className="font-display text-[clamp(2.5rem,0.58rem_+_8.52vw,7.4rem)] font-bold leading-[0.94] tracking-[-0.045em] [overflow-wrap:break-word]"
           />
 
           <motion.p
@@ -195,14 +195,14 @@ export default function Hero() {
           >
             <a
               href="/register"
-              className="btn-volt inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold sm:px-7"
+              className="btn-volt inline-flex min-h-12 items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold sm:px-7"
             >
               Get Started Free
               <ArrowRight className="h-4 w-4" />
             </a>
             <a
               href="#download"
-              className="glass inline-flex items-center gap-2 rounded-full px-5 py-3.5 text-sm font-medium text-white/80 transition-colors hover:border-white/20 hover:text-white sm:px-6"
+              className="glass inline-flex min-h-12 items-center gap-2 rounded-full px-5 py-3.5 text-sm font-medium text-white/80 transition-colors hover:border-white/20 hover:text-white sm:px-6"
             >
               <Play className="h-3.5 w-3.5 fill-current text-volt" />
               Download mobile app
@@ -244,7 +244,7 @@ export default function Hero() {
             <span className="h-1.5 w-1.5 rounded-full bg-volt animate-ping" />
             Network online
           </div>
-          <h2 className="max-w-4xl font-display text-[clamp(1.7rem,6.8vw,5rem)] font-bold leading-[1.02] tracking-[-0.04em] drop-shadow-[0_4px_40px_rgba(5,5,7,0.95)] sm:leading-[0.98]">
+          <h2 className="max-w-4xl font-display text-[clamp(1.7rem,0.41rem_+_5.74vw,5rem)] font-bold leading-[1.02] tracking-[-0.04em] drop-shadow-[0_4px_40px_rgba(5,5,7,0.95)] sm:leading-[0.98] [overflow-wrap:break-word]">
             Every site. Every shift.
             <br />
             <span className="text-gradient">Every payout.</span> One network.

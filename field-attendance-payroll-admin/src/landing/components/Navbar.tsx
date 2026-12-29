@@ -46,7 +46,7 @@ export default function Navbar() {
             <li key={link.href}>
               <a
                 href={link.href}
-                className="rounded-full px-4 py-2 text-sm text-white/65 transition-colors hover:bg-white/5 hover:text-white"
+                className="inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm text-white/65 transition-colors hover:bg-white/5 hover:text-white"
               >
                 {link.label}
               </a>
@@ -57,7 +57,7 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           <a
             href="/login"
-            className="btn-volt hidden items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold sm:inline-flex"
+            className="btn-volt hidden min-h-11 items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold sm:inline-flex"
           >
             Sign In to Vefixx
             <ArrowUpRight className="h-4 w-4" />
@@ -67,7 +67,7 @@ export default function Navbar() {
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white md:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -89,7 +89,7 @@ export default function Navbar() {
                   <a
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className="block rounded-2xl px-4 py-3 text-sm text-white/75 transition-colors hover:bg-white/5 hover:text-white"
+                    className="flex min-h-11 items-center rounded-2xl px-4 py-3 text-sm text-white/75 transition-colors hover:bg-white/5 hover:text-white"
                   >
                     {link.label}
                   </a>
@@ -99,7 +99,7 @@ export default function Navbar() {
             <a
               href="/login"
               onClick={() => setOpen(false)}
-              className="btn-volt mt-2 flex w-full items-center justify-center gap-1.5 rounded-2xl px-4 py-3 text-sm font-semibold"
+              className="btn-volt mt-2 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-2xl px-4 py-3 text-sm font-semibold"
             >
               Sign In to Console
               <ArrowUpRight className="h-4 w-4" />

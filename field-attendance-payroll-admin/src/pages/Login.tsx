@@ -139,7 +139,7 @@ export default function Login() {
           height: '100dvh',
           background: 'linear-gradient(135deg, #0A1424 0%, #060D1A 100%)',
           borderRight: '1px solid rgba(255,255,255,0.07)',
-          padding: 'clamp(20px, 4vh, 44px) clamp(24px, 4vw, 52px)',
+          padding: 'clamp(1.25rem, 4vh, 2.75rem) clamp(1.5rem, 4vw, 3.25rem)',
         }}
       >
         {/* Grid noise */}
@@ -190,7 +190,7 @@ export default function Login() {
             display: 'inline-flex', alignItems: 'center', gap: 8,
             borderRadius: 999, padding: '5px 14px',
             background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.25)',
-            fontSize: 11, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase',
+            fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase',
             color: '#3B82F6', marginBottom: 20,
           }}>
             <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22C55E', animation: 'soft-blink 1.6s ease-in-out infinite' }} />
@@ -200,7 +200,7 @@ export default function Login() {
           {/* Headline — fixed size so it never wraps to huge */}
           <h1 style={{
             fontFamily: '"Space Grotesk",ui-sans-serif,sans-serif',
-            fontSize: 'clamp(28px,2.8vw,42px)',
+            fontSize: 'clamp(1.75rem, 1.41rem + 1.09vw, 2.625rem)',
             fontWeight: 700,
             lineHeight: 1.1,
             letterSpacing: '-0.03em',
@@ -211,7 +211,7 @@ export default function Login() {
             <span style={{ color: '#3B82F6' }}>Every rupee accounted for.</span>
           </h1>
 
-          <p style={{ marginTop: 16, fontSize: 14, lineHeight: 1.7, color: '#8AA3C0', maxWidth: 400 }}>
+          <p style={{ marginTop: 16, fontSize: '0.875rem', lineHeight: 1.7, color: '#8AA3C0', maxWidth: 400 }}>
             Vefixx turns field attendance into hard evidence — geofenced selfie punch-ins, live GPS tracking and payroll that calculates itself.
           </p>
 
@@ -231,8 +231,8 @@ export default function Login() {
                   <div style={{ width: 8, height: 8, borderRadius: '50%', background: f.color }} />
                 </div>
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: '#F0F5FF' }}>{f.title}</div>
-                  <div style={{ fontSize: 12, color: '#546A85', marginTop: 2 }}>{f.text}</div>
+                  <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#F0F5FF' }}>{f.title}</div>
+                  <div style={{ fontSize: '0.75rem', color: '#546A85', marginTop: 2 }}>{f.text}</div>
                 </div>
               </div>
             ))}
@@ -240,7 +240,7 @@ export default function Login() {
         </div>
 
         {/* Footer badges */}
-        <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexWrap: 'wrap', gap: 16, fontSize: 11, color: '#3A4E65' }}>
+        <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexWrap: 'wrap', gap: 16, fontSize: '0.6875rem', color: '#3A4E65' }}>
           {[
             { icon: <Shield style={{ width: 12, height: 12, color: '#3B82F6' }} />, text: 'JWT · role-based access' },
             { icon: <Smartphone style={{ width: 12, height: 12, color: '#3B82F6' }} />, text: 'Mobile app for field staff' },
@@ -274,18 +274,18 @@ export default function Login() {
 
           {/* Heading */}
           <div style={{ marginBottom: 24 }}>
-            <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#3B82F6' }}>
+            <div style={{ fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#3B82F6' }}>
               Admin / HR access
             </div>
             <h2 style={{
               marginTop: 6,
               fontFamily: '"Space Grotesk",ui-sans-serif,sans-serif',
-              fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em',
+              fontSize: '1.625rem', fontWeight: 700, letterSpacing: '-0.02em',
               color: '#F0F5FF', lineHeight: 1.2,
             }}>
               Sign in to console
             </h2>
-            <p style={{ marginTop: 6, fontSize: 13, color: '#8AA3C0' }}>
+            <p style={{ marginTop: 6, fontSize: '0.8125rem', color: '#8AA3C0' }}>
               Manage geofence sites, monitor live staff and run payroll.
             </p>
           </div>
@@ -298,7 +298,7 @@ export default function Login() {
                 background: 'rgba(59,130,246,0.08)', border: '1px solid rgba(59,130,246,0.25)',
               }}>
                 <ShieldCheck style={{ width: 18, height: 18, flexShrink: 0, marginTop: 1, color: '#3B82F6' }} />
-                <div style={{ fontSize: 13, lineHeight: 1.6, color: '#A8BDD4' }}>
+                <div style={{ fontSize: '0.8125rem', lineHeight: 1.6, color: '#A8BDD4' }}>
                   <div style={{ fontWeight: 600, color: '#F0F5FF', marginBottom: 2 }}>
                     {verifyKind === 'parent' ? 'Parent / guardian consent' : 'Verify your email'}
                   </div>
@@ -320,7 +320,7 @@ export default function Login() {
                   autoComplete="one-time-code"
                   maxLength={6}
                   placeholder="123456"
-                  style={{ letterSpacing: '0.5em', fontSize: 20, fontWeight: 700, textAlign: 'center', fontFamily: '"JetBrains Mono",monospace' }}
+                  style={{ letterSpacing: '0.5em', fontSize: '1.25rem', fontWeight: 700, textAlign: 'center', fontFamily: '"JetBrains Mono",monospace' }}
                   value={code}
                   onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 />
@@ -329,7 +329,7 @@ export default function Login() {
               {error && (
                 <div style={{
                   display: 'flex', alignItems: 'flex-start', gap: 10,
-                  borderRadius: 12, padding: '10px 14px', fontSize: 13,
+                  borderRadius: 12, padding: '10px 14px', fontSize: '0.8125rem',
                   background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.3)', color: '#FCA5A5',
                 }}>
                   <AlertCircle style={{ width: 15, height: 15, flexShrink: 0, marginTop: 1, color: '#F87171' }} />
@@ -337,18 +337,18 @@ export default function Login() {
                 </div>
               )}
               {notice && (
-                <div style={{ borderRadius: 12, padding: '10px 14px', fontSize: 13, background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.3)', color: '#86EFAC' }}>
+                <div style={{ borderRadius: 12, padding: '10px 14px', fontSize: '0.8125rem', background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.3)', color: '#86EFAC' }}>
                   {notice}
                 </div>
               )}
 
-              <button type="submit" className="btn btn-primary" style={{ height: 46, fontSize: 15, marginTop: 4 }} disabled={verifying || code.length !== 6}>
+              <button type="submit" className="btn btn-primary" style={{ height: 46, fontSize: '0.9375rem', marginTop: 4 }} disabled={verifying || code.length !== 6}>
                 {verifying && <Spinner className="h-4 w-4" />}
                 {verifying ? 'Verifying…' : 'Verify & sign in'}
                 {!verifying && <ArrowRight style={{ width: 16, height: 16 }} />}
               </button>
 
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, color: '#546A85' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', color: '#546A85' }}>
                 <button type="button" onClick={() => { setVerifyEmail(null); setError(null); setNotice(null); }} style={{ background: 'none', border: 'none', color: '#8AA3C0', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5, padding: 0 }}>
                   <ArrowLeft style={{ width: 13, height: 13 }} /> Back to sign in
                 </button>
@@ -412,7 +412,7 @@ export default function Login() {
             {error && (
               <div style={{
                 display: 'flex', alignItems: 'flex-start', gap: 10,
-                borderRadius: 12, padding: '10px 14px', fontSize: 13,
+                borderRadius: 12, padding: '10px 14px', fontSize: '0.8125rem',
                 background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.3)', color: '#FCA5A5',
               }}>
                 <AlertCircle style={{ width: 15, height: 15, flexShrink: 0, marginTop: 1, color: '#F87171' }} />
@@ -424,7 +424,7 @@ export default function Login() {
             <button
               type="submit"
               className="btn btn-primary"
-              style={{ height: 46, fontSize: 15, marginTop: 4 }}
+              style={{ height: 46, fontSize: '0.9375rem', marginTop: 4 }}
               disabled={busy}
             >
               {busy && <Spinner className="h-4 w-4" />}
@@ -436,13 +436,13 @@ export default function Login() {
 
           {/* Register + footer */}
           <div style={{ marginTop: 20, textAlign: 'center' }}>
-            <p style={{ fontSize: 12, color: '#546A85' }}>
+            <p style={{ fontSize: '0.75rem', color: '#546A85' }}>
               New to Vefixx?{' '}
               <a href="/register" style={{ color: '#3B82F6', fontWeight: 600 }}>
                 Register your company →
               </a>
             </p>
-            <p style={{ marginTop: 8, fontSize: 11, color: '#3A4E65' }}>
+            <p style={{ marginTop: 8, fontSize: '0.6875rem', color: '#3A4E65' }}>
               Secured with JWT · Role-based access · Geofence-verified attendance
             </p>
           </div>

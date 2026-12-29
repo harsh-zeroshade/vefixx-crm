@@ -119,7 +119,7 @@ export default function Bento() {
   const tabs = [{ slug: 'all', name: 'All modules' }, ...modules];
 
   return (
-    <section id="modules" className="relative scroll-mt-20 py-24 sm:py-32">
+    <section id="modules" className="relative scroll-mt-20 py-[clamp(4rem,2.6rem+5.5vw,7rem)]">
       <div className="pointer-events-none absolute inset-0 grid-lines [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,black,transparent)]" />
       <div className="relative mx-auto max-w-7xl px-5">
         <SectionHeader
@@ -139,7 +139,7 @@ export default function Bento() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveModule(t.slug)}
-                className={`relative shrink-0 rounded-full px-4 py-2 text-sm transition-colors ${
+                className={`relative inline-flex min-h-11 shrink-0 items-center rounded-full px-4 py-2 text-sm transition-colors ${
                   active ? 'text-obsidian' : 'text-white/60 hover:text-white'
                 }`}
               >

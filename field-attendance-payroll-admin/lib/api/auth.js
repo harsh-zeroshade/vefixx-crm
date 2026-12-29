@@ -35,6 +35,25 @@ export async function verifyPassword(plain, hash) {
   return bcrypt.compare(plain, hash);
 }
 
+/**
+ * Shared password policy (security baseline): at least 8 characters,
+ * with at least one letter and one number. Returns an error message or null.
+ */
+export function passwordPolicyError(password, email) {
+  const value = String(password || '');
+  if (value.length < 8) return 'Password must be at least 8 characters';
+  if (value.length > 128) return 'Password must be 128 characters or less';
+  if (!/[A-Za-z]/.test(value) || !/[0-9]/.test(value)) {
+    return 'Password must include at least one letter and one number';
+  }
+  const lower = value.toLowerCase();
+  if (email && lower === String(email).toLowerCase()) return 'Password cannot be the same as your email address';
+  if (['password', 'password1', 'password123', '12345678', 'qwerty123'].includes(lower)) {
+    return 'Choose a stronger password';
+  }
+  return null;
+}
+
 export function publicUser(u) {
   return {
     id: u.id,
@@ -42,6 +61,9 @@ export function publicUser(u) {
     full_name: u.full_name,
     role: u.role,
     phone: u.phone ?? null,
+    designation: u.designation ?? null,
+    company_id: u.company_id ?? null,
+    must_change_password: u.must_change_password === true,
     employee_code: u.employee_code ?? null,
     bank_account: u.bank_account ?? null,
     bank_ifsc: u.bank_ifsc ?? null,
@@ -74,7 +96,7 @@ export async function getAuthUser(req) {
   }
   const { data: user, error } = await supabase
     .from('users')
-    .select('id, email, full_name, role, phone, employee_code, bank_account, bank_ifsc, bank_account_name, site_id, company_id, monthly_base_salary, standard_shift_hours, is_active, email_verified, parent_verified, face_descriptor, face_photo_url, face_enrolled_at, created_at')
+    .select('*')
     .eq('id', payload.sub)
     .maybeSingle();
   if (error) return { error: 'AUTH_LOOKUP_FAILED', status: 500, message: error.message };

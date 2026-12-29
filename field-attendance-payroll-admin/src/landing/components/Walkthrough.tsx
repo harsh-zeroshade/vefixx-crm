@@ -382,7 +382,7 @@ export default function Walkthrough() {
                     <button
                       type="button"
                       onClick={() => goTo(i)}
-                      className="relative w-full rounded-2xl px-4 py-3 text-left"
+                      className="relative min-h-11 w-full rounded-2xl px-4 py-3 text-left"
                     >
                       {isActive && (
                         <motion.span
@@ -463,7 +463,7 @@ export default function Walkthrough() {
             as="h2"
             text="From site check-in to final payroll"
             highlight={['payroll']}
-            className="mt-4 font-display text-[clamp(2rem,7vw,3rem)] font-bold leading-[1.04] tracking-[-0.035em]"
+            className="mt-4 font-display text-[clamp(2rem,1.61rem_+_1.74vw,3rem)] font-bold leading-[1.04] tracking-[-0.035em] [overflow-wrap:break-word]"
           />
           <p className="mt-4 text-base leading-relaxed text-white/60">
             Follow a single shift as it travels through Vefixx — every event verified, every hour accounted for.

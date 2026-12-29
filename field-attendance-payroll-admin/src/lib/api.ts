@@ -175,6 +175,17 @@ export const endpoints = {
       body: JSON.stringify({ email, password }),
     }),
   me: () => api<{ user: User }>('/api/auth/me'),
+  profile: () =>
+    api<{ user: User; company: { id: number; name: string; email: string; phone: string | null; industry: string | null; created_at?: string } | null }>(
+      '/api/auth/profile'
+    ),
+  updateProfile: (payload: { full_name?: string; phone?: string | null }) =>
+    api<{ ok: boolean; user: User }>('/api/auth/profile', { method: 'PUT', body: JSON.stringify(payload) }),
+  changePassword: (payload: { current_password: string; new_password: string }) =>
+    api<{ ok: boolean; message: string; user: User }>('/api/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   verifyEmail: (email: string, code: string) =>
     api<VerifyEmailResponse>('/api/auth/email/verify', {
       method: 'POST',

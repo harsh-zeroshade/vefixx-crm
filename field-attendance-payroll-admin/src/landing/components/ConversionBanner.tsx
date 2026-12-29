@@ -20,7 +20,7 @@ export default function ConversionBanner() {
   };
 
   return (
-    <section id="demo" className="relative py-16 sm:py-28">
+    <section id="demo" className="relative py-[clamp(4rem,2.6rem+5.5vw,7rem)]">
       <div className="mx-auto max-w-7xl px-4 sm:px-5">
         <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#07080d] px-4 py-16 text-center sm:px-12 sm:py-28">
           <HorizonCanvas />
@@ -37,7 +37,7 @@ export default function ConversionBanner() {
               as="h2"
               text="Bring your whole workforce into one live network"
               highlight={['network']}
-              className="mt-5 font-display text-[clamp(1.75rem,7vw,4.5rem)] font-bold leading-[1.05] tracking-[-0.04em] sm:leading-[1.02]"
+              className="mt-5 font-display text-[clamp(1.75rem,0.67rem_+_4.78vw,4.5rem)] font-bold leading-[1.05] tracking-[-0.04em] sm:leading-[1.02] [overflow-wrap:break-word]"
             />
 
             <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/60 sm:text-lg">
@@ -57,18 +57,18 @@ export default function ConversionBanner() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Work email"
                   aria-label="Work email"
-                  className="min-w-0 flex-1 rounded-full border border-white/12 bg-white/[0.04] px-5 py-3.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-volt/60"
+                  className="min-h-12 min-w-0 flex-1 rounded-full border border-white/12 bg-white/[0.04] px-5 py-3.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-volt/60"
                 />
                 <input
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
                   placeholder="Company name"
                   aria-label="Company name"
-                  className="min-w-0 flex-1 rounded-full border border-white/12 bg-white/[0.04] px-5 py-3.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-volt/60 sm:max-w-[200px]"
+                  className="min-h-12 min-w-0 flex-1 rounded-full border border-white/12 bg-white/[0.04] px-5 py-3.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-volt/60 sm:max-w-[12.5rem]"
                 />
                 <button
                   type="submit"
-                  className="btn-volt inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold sm:w-auto"
+                  className="btn-volt inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold sm:w-auto"
                 >
                   Start free trial <ArrowRight className="h-4 w-4" />
                 </button>
@@ -82,7 +82,7 @@ export default function ConversionBanner() {
               <span className="hidden sm:inline">·</span>
               <span>Starter plan forever free</span>
               <span className="hidden sm:inline">·</span>
-              <a href="/login" className="text-white/70 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white">
+              <a href="/login" className="inline-flex min-h-11 items-center text-white/70 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white">
                 Already have an account? Sign in →
               </a>
             </div>

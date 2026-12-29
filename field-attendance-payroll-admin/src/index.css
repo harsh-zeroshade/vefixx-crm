@@ -53,11 +53,15 @@
   html {
     color-scheme: dark;
     scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
   }
   body {
     margin: 0;
-    min-height: 100vh;
-    overflow-x: hidden;
+    min-height: 100dvh;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+    overflow-x: clip;
     background-color: #060D1A;
     color: #C8D8EC;
     font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -78,6 +82,11 @@
     cursor: pointer;
   }
   button { cursor: pointer; }
+  a, button, input, select, textarea { touch-action: manipulation; }
+  img, video { max-width: 100%; height: auto; }
+  svg { max-width: 100%; }
+  h1, h2, h3 { overflow-wrap: anywhere; }
+  h1, h2 { text-wrap: balance; }
 }
 
 /* ─── Component classes ─── */
@@ -86,6 +95,7 @@
   /* ── Cards / surfaces ── */
   .panel {
     position: relative;
+    min-width: 0;
     border-radius: 20px;
     border: 1px solid rgba(255,255,255,0.07);
     background: linear-gradient(160deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.015) 100%), #0A1424;
@@ -143,6 +153,8 @@
     font-weight: 600;
     font-size: .86rem;
     padding: .6rem 1rem;
+    min-height: 2.5rem;
+    max-width: 100%;
     transition: all .15s ease;
     border: 1px solid transparent;
     white-space: nowrap;
@@ -332,19 +344,37 @@
 /* ─── Tablet / iPad fixes ───────────────────────────────────
    1. Stop iOS Safari zooming form fields (zoom shifts and overlaps layouts).
    2. Keep form controls inside their grid/flex cell. */
-@media (max-width: 1024px), (pointer: coarse) {
+@media (max-width: 64rem), (pointer: coarse) {
   .field,
   input:not([type="checkbox"]):not([type="radio"]),
   select,
   textarea {
-    font-size: 16px;
+    font-size: 1rem;
     min-width: 0;
   }
+}
+
+/* Touch targets: 44px minimum on touch screens (WCAG / mobile guidelines). */
+@media (pointer: coarse) {
+  .btn { min-height: 2.75rem; }
+  .btn-sm { min-height: 2.5rem; }
+  .field { min-height: 2.75rem; }
+}
+
+@media (max-width: 26rem) {
+  .btn { white-space: normal; text-align: center; }
+}
+
+/* Small-screen page spacing: keep the console comfortable on phones. */
+@media (max-width: 40rem) {
+  .panel { border-radius: 16px; }
+  .table-base thead th,
+  .table-base tbody td { padding-left: .7rem; padding-right: .7rem; }
 }
 input, select, textarea, button { font-family: inherit; }
 
 /* Hide non-essential login feature list on short landscape screens (iPad). */
-@media (max-height: 780px) {
+@media (max-height: 48.75rem) {
   .login-features { display: none !important; }
 }
 
@@ -542,11 +572,11 @@ input, select, textarea, button { font-family: inherit; }
 .no-scrollbar { -ms-overflow-style:none;scrollbar-width:none; }
 .no-scrollbar::-webkit-scrollbar{ display:none; }
 /* Walkthrough pinned layout */
-.wt-section   { padding-top:6rem;padding-bottom:6rem; }
+.wt-section   { padding-block:clamp(4rem, 2.6rem + 5.5vw, 7.5rem); }
 .wt-desktop   { display:none; }
 .wt-mobile    { display:block; }
 @media (min-width:1024px) and (prefers-reduced-motion:no-preference) {
-  .wt-section { height:100vh;padding-top:0;padding-bottom:0;display:flex;align-items:center; }
+  .wt-section { height:100svh;padding-top:0;padding-bottom:0;display:flex;align-items:center; }
   .wt-desktop { display:grid; }
   .wt-mobile  { display:none; }
 }

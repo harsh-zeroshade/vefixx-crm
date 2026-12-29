@@ -7,9 +7,9 @@ import { getWorkingDaysInMonth, calculateHourlyRate, todayDateString } from '../
 import { round } from '../../lib/api/geo.js';
 
 const bankDetailsSchema = z.object({
-  bank_account: z.string().trim().max(30).optional().nullable(),
-  bank_ifsc: z.string().trim().max(15).optional().nullable().transform((v) => (v ? v.toUpperCase() : v)),
-  bank_account_name: z.string().trim().max(100).optional().nullable(),
+  bank_account: z.string().trim().regex(/^$|^[0-9]{9,18}$/, 'Account number must be 9 to 18 digits').optional().nullable(),
+  bank_ifsc: z.string().trim().regex(/^$|^[A-Za-z]{4}0[A-Za-z0-9]{6}$/, 'IFSC code must be 11 characters, e.g. SBIN0001234').optional().nullable().transform((v) => (v ? v.toUpperCase() : v)),
+  bank_account_name: z.string().trim().regex(/^$|^[A-Za-z][A-Za-z .'-]{1,99}$/, 'Full name can use letters, spaces, dot and hyphen only').optional().nullable(),
 });
 
 export default async function handler(req, res) {
@@ -99,6 +99,7 @@ export default async function handler(req, res) {
         monthly_base_salary: Number(user.monthly_base_salary) || 0,
         standard_shift_hours: shiftHours,
         site_id: user.site_id,
+        must_change_password: user.must_change_password === true,
         face_enrolled: Array.isArray(user.face_descriptor) && user.face_descriptor.length > 0,
         face_enrolled_at: user.face_enrolled_at ?? null,
       },

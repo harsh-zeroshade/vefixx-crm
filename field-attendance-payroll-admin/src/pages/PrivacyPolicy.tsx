@@ -19,6 +19,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
       'Location data: latitude, longitude, battery level and accuracy while the employee has an active shift and location tracking is on.',
       'Leave and work data: leave requests, leave balances, review notes, projects and daily tasks.',
       'Signup data for users under 18: age and parent or guardian phone number, used only to get parent or guardian consent.',
+      'Email preference data: if you use the unsubscribe link in an email, we store your email address in a suppression list so non-essential emails are not sent again.',
     ],
   },
   {
@@ -66,15 +67,18 @@ const SECTIONS: { title: string; body: string[] }[] = [
     ],
   },
   {
-    title: '10. Your rights',
+    title: '10. Your rights under the Digital Personal Data Protection Act, 2023',
     body: [
-      'You can ask your company administrator to see, correct or delete your personal data, or to stop location tracking when you are not on a shift. For any privacy request, contact your company administrator or the Vefixx team.',
+      'As a Data Principal under the Digital Personal Data Protection Act, 2023 (DPDP Act), you can ask for: (a) a summary of the personal data we hold about you, (b) correction or completion of wrong data, (c) erasure of data that is no longer needed, (d) withdrawal of consent for location tracking or marketing emails, and (e) nomination of a person to exercise your rights.',
+      'You can also ask your company administrator to see, correct or delete your personal data, or to stop location tracking when you are not on a shift. Withdrawal of consent does not affect processing done before the withdrawal, and security emails needed to protect your account are still sent.',
     ],
   },
   {
-    title: '11. Contact',
+    title: '11. Grievance redressal and contact',
     body: [
-      'For privacy questions, use the demo or support form on the Vefixx website. We reply within one working day.',
+      'Grievance Officer: VeFixx, email info@vefixx.com. You can write to the Grievance Officer for any privacy request, data correction or deletion request, or complaint about data handling under the DPDP Act, 2023 and the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021.',
+      'We acknowledge each request within 48 hours and aim to resolve it within 30 days. If you are not satisfied, you can approach the Data Protection Board of India.',
+      'You can unsubscribe from non-essential emails at any time with the unsubscribe link in the email footer. Emails about account security (OTP codes) are transactional and are sent only when you request them.',
     ],
   },
 ];
@@ -100,7 +104,7 @@ export default function PrivacyPolicy() {
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#3B82F6]">Legal</div>
               <h1 className="mt-1 font-display text-2xl font-semibold text-[#F0F5FF] sm:text-3xl">Privacy Policy</h1>
-              <p className="mt-1 text-sm text-[#8AA3C0]">Last updated: December 2026</p>
+              <p className="mt-1 text-sm text-[#8AA3C0]">Last updated: December 2026 · DPDP Act 2023 &amp; IT Rules 2021</p>
             </div>
           </div>
 

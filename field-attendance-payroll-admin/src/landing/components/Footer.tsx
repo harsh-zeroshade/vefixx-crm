@@ -34,11 +34,11 @@ export default function Footer() {
           {/* Platform modules */}
           <div className="md:col-span-3">
             <h4 className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/40">Platform</h4>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-2 space-y-0.5 text-sm">
               {modules.length ? modules.map((m) => (
                 <li key={m.id}>
                   <button type="button" onClick={() => focusModule(m.slug)}
-                    className="text-white/60 transition-colors hover:text-white">
+                    className="inline-flex min-h-11 items-center text-white/60 transition-colors hover:text-white">
                     {m.name}
                   </button>
                 </li>
@@ -54,28 +54,28 @@ export default function Footer() {
           {/* Account */}
           <div className="md:col-span-2">
             <h4 className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/40">Account</h4>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              <li><a href="/login"    className="text-white/60 transition-colors hover:text-white">Sign in</a></li>
-              <li><a href="/register" className="text-white/60 transition-colors hover:text-white">Register company</a></li>
-              <li><a href="#download" className="text-white/60 transition-colors hover:text-white">Download app</a></li>
+            <ul className="mt-2 space-y-0.5 text-sm">
+              <li><a href="/login"    className="inline-flex min-h-11 items-center text-white/60 transition-colors hover:text-white">Sign in</a></li>
+              <li><a href="/register" className="inline-flex min-h-11 items-center text-white/60 transition-colors hover:text-white">Register company</a></li>
+              <li><a href="#download" className="inline-flex min-h-11 items-center text-white/60 transition-colors hover:text-white">Download app</a></li>
             </ul>
           </div>
 
           {/* Legal */}
           <div className="md:col-span-2">
             <h4 className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/40">Legal</h4>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-2 space-y-0.5 text-sm">
               {legal.map((l) => (
                 <li key={l.slug}>
                   {l.href ? (
-                    <a href={l.href} className="text-white/60 transition-colors hover:text-white">
+                    <a href={l.href} className="inline-flex min-h-11 items-center text-white/60 transition-colors hover:text-white">
                       {l.label}
                     </a>
                   ) : (
                     <button
                       type="button"
                       onClick={() => openInfo(l.slug)}
-                      className="text-white/60 transition-colors hover:text-white"
+                      className="inline-flex min-h-11 items-center text-white/60 transition-colors hover:text-white"
                     >
                       {l.label}
                     </button>
@@ -87,7 +87,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/8 pt-6 text-xs text-white/40 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Vefixx. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Vefixx. All rights reserved. · Grievance Officer: <a href="mailto:info@vefixx.com" className="text-white/60 underline decoration-white/20 underline-offset-2 hover:text-white">info@vefixx.com</a></p>
           <p className="font-mono uppercase tracking-[0.2em]">Field Attendance · Live Tracking · Payroll</p>
         </div>
       </div>

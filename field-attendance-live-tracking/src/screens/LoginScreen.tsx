@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Image,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -23,7 +24,7 @@ import ErrorBanner from '../components/ErrorBanner';
 type LoginField = 'email' | 'employee_id' | 'username';
 
 export default function LoginScreen() {
-  const { login, verifyEmail, resendVerification, sessionNotice, clearNotice } = useAuth();
+  const { login, verifyEmail, resendVerification, requestPasswordReset, resetPassword, sessionNotice, clearNotice } = useAuth();
   const config = useRuntimeConfig();
   const theme = useTheme();
   const { colors, radius, font } = theme;
@@ -49,6 +50,24 @@ export default function LoginScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
 
+  // Forgot password (email only, no employee ID needed)
+  const [forgotStage, setForgotStage] = useState<'email' | 'code' | null>(null);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetCode, setResetCode] = useState('');
+  const [resetNewPassword, setResetNewPassword] = useState('');
+  const [resetConfirm, setResetConfirm] = useState('');
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
+  const [resetCooldown, setResetCooldown] = useState(0);
+  const [showResetPassword, setShowResetPassword] = useState(false);
+
+  useEffect(() => {
+    if (resetCooldown <= 0) return;
+    const timer = setInterval(() => setResetCooldown((c) => (c <= 1 ? 0 : c - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [resetCooldown > 0]);
+
   useEffect(() => {
     if (cooldown <= 0) return;
     const timer = setInterval(() => setCooldown((c) => (c <= 1 ? 0 : c - 1)), 1000);
@@ -58,8 +77,8 @@ export default function LoginScreen() {
   const handleLogin = async () => {
     setFieldError(null);
     setError(null);
-    if (!identifier.trim()) { setFieldError('Employee ID or email is required'); return; }
-    if (password.length < 4) { setFieldError('Password must be at least 4 characters'); return; }
+    if (!identifier.trim()) { setFieldError('Email is required'); return; }
+    if (!password) { setFieldError('Password is required'); return; }
     setSubmitting(true);
     try {
       await login(identifier.trim(), password);
@@ -124,6 +143,83 @@ export default function LoginScreen() {
     setCode('');
     setVerifyError(null);
     setNotice(null);
+  };
+
+  const openForgot = () => {
+    setError(null);
+    setFieldError(null);
+    setResetEmail(identifier.includes('@') ? identifier.trim().toLowerCase() : '');
+    setResetCode('');
+    setResetNewPassword('');
+    setResetConfirm('');
+    setResetError(null);
+    setResetNotice(null);
+    setShowResetPassword(false);
+    setForgotStage('email');
+  };
+
+  const closeForgot = () => {
+    setForgotStage(null);
+    setResetError(null);
+    setResetNotice(null);
+    setResetCode('');
+    setResetNewPassword('');
+    setResetConfirm('');
+  };
+
+  const handleForgotSend = async () => {
+    setResetError(null);
+    setResetNotice(null);
+    const email = resetEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setResetError('Enter a valid work email address.');
+      return;
+    }
+    setResetBusy(true);
+    try {
+      const res = await requestPasswordReset(email);
+      setResetNotice(res?.message ?? 'Enter the 6-digit code from your email and set a new password.');
+      setResetCooldown(45);
+      setForgotStage('code');
+    } catch (e) {
+      const apiErr = toApiError(e);
+      setResetError(apiErr.backendMessage ?? presentError(apiErr).hint);
+    } finally {
+      setResetBusy(false);
+    }
+  };
+
+  const handleResetSubmit = async () => {
+    setResetError(null);
+    const email = resetEmail.trim().toLowerCase();
+    if (!/^\d{6}$/.test(resetCode.trim())) {
+      setResetError('Enter the 6-digit code from your email.');
+      return;
+    }
+    if (resetNewPassword.length < 8) {
+      setResetError('New password must be at least 8 characters.');
+      return;
+    }
+    if (!/[A-Za-z]/.test(resetNewPassword) || !/[0-9]/.test(resetNewPassword)) {
+      setResetError('New password must include at least one letter and one number.');
+      return;
+    }
+    if (resetNewPassword !== resetConfirm) {
+      setResetError('New password and confirmation do not match.');
+      return;
+    }
+    setResetBusy(true);
+    try {
+      await resetPassword(email, resetCode.trim(), resetNewPassword);
+      // Sign in right away with the new password.
+      await login(email, resetNewPassword);
+      closeForgot();
+    } catch (e) {
+      const apiErr = toApiError(e);
+      setResetError(apiErr.backendMessage ?? presentError(apiErr).hint);
+    } finally {
+      setResetBusy(false);
+    }
   };
 
   const testConnection = async () => {
@@ -253,7 +349,224 @@ export default function LoginScreen() {
 
           {/* ── Auth card ── */}
           <Card style={{ paddingHorizontal: 20, paddingVertical: 24, gap: 18 }}>
-            {verifyEmailFor ? (
+            {forgotStage ? (
+              <>
+                <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 14 }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 26, fontWeight: '800', color: colors.text, letterSpacing: -1 }}>
+                      {forgotStage === 'email' ? 'Forgot Password' : 'Set New Password'}
+                    </Text>
+                    <Text style={{ fontSize: 11, color: colors.textMuted, marginTop: 6, lineHeight: 18 }}>
+                      {forgotStage === 'email'
+                        ? 'Enter your work email. We will send a 6-digit reset code. Your employee ID is not needed.'
+                        : 'Enter the code from your email and choose a new password for ' + resetEmail + '.'}
+                    </Text>
+                  </View>
+                  <View
+                    style={{
+                      width: 42,
+                      height: 42,
+                      borderRadius: 12,
+                      backgroundColor: colors.primarySoft,
+                      borderWidth: 1,
+                      borderColor: colors.primary + '38',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Ionicons name={forgotStage === 'email' ? 'help-buoy-outline' : 'key-outline'} size={20} color={colors.accent} />
+                  </View>
+                </View>
+
+                {resetError && <ErrorBanner title="Password reset" hint={resetError} tone="danger" />}
+                {resetNotice && (
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 8,
+                      backgroundColor: colors.successSoft,
+                      borderRadius: 12,
+                      borderWidth: 1,
+                      borderColor: colors.success + '40',
+                      padding: 12,
+                    }}
+                  >
+                    <Ionicons name="checkmark-circle" size={16} color={colors.success} />
+                    <Text style={{ flex: 1, fontSize: font.sm, color: colors.successText }}>{resetNotice}</Text>
+                  </View>
+                )}
+
+                {forgotStage === 'email' ? (
+                  <>
+                    <View style={{ gap: 6 }}>
+                      <Text style={{ fontSize: font.xs, fontWeight: '600', color: colors.textMuted }}>Work email</Text>
+                      <TextInput
+                        testID="forgot-email"
+                        style={{
+                          backgroundColor: colors.surfaceAlt,
+                          borderRadius: radius.lg,
+                          borderWidth: 1,
+                          borderColor: colors.border,
+                          paddingHorizontal: 14,
+                          paddingVertical: 13,
+                          fontSize: font.base,
+                          color: colors.text,
+                        }}
+                        value={resetEmail}
+                        onChangeText={setResetEmail}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        keyboardType="email-address"
+                        autoComplete="email"
+                        placeholder="you@company.com"
+                        placeholderTextColor={colors.textFaint}
+                        onSubmitEditing={handleForgotSend}
+                        returnKeyType="send"
+                      />
+                    </View>
+                    <Button
+                      testID="forgot-send"
+                      label="Send reset code"
+                      variant="primary"
+                      size="lg"
+                      icon="mail-outline"
+                      loading={resetBusy}
+                      disabled={resetBusy}
+                      fullWidth
+                      onPress={handleForgotSend}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <View style={{ gap: 6 }}>
+                      <Text style={{ fontSize: font.xs, fontWeight: '600', color: colors.textMuted }}>6-digit reset code</Text>
+                      <TextInput
+                        testID="forgot-code"
+                        style={{
+                          backgroundColor: colors.surfaceAlt,
+                          borderRadius: 16,
+                          borderWidth: 1,
+                          borderColor: colors.border,
+                          paddingHorizontal: 14,
+                          paddingVertical: 13,
+                          fontSize: 26,
+                          fontWeight: '700',
+                          color: colors.text,
+                          textAlign: 'center',
+                          letterSpacing: 10,
+                          fontFamily: MONO_FONT,
+                        }}
+                        value={resetCode}
+                        onChangeText={(t) => setResetCode(t.replace(/\D/g, '').slice(0, 6))}
+                        keyboardType="number-pad"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        textContentType="oneTimeCode"
+                        maxLength={6}
+                        placeholder="••••••"
+                        placeholderTextColor={colors.textFaint}
+                      />
+                    </View>
+
+                    <View style={{ gap: 6 }}>
+                      <Text style={{ fontSize: font.xs, fontWeight: '600', color: colors.textMuted }}>New password</Text>
+                      <TextInput
+                        testID="forgot-new-password"
+                        style={{
+                          backgroundColor: colors.surfaceAlt,
+                          borderRadius: radius.lg,
+                          borderWidth: 1,
+                          borderColor: colors.border,
+                          paddingHorizontal: 14,
+                          paddingVertical: 13,
+                          fontSize: font.base,
+                          color: colors.text,
+                        }}
+                        value={resetNewPassword}
+                        onChangeText={setResetNewPassword}
+                        secureTextEntry={!showResetPassword}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        autoComplete="new-password"
+                        textContentType="newPassword"
+                        placeholder="At least 8 characters"
+                        placeholderTextColor={colors.textFaint}
+                      />
+                    </View>
+
+                    <View style={{ gap: 6 }}>
+                      <Text style={{ fontSize: font.xs, fontWeight: '600', color: colors.textMuted }}>Confirm new password</Text>
+                      <TextInput
+                        testID="forgot-confirm-password"
+                        style={{
+                          backgroundColor: colors.surfaceAlt,
+                          borderRadius: radius.lg,
+                          borderWidth: 1,
+                          borderColor: colors.border,
+                          paddingHorizontal: 14,
+                          paddingVertical: 13,
+                          fontSize: font.base,
+                          color: colors.text,
+                        }}
+                        value={resetConfirm}
+                        onChangeText={setResetConfirm}
+                        secureTextEntry={!showResetPassword}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        autoComplete="new-password"
+                        textContentType="newPassword"
+                        placeholder="Re-enter the new password"
+                        placeholderTextColor={colors.textFaint}
+                      />
+                    </View>
+
+                    <Pressable
+                      onPress={() => setShowResetPassword((v) => !v)}
+                      accessibilityRole="button"
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 4 }}
+                    >
+                      <Ionicons name={showResetPassword ? 'eye-off-outline' : 'eye-outline'} size={15} color={colors.textMuted} />
+                      <Text style={{ fontSize: font.sm, color: colors.textMuted, fontWeight: '600' }}>
+                        {showResetPassword ? 'Hide passwords' : 'Show passwords'}
+                      </Text>
+                    </Pressable>
+
+                    <Button
+                      testID="forgot-reset"
+                      label="Save password & sign in"
+                      variant="primary"
+                      size="lg"
+                      icon="shield-checkmark-outline"
+                      loading={resetBusy}
+                      disabled={resetBusy || resetCode.length !== 6}
+                      fullWidth
+                      onPress={handleResetSubmit}
+                    />
+
+                    <Pressable
+                      onPress={handleForgotSend}
+                      disabled={resetBusy || resetCooldown > 0}
+                      accessibilityRole="button"
+                      style={{ alignSelf: 'center', paddingVertical: 6, opacity: resetBusy || resetCooldown > 0 ? 0.5 : 1 }}
+                    >
+                      <Text style={{ fontSize: font.sm, color: colors.accent, fontWeight: '700' }}>
+                        {resetCooldown > 0 ? `Resend code in ${resetCooldown}s` : 'Resend code'}
+                      </Text>
+                    </Pressable>
+                  </>
+                )}
+
+                <Pressable
+                  onPress={closeForgot}
+                  accessibilityRole="button"
+                  style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 5, minHeight: 44, paddingHorizontal: 8 }}
+                >
+                  <Ionicons name="arrow-back" size={14} color={colors.textMuted} />
+                  <Text style={{ fontSize: font.sm, color: colors.textMuted, fontWeight: '600' }}>Back to sign in</Text>
+                </Pressable>
+              </>
+            ) : verifyEmailFor ? (
               <>
                 <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 14 }}>
                   <View style={{ flex: 1 }}>
@@ -406,9 +719,9 @@ export default function LoginScreen() {
                 <View style={{ gap: 8 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                     <Text style={fieldLabel}>Password</Text>
-                    <Text style={{ fontFamily: MONO_FONT, fontSize: 8, color: colors.textFaint }}>
-                      {password.length} / 4 minimum
-                    </Text>
+                    <Pressable onPress={openForgot} hitSlop={8} accessibilityRole="button" accessibilityLabel="Forgot password">
+                      <Text style={{ fontSize: font.sm, color: colors.accent, fontWeight: '700' }}>Forgot password?</Text>
+                    </Pressable>
                   </View>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                     <View style={[shell, { flex: 1 }]}>
@@ -422,7 +735,7 @@ export default function LoginScreen() {
                         autoCapitalize="none"
                         autoComplete="password"
                         textContentType="password"
-                        placeholder="Minimum 4 characters"
+                        placeholder="Enter your password"
                         placeholderTextColor={colors.textFaint}
                         onSubmitEditing={handleLogin}
                         returnKeyType="done"
@@ -467,6 +780,14 @@ export default function LoginScreen() {
                 <Text style={{ fontFamily: MONO_FONT, fontSize: 8, letterSpacing: 0.6, color: colors.textFaint, textAlign: 'center', marginTop: 2 }}>
                   Vefixx · Secure workforce operations
                 </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, marginTop: 2 }}>
+                  <Pressable onPress={() => Linking.openURL('https://vefixx.com/terms').catch(() => {})} accessibilityRole="link" hitSlop={8}>
+                    <Text style={{ fontSize: font.xs, color: colors.textMuted, textDecorationLine: 'underline' }}>Terms</Text>
+                  </Pressable>
+                  <Pressable onPress={() => Linking.openURL('https://vefixx.com/privacy').catch(() => {})} accessibilityRole="link" hitSlop={8}>
+                    <Text style={{ fontSize: font.xs, color: colors.textMuted, textDecorationLine: 'underline' }}>Privacy Policy</Text>
+                  </Pressable>
+                </View>
               </>
             )}
           </Card>
