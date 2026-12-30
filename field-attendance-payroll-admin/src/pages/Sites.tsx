@@ -186,7 +186,7 @@ export default function Sites() {
     setPlaceResults([]);
     try {
       const res = await endpoints.geocodePlace(q);
-      if (!res.results.length) setPlaceError('No place found in India. Try a city or area name.');
+      if (!res.results.length) setPlaceError('No place found in India. Try a shorter name like area and city, or click the map to pin the exact spot.');
       else setPlaceResults(res.results);
     } catch (err) {
       setPlaceError(errorMessage(err));

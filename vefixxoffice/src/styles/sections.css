@@ -212,7 +212,7 @@
   .cgh-stats { flex-wrap: wrap; gap: 18px 0; }
   .cgh-stat { padding: 0 22px; }
 }
-@media (max-width: 50.5625rem) {
+@media (max-width: 68.6875rem) {
   .cgh-labels { grid-template-columns: 1fr; gap: 8px; }
   .cgh-labels span { white-space: normal; }
   .cgh-labels span:nth-child(2) { order: 3; }
@@ -248,14 +248,14 @@
   align-items: end;
   margin-bottom: clamp(36px, 6vh, 64px);
 }
-.cg-top p {
+.cg-top > p {
   font-size: 1.0625rem;
   line-height: 1.5;
   color: var(--cg-mut);
   max-width: 430px;
   margin: 0 0 8px;
 }
-.cg-dark .cg-top p { color: color-mix(in srgb, var(--cg-cloud) 70%, transparent); }
+.cg-dark .cg-top > p { color: color-mix(in srgb, var(--cg-cloud) 70%, transparent); }
 .cg-eb-wrap { margin-bottom: 22px; }
 
 /* ------------------------------------------------ CLIENTS */
@@ -331,7 +331,7 @@
 .cgst-h {
   margin: 0;
   font-family: var(--font-d);
-  font-size: clamp(1.75rem, 0.918rem + 3.7vw, 3.875rem);
+  font-size: clamp(1.75rem, 0.1rem + 4.4vw, 3.875rem);
   line-height: 1;
   letter-spacing: -0.02em;
   font-weight: 800;
@@ -366,7 +366,7 @@
   object-fit: cover;
   scale: calc(1.4 - var(--k) * 0.4);
 }
-@media (max-width: 50.5625rem) {
+@media (max-width: 68.6875rem) {
   .cgst-h { font-size: clamp(1.5rem, 1.158rem + 1.52vw, 2.375rem); line-height: 1.08; }
   .cgst-l { white-space: normal; }
 }
@@ -400,7 +400,7 @@
   margin: 0 0 32px;
   max-width: 560px;
 }
-@media (max-width: 50.5625rem) { .cgst-grid { grid-template-columns: 1fr; gap: 28px; } }
+@media (max-width: 68.6875rem) { .cgst-grid { grid-template-columns: 1fr; gap: 28px; } }
 
 /* ------------------------------------------------ SERVICES (pinned) */
 .cgsv { position: relative; background: var(--cg-night); color: var(--cg-cloud); padding-top: clamp(90px, 12vh, 140px); }
@@ -478,17 +478,19 @@
 .cgsv-chips span::before { content: "["; opacity: 0.45; margin-right: 7px; }
 .cgsv-chips span::after { content: "]"; opacity: 0.45; margin-left: 7px; }
 .cgsv-idx {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
   margin-top: clamp(16px, 2.6vh, 26px);
   padding-top: 16px;
   border-top: 1px solid color-mix(in srgb, var(--cg-cloud) 14%, transparent);
 }
 .cgsv-idx button {
   display: flex;
+  flex: 0 0 auto;
   gap: 10px;
   align-items: baseline;
+  white-space: nowrap;
   background: none;
   border: 0;
   min-height: 44px;
@@ -528,6 +530,7 @@
   border: 0;
   min-height: 44px;
   padding: 0;
+  text-align: left;
   font-family: var(--font-d);
   font-weight: 750;
   font-stretch: 115%;

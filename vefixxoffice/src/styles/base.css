@@ -164,12 +164,12 @@ button { cursor: pointer; }
   text-wrap: balance;
   text-transform: uppercase;
   line-height: 0.94;
-  font-size: clamp(1.875rem, 0.946rem + 4.13vw, 4.25rem);
+  font-size: clamp(1.875rem, 0.1rem + 4.2vw, 4.25rem);
   overflow-wrap: break-word;
 }
 @media (max-width: 50.5625rem) {
   .cg-hd { overflow-wrap: anywhere; }
-  .cg-hd .cg-hd-w { white-space: normal; max-width: 100%; }
+  .cg-hd .cg-hd-w { white-space: pre-wrap; max-width: 100%; }
   .cg-top,
   .cgst-grid,
   .cgc-grid,
