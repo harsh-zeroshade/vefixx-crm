@@ -266,7 +266,7 @@ export default function Employees() {
             <Users className="h-[18px] w-[18px]" />
           </div>
           <div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#546A85]">Total staff</div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8AA3C0]">Total staff</div>
             <div className="font-display text-xl font-semibold text-[#F0F5FF]">{stats.total}</div>
           </div>
         </div>
@@ -275,7 +275,7 @@ export default function Employees() {
             <BadgeCheck className="h-[18px] w-[18px]" />
           </div>
           <div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#546A85]">Active accounts</div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8AA3C0]">Active accounts</div>
             <div className="font-display text-xl font-semibold text-[#F0F5FF]">{stats.active}</div>
           </div>
         </div>
@@ -284,7 +284,7 @@ export default function Employees() {
             <CircleDot className="h-[18px] w-[18px]" />
           </div>
           <div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#546A85]">On shift now</div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8AA3C0]">On shift now</div>
             <div className="font-display text-xl font-semibold text-[#F0F5FF]">{stats.onShift}</div>
           </div>
         </div>
@@ -293,7 +293,7 @@ export default function Employees() {
             <MapPin className="h-[18px] w-[18px]" />
           </div>
           <div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#546A85]">Unassigned</div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8AA3C0]">Unassigned</div>
             <div className="font-display text-xl font-semibold text-[#F0F5FF]">{stats.unassigned}</div>
           </div>
         </div>
@@ -348,13 +348,13 @@ export default function Employees() {
                           <Avatar name={emp.full_name} size="md" />
                           <div className="min-w-0">
                             <div className="truncate text-sm font-medium text-[#F0F5FF]">{emp.full_name}</div>
-                            <div className="mono text-[11px] text-[#546A85]">{emp.employee_code || '—'}</div>
+                            <div className="mono text-[11px] text-[#8AA3C0]">{emp.employee_code || '—'}</div>
                           </div>
                         </div>
                       </td>
                       <td>
                         <div className="max-w-[200px] truncate text-[#A8BDD4]">{emp.email}</div>
-                        <div className="mono text-[11px] text-[#546A85]">{emp.phone || '—'}</div>
+                        <div className="mono text-[11px] text-[#8AA3C0]">{emp.phone || '—'}</div>
                       </td>
                       <td>
                         {emp.site_name ? (
@@ -373,7 +373,7 @@ export default function Employees() {
                           <>
                             <Badge tone="lime">Added</Badge>
                             {emp.bank_account && (
-                              <div className="mono mt-1 text-[10px] text-[#546A85]">
+                              <div className="mono mt-1 text-[10px] text-[#8AA3C0]">
                                 ••••{emp.bank_account.slice(-4)}
                               </div>
                             )}
@@ -389,7 +389,7 @@ export default function Employees() {
                               <BadgeCheck className="h-3 w-3" /> Verified
                             </Badge>
                             {emp.face_enrolled_at && (
-                              <div className="mono mt-1 text-[10px] text-[#546A85]">{fmtTimeUTC(emp.face_enrolled_at)}</div>
+                              <div className="mono mt-1 text-[10px] text-[#8AA3C0]">{fmtTimeUTC(emp.face_enrolled_at)}</div>
                             )}
                           </>
                         ) : (
@@ -406,7 +406,7 @@ export default function Employees() {
                           )}
                         </div>
                         {emp.active_punch_in_time && (
-                          <div className="mono mt-1 text-[10px] text-[#546A85]">since {fmtTimeUTC(emp.active_punch_in_time)}</div>
+                          <div className="mono mt-1 text-[10px] text-[#8AA3C0]">since {fmtTimeUTC(emp.active_punch_in_time)}</div>
                         )}
                       </td>
                       <td>
@@ -589,7 +589,7 @@ export default function Employees() {
 
               <div>
                 <label className="label" htmlFor="emp-phone">
-                  Phone <span className="normal-case tracking-normal text-[#546A85]">(optional)</span>
+                  Phone <span className="normal-case tracking-normal text-[#8AA3C0]">(optional)</span>
                 </label>
                 <input
                   id="emp-phone"
@@ -666,7 +666,7 @@ export default function Employees() {
               </div>
 
               <div className="sm:col-span-2">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#546A85]">Bank details (optional)</div>
+                <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8AA3C0]">Bank details (optional)</div>
               </div>
 
               <div>
@@ -717,7 +717,7 @@ export default function Employees() {
                   <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] px-3.5 py-3">
                     <span>
                       <span className="block text-sm font-medium text-[#F0F5FF]">Account active</span>
-                      <span className="block text-[11px] text-[#546A85]">Disabled accounts cannot sign in or punch in.</span>
+                      <span className="block text-[11px] text-[#8AA3C0]">Disabled accounts cannot sign in or punch in.</span>
                     </span>
                     <input
                       type="checkbox"
@@ -789,8 +789,8 @@ export default function Employees() {
         onClose={() => setResetTarget(null)}
       />
 
-      <div className="mt-4 flex items-start gap-2.5 px-1 text-[11px] leading-relaxed text-[#546A85]">
-        <UserX className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#546A85]" />
+      <div className="mt-4 flex items-start gap-2.5 px-1 text-[11px] leading-relaxed text-[#8AA3C0]">
+        <UserX className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8AA3C0]" />
         <span>
           Employees sign in to the mobile app with their email and password. Only administrators can create accounts, change
           site assignments or edit salary inputs.

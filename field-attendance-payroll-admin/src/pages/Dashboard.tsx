@@ -131,9 +131,9 @@ function AlertRow({ alert }: { alert: GeofenceAlert }) {
           ) : null}
         </div>
       </div>
-      <div className="mono shrink-0 text-right text-[11px] text-[#546A85]">
+      <div className="mono shrink-0 text-right text-[11px] text-[#8AA3C0]">
         <div>{timeAgo(alert.created_at)}</div>
-        <div className="text-[#3A4E65]">{fmtTimeUTC(alert.created_at)}</div>
+        <div className="text-[#8AA3C0]">{fmtTimeUTC(alert.created_at)}</div>
       </div>
     </div>
   );
@@ -261,9 +261,9 @@ export default function Dashboard() {
         title="Overview"
         subtitle={
           <span>
-            {fmtLongDateUTC(data.today)} <span className="text-[#546A85]">· IST</span>
+            {fmtLongDateUTC(data.today)} <span className="text-[#8AA3C0]">· IST</span>
             {lastUpdated && (
-              <span className="text-[#546A85]"> · updated {lastUpdated.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })} IST</span>
+              <span className="text-[#8AA3C0]"> · updated {lastUpdated.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })} IST</span>
             )}
           </span>
         }
@@ -288,7 +288,7 @@ export default function Dashboard() {
         <KpiCard label="Total staff"            value={String(kpis.total_staff)}              sub={<>Active across <span style={{color:'#F0F5FF'}}>{kpis.total_sites}</span> geofenced sites</>}                                                                       icon={<Users      className="h-[18px] w-[18px]" />} accent="blue"  delay={0}    onClick={() => navigate('/employees')} />
         <KpiCard label="Punched in now"         value={String(kpis.punched_in_now)}           sub={kpis.active_outside_zone > 0 ? <span style={{color:'#FCA5A5'}}>{kpis.active_outside_zone} outside geofence</span> : <span style={{color:'#86EFAC'}}>All inside geofence</span>} icon={<Activity   className="h-[18px] w-[18px]" />} accent="cyan"  delay={0.05} onClick={() => navigate('/tracking')}  />
         <KpiCard label="Outside-zone alerts"    value={String(kpis.alerts_today)}             sub={<>Rejected punches and outside-zone pings today</>}                                                                                                                                             icon={<ShieldAlert className="h-[18px] w-[18px]" />} accent="coral" delay={0.1}  onClick={openAlerts}                  />
-        <KpiCard label="Today's accrued payroll" value={fmtCurrency(kpis.today_accrued_payroll)} sub={<>{kpis.completed_today} completed shift{kpis.completed_today===1?'':'s'} + live accrual <span style={{color:'#546A85'}}>· {monthLabel(data.month)}: {fmtCurrency(kpis.month_earned)}</span></>} icon={<Wallet className="h-[18px] w-[18px]" />} accent="amber" delay={0.15} onClick={() => navigate('/payroll')}   />
+        <KpiCard label="Today's accrued payroll" value={fmtCurrency(kpis.today_accrued_payroll)} sub={<>{kpis.completed_today} completed shift{kpis.completed_today===1?'':'s'} + live accrual <span style={{color: '#8AA3C0'}}>· {monthLabel(data.month)}: {fmtCurrency(kpis.month_earned)}</span></>} icon={<Wallet className="h-[18px] w-[18px]" />} accent="amber" delay={0.15} onClick={() => navigate('/payroll')}   />
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -514,7 +514,7 @@ export default function Dashboard() {
                             <Avatar name={log.employee_name || '?'} size="sm" />
                             <div className="min-w-0">
                               <div className="truncate text-sm font-medium text-[#F0F5FF]">{log.employee_name}</div>
-                              <div className="mono text-[11px] text-[#546A85]">{log.employee_code || '—'}</div>
+                              <div className="mono text-[11px] text-[#8AA3C0]">{log.employee_code || '—'}</div>
                             </div>
                           </div>
                         </td>
@@ -564,7 +564,7 @@ export default function Dashboard() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold text-[#F0F5FF]">{site.name}</div>
-                      <div className="mono mt-0.5 text-[11px] text-[#546A85]">
+                      <div className="mono mt-0.5 text-[11px] text-[#8AA3C0]">
                         {site.latitude.toFixed(4)}, {site.longitude.toFixed(4)} · {site.allowed_radius_meters} m
                       </div>
                     </div>
@@ -579,7 +579,7 @@ export default function Dashboard() {
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <div className="mt-2 flex items-center justify-between text-[11px] text-[#546A85]">
+                  <div className="mt-2 flex items-center justify-between text-[11px] text-[#8AA3C0]">
                     <span>{site.active_count} on shift now</span>
                     <span>{site.punched_today} punched in today</span>
                   </div>
@@ -622,7 +622,7 @@ export default function Dashboard() {
             {allAlerts.map((alert) => (
               <div key={alert.id} className="flex items-start gap-3 py-3">
                 <AlertRow alert={alert} />
-                <div className="mono hidden shrink-0 pt-3 text-[11px] text-[#546A85] sm:block">
+                <div className="mono hidden shrink-0 pt-3 text-[11px] text-[#8AA3C0] sm:block">
                   {fmtDateUTC(alert.created_at)}
                 </div>
               </div>

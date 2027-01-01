@@ -25,7 +25,7 @@ export default function Customers() {
                 <div className="flex h-full flex-col p-6">
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-display text-sm font-semibold">{c.name}</span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/55">
                       {c.sector}
                     </span>
                   </div>
@@ -33,7 +33,7 @@ export default function Customers() {
                   <div className="mt-6 flex items-end justify-between gap-3 border-t border-white/8 pt-4">
                     <div>
                       <div className="text-sm font-medium">{c.author}</div>
-                      <div className="font-mono text-[11px] text-white/45">{c.role}</div>
+                      <div className="font-mono text-[11px] text-white/55">{c.role}</div>
                     </div>
                     <span className="shrink-0 font-display text-lg font-bold text-gradient">{c.metric}</span>
                   </div>
@@ -53,7 +53,7 @@ export default function Customers() {
               {[...customers, ...customers].map((c, i) => (
                 <span
                   key={`${c.id}-${i}`}
-                  className="mx-8 shrink-0 font-display text-xl font-semibold text-white/20 sm:text-2xl"
+                  className="mx-8 shrink-0 font-display text-xl font-semibold text-white/40 sm:text-2xl"
                 >
                   {c.name}
                 </span>

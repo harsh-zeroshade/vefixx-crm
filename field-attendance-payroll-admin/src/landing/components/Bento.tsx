@@ -22,7 +22,7 @@ class CardBoundary extends Component<{ children: ReactNode }, { err: boolean }> 
   render() {
     if (this.state.err) {
       return (
-        <div className="flex h-40 items-center justify-center rounded-2xl border border-white/8 bg-white/[0.02] text-sm text-white/30">
+        <div className="flex h-40 items-center justify-center rounded-2xl border border-white/8 bg-white/[0.02] text-sm text-white/55">
           Preview loading…
         </div>
       );
@@ -95,7 +95,7 @@ function BentoCard({ module, span, preview, dim, focused }: CardProps) {
           <div className="mt-5">{preview}</div>
 
           <div className="mt-auto flex items-center justify-between border-t border-white/8 pt-4">
-            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">
+            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/55">
               {module.metric_label}
             </span>
             <span className={`font-display text-sm font-semibold ${cyan ? 'text-volt' : 'text-iris'}`}>

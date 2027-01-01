@@ -110,21 +110,30 @@ export async function issueVerificationCode(rawEmail, name) {
   }
 
   if (!delivered) {
-    // No mail service configured (RESEND_API_KEY missing). Print the code so it can be read in the function logs.
-    console.log(`[email-verification] code for ${email}: ${code} (valid ${CODE_TTL_MINUTES} minutes)`);
+    // Local development only: print the code so it can be read in the terminal.
+    // OTP codes are never written to logs in production.
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`[email-verification] local code for ${email}: ${code}`);
+    }
   }
 
   return { sent: true, delivered, retryAfter: 0 };
 }
 
-// Optional bypass code for controlled testing. Disabled unless OTP_BYPASS_CODE is set.
-const BYPASS_CODE = process.env.OTP_BYPASS_CODE || '';
+// Optional bypass code for local testing only. It is ignored in production.
+const BYPASS_CODE = process.env.NODE_ENV === 'production' ? '' : process.env.OTP_BYPASS_CODE || '';
+function matchesBypass(code) {
+  if (!BYPASS_CODE) return false;
+  const a = Buffer.from(String(code));
+  const b = Buffer.from(BYPASS_CODE);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 export async function verifyEmailCode(rawEmail, rawCode) {
   const email = normalizeEmail(rawEmail);
   const code = String(rawCode || '').trim();
 
-  if (BYPASS_CODE && code === BYPASS_CODE) return;
+  if (matchesBypass(code)) return;
 
   const { data: row, error } = await supabase
     .from('email_verifications')

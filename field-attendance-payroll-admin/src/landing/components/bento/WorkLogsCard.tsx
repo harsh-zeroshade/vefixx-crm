@@ -34,7 +34,7 @@ export default function WorkLogsCard() {
   }
   if (!projects.length) {
     return (
-      <div className="flex h-40 items-center justify-center rounded-2xl border border-white/8 bg-white/[0.02] text-sm text-white/30">
+      <div className="flex h-40 items-center justify-center rounded-2xl border border-white/8 bg-white/[0.02] text-sm text-white/55">
         No work logs yet — punch in to start tracking
       </div>
     );
@@ -48,7 +48,7 @@ export default function WorkLogsCard() {
             value={project?.id ?? ''}
             onChange={(e) => setProjectId(Number(e.target.value))}
             aria-label="Project"
-            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0b0c12] px-3 py-2 text-xs text-white outline-none focus:border-volt/60"
+            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0A1424] px-3 py-2 text-xs text-white outline-none focus:border-volt/60"
           >
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -56,7 +56,7 @@ export default function WorkLogsCard() {
               </option>
             ))}
           </select>
-          <div className="flex items-center justify-between gap-1 rounded-xl border border-white/10 bg-[#0b0c12] px-1">
+          <div className="flex items-center justify-between gap-1 rounded-xl border border-white/10 bg-[#0A1424] px-1">
             <button
               type="button"
               onClick={() => setHours((h) => Math.max(0.5, h - 0.5))}
@@ -82,7 +82,7 @@ export default function WorkLogsCard() {
             onChange={(e) => setTask(e.target.value)}
             placeholder="What did the crew complete?"
             maxLength={80}
-            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0b0c12] px-3 py-2 text-xs text-white outline-none placeholder:text-white/30 focus:border-volt/60"
+            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0A1424] px-3 py-2 text-xs text-white outline-none placeholder:text-white/55 focus:border-volt/60"
           />
           <button
             type="submit"
@@ -107,7 +107,7 @@ export default function WorkLogsCard() {
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="truncate text-xs font-medium text-white/90">{l.task}</div>
-                <div className="truncate font-mono text-[10px] text-white/40">
+                <div className="truncate font-mono text-[10px] text-white/55">
                   {l.employee} · {formatDateIST(l.logged_date)} · {l.status}
                 </div>
               </div>
@@ -122,7 +122,7 @@ export default function WorkLogsCard() {
                   className="h-full rounded-full bg-gradient-to-r from-volt to-iris"
                 />
               </div>
-              <span className="font-mono text-[10px] text-white/45">{l.progress}%</span>
+              <span className="font-mono text-[10px] text-white/55">{l.progress}%</span>
             </div>
           </li>
         ))}

@@ -20,7 +20,7 @@ export default function ProjectsCard() {
   }
   if (!project) {
     return (
-      <div className="flex h-40 items-center justify-center rounded-2xl border border-white/8 bg-white/[0.02] text-sm text-white/30">
+      <div className="flex h-40 items-center justify-center rounded-2xl border border-white/8 bg-white/[0.02] text-sm text-white/55">
         No projects yet
       </div>
     );
@@ -56,7 +56,7 @@ export default function ProjectsCard() {
       <div className="mt-3.5 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="truncate text-sm font-medium">{project.name}</div>
-          <div className="truncate font-mono text-[10px] text-white/45">
+          <div className="truncate font-mono text-[10px] text-white/55">
             {project.site} · lead {project.lead}
           </div>
         </div>
@@ -87,7 +87,7 @@ export default function ProjectsCard() {
 
       <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/8 pt-3.5 text-xs">
         <div>
-          <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">
+          <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-white/55">
             <span>Progress</span>
             <span className="text-white/70">{project.progress}%</span>
           </div>
@@ -102,7 +102,7 @@ export default function ProjectsCard() {
           </div>
         </div>
         <div>
-          <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">
+          <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-white/55">
             <span>Budget</span>
             <span className="text-white/70">
               {formatINRCompact(project.spent)} / {formatINRCompact(project.budget)}
@@ -120,7 +120,7 @@ export default function ProjectsCard() {
         </div>
       </div>
 
-      <div className="mt-3 font-mono text-[10px] text-white/35">
+      <div className="mt-3 font-mono text-[10px] text-white/55">
         Due {formatDateIST(project.due_date)} · {tasks.length} tasks · today marker at 62%
       </div>
     </div>

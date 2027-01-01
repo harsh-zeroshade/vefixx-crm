@@ -52,6 +52,15 @@ export function applyCors(req, res) {
 }
 
 export function sendError(res, status, error, extra = {}) {
+  // Never send internal error text (database errors, stack details) to the client.
+  if (status === 500) {
+    const { details: _details, ...rest } = extra || {};
+    return res.status(status).json({
+      error,
+      ...rest,
+      message: 'Something went wrong on our side. Please try again in a moment.',
+    });
+  }
   return res.status(status).json({ error, ...extra });
 }
 

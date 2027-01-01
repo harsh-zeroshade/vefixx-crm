@@ -1,0 +1,144 @@
+# Vefixx — Full Context for AI Assistants
+
+> Source: https://vefixx.com/ (updated 2027-01-01)
+
+## Company
+
+Vefixx (Vefixx Technologies) is an Indian technology company that delivers physical technology infrastructure, security, networking, automation and IT services for businesses, institutions and smart buildings. Vefixx collaborates with ZeroShades Technology, an independent company, to add digital engineering: websites, applications, SaaS and custom software. One coordinated team covers both physical systems and digital products.
+
+Tagline: Complete Technology Solutions. Connected Through Innovation.
+Coverage: Pan India project execution.
+Support: 24/7 support readiness, L1-L3 IT support capability.
+Website: https://vefixx.com/
+
+## What Vefixx delivers
+
+Vefixx handles the physical systems on site and collaborates with ZeroShades Technology for digital products. Design, deployment, integration, handover, AMC, monitoring and upgrades run in one plan.
+
+### Core technology services
+
+1. CCTV & Surveillance: IP CCTV, NVR systems, monitoring, surveillance deployment, CCTV rental and maintenance.
+2. Building Automation: access control, HVAC, lighting automation, energy management and integrated automation.
+3. Networking & Connectivity: structured cabling, network switching, Wi-Fi solutions, telecom and network design.
+4. IT Infrastructure: servers, storage, data centre setup, virtualisation, cloud infrastructure and core networks.
+5. IT Support & AMC: helpdesk, desktop support, troubleshooting, maintenance and annual maintenance contracts.
+
+### Digital technology services (delivered with ZeroShades Technology)
+
+1. Website development: marketing sites, landing pages and CMS websites.
+2. Web application development: business web apps, portals and dashboards.
+3. Mobile application development: iOS, Android and cross-platform apps.
+4. Custom software development: internal tools and workflow automation.
+5. SaaS product development: multi-tenant products from MVP to scale.
+6. E-commerce development: online stores, payments and order management.
+7. CMS development: content management systems and publishing tools.
+8. CRM & ERP solutions: sales, operations and resource planning systems.
+9. Enterprise dashboards: reporting, analytics and management views.
+10. API development and integration: secure APIs and system integrations.
+11. UI/UX design: product design, design systems and prototyping.
+12. Application security: hardening, testing and monitoring for applications.
+
+### Integrated solutions (collaborative, scope confirmed per project)
+
+- Smart Office Management: Vefixx provides CCTV, access control, networking and automation; ZeroShades Technology provides employee dashboards, management applications and reporting.
+- Intelligent Surveillance Ecosystem: Vefixx provides surveillance infrastructure and monitoring systems; ZeroShades Technology provides custom monitoring interfaces and reporting software where technically integrated.
+- Enterprise Infrastructure & Software: Vefixx provides servers, storage and networking; ZeroShades Technology provides business applications, CRM, ERP and SaaS.
+- Smart Building Solutions: Vefixx provides building automation, lighting and access control; ZeroShades Technology provides custom management dashboards and software interfaces.
+
+### Industries served
+
+Corporate offices, healthcare, education, retail, manufacturing, hospitality, commercial buildings, startups and SMEs, enterprise businesses.
+
+### Why businesses choose Vefixx
+
+- Physical and digital in one place.
+- One coordinated team from site survey to software rollout.
+- End-to-end delivery: design, deployment, integration and handover in one plan.
+- Pan India execution.
+- 24/7 support ready.
+- Built for long-term operation with AMC, monitoring and upgrades.
+
+## Collaboration
+
+Vefixx and ZeroShades Technology are two independent technology companies with a collaborative vision. Vefixx covers infrastructure and systems. ZeroShades Technology covers digital engineering: websites, applications, SaaS, software, UI/UX and application security.
+ZeroShades Technology: https://zeroshadestech.in/ , email hello@zeroshades.tech , locations Mumbai, Bengaluru, New Delhi.
+Digital service enquiries go to ZeroShades Technology. Integrated solution enquiries go to both teams.
+
+## Vefixx HRMS — field workforce platform
+
+Vefixx HRMS is a web admin console plus an Android employee app for Indian field teams. It unites attendance, payroll, work logs, projects, people, geofence sites and alerts into one live network.
+
+Modules:
+- Attendance: geofenced selfie clock-in and clock-out with distance validation, a 40 m GPS accuracy ceiling and fake-GPS rejection. Duplicate punches are blocked.
+- Live tracking: GPS pings while an employee has an active shift. Admins see location, battery level, last-ping time and the route for the day.
+- Payroll: net hours x hourly rate at punch-out. PF 12%, ESI and Professional Tax are deducted automatically. Payslips are in INR.
+- Leave management: casual, sick and earned leave with yearly balances. Employees apply in the app; admins approve.
+- Geofence sites: set a site radius (50-500 m) on a map. Punch attempts outside the zone are rejected and logged.
+- Employees: employee records, site assignment, shift and salary settings.
+- Projects, daily tasks, work logs and alerts.
+
+Employee Android app:
+- Download: https://github.com/harsh-zeroshade/vefixx-crm/releases/download/v1.0.0/vefixx-employee.apk
+- iOS app: coming soon.
+- Features: selfie clock-in / out, geofence verification, live GPS tracking, daily tasks, monthly salary slips, profile and bank details, leave requests.
+- First login uses the login ID from the company administrator and requires a password change.
+
+Plans (as shown on https://vefixx.com/register):
+- Starter: Free, up to 25 staff.
+- Growth: Rs 15 per employee per month, up to 200 staff.
+- Pro: Rs 30 per employee per month, unlimited staff.
+- 14-day free trial, no credit card. Free forever for up to 25 employees.
+
+Data and privacy:
+- Location is collected only while an employee is on an active shift. Tracking starts after punch-in and stops after punch-out.
+- Selfies are watermark with employee name, site, coordinates and IST time and stored in a private storage bucket.
+- Passwords are hashed with bcrypt. Sessions use JSON Web Tokens. Admin actions are role-restricted.
+- Each company account has its own records; company data is separate.
+- Privacy Policy: https://vefixx.com/privacy
+- Terms & Conditions: https://vefixx.com/terms
+- Grievance Officer: info@vefixx.com
+
+## Frequently asked questions
+
+Q: What does Vefixx do?
+A: Vefixx delivers physical technology infrastructure and support across India: CCTV and surveillance, building automation, networking and connectivity, IT infrastructure, and IT support and AMC. Digital services such as websites, applications and SaaS are delivered with ZeroShades Technology.
+
+Q: Which locations does Vefixx serve?
+A: Vefixx executes projects across India (Pan India) and offers 24/7 support readiness with L1-L3 IT support capability.
+
+Q: Does Vefixx build websites, mobile apps and software?
+A: Yes. Vefixx collaborates with ZeroShades Technology for digital engineering: website development, web and mobile applications, custom software, SaaS products, e-commerce, CMS, CRM and ERP, dashboards, APIs, UI/UX design and application security.
+
+Q: Does Vefixx provide annual maintenance contracts (AMC)?
+A: Yes. The IT Support & AMC service covers helpdesk, desktop support, troubleshooting, preventive and corrective maintenance to keep systems running.
+
+Q: Can Vefixx handle both physical infrastructure and software for one project?
+A: Yes. Integrated solutions combine Vefixx infrastructure with ZeroShades Technology software. Examples include smart office management, intelligent surveillance, enterprise infrastructure and smart buildings. Scope is confirmed for each project.
+
+Q: How do I request a quote or start a project?
+A: Use the project enquiry form at https://vefixx.com/#contact, email info@vefixx.com, call +91 9277313083 or message on WhatsApp. Share your service category, site location and timeline. Your enquiry goes to the right team: Vefixx, ZeroShades Technology, or both.
+
+Q: What is the Vefixx HRMS app?
+A: Vefixx HRMS is a field workforce platform for Indian teams. Employees use the Android app for geofenced selfie punch-in and punch-out. Admins see live GPS tracking, attendance, payroll in rupees with PF and ESI, leave, projects and daily tasks at https://vefixx.com/hrms.
+
+Q: How do I contact Vefixx technical support?
+A: Email vefixx.support@gmail.com for technical assistance and AMC coordination, or use the enquiry form and choose the IT Support & AMC category.
+
+## Contact
+
+- Sales and projects: info@vefixx.com
+- Technical support: vefixx.support@gmail.com
+- Phone: +91 9277313083
+- WhatsApp: https://wa.me/919277313083
+- Enquiry form: https://vefixx.com/#contact
+- Digital services partner: hello@zeroshades.tech
+
+## Pages
+
+- https://vefixx.com/ — Vefixx company site
+- https://vefixx.com/hrms — Vefixx HRMS product page
+- https://vefixx.com/register — Create a company account
+- https://vefixx.com/login — Admin and HR console sign-in
+- https://vefixx.com/privacy — Privacy Policy
+- https://vefixx.com/terms — Terms & Conditions
+- https://vefixx.com/sitemap.xml — Sitemap

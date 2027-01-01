@@ -17,7 +17,7 @@ export default function Impact() {
                 <CountUp value={s.value} />
               </div>
               <div className="mt-3 text-sm text-white/75">{s.label}</div>
-              <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
+              <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white/55">
                 {s.delta}
               </div>
             </div>

@@ -219,7 +219,7 @@ export default function Billing() {
               </div>
               <p className="mt-1 text-xs leading-relaxed text-[#8AA3C0]">{tracking.hint}</p>
               {trackedOrder && (
-                <p className="mono mt-1 text-[11px] text-[#546A85]">
+                <p className="mono mt-1 text-[11px] text-[#8AA3C0]">
                   {fmtCurrency(Number(trackedOrder.amount))} · {trackedOrder.months} month{trackedOrder.months === 1 ? '' : 's'}
                   {trackedOrder.utr ? ` · UTR ${trackedOrder.utr}` : ''}
                 </p>

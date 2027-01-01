@@ -24,7 +24,7 @@ function CodeMatrix({ code }: { code: string }) {
   return (
     <svg viewBox="0 0 7 7" className="h-14 w-14 shrink-0 rounded-lg bg-white p-1" aria-hidden="true">
       {cells.map((on, i) =>
-        on ? <rect key={i} x={i % 7} y={Math.floor(i / 7)} width="1" height="1" fill="#050507" /> : null,
+        on ? <rect key={i} x={i % 7} y={Math.floor(i / 7)} width="1" height="1" fill="#060D1A" /> : null,
       )}
     </svg>
   );
@@ -154,33 +154,33 @@ export default function EmployeeCard() {
                     <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-volt">
                       Access & credentials
                     </span>
-                    <span className="font-mono text-[10px] text-white/40">{emp.employee_code}</span>
+                    <span className="font-mono text-[10px] text-white/55">{emp.employee_code}</span>
                   </div>
                   <dl className="space-y-2.5 text-xs">
                     <div>
-                      <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/40">Zones</dt>
+                      <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/55">Zones</dt>
                       <dd className="text-white/80">{emp.access_zones}</dd>
                     </div>
                     <div>
-                      <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/40">
+                      <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/55">
                         Certifications
                       </dt>
                       <dd className="text-white/80">{emp.certifications}</dd>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/40">
+                        <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/55">
                           Emergency
                         </dt>
                         <dd className="truncate text-white/80">{emp.emergency_contact}</dd>
                       </div>
                       <div>
-                        <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/40">Joined</dt>
+                        <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/55">Joined</dt>
                         <dd className="text-white/80">{formatDateIST(emp.joined)}</dd>
                       </div>
                     </div>
                   </dl>
-                  <div className="font-mono text-[10px] text-white/35">Tap the card to flip</div>
+                  <div className="font-mono text-[10px] text-white/55">Tap the card to flip</div>
                 </div>
               </div>
             </motion.div>
@@ -189,7 +189,7 @@ export default function EmployeeCard() {
         <button
           type="button"
           onClick={() => setFlipped((f) => !f)}
-          className="mt-3 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45 transition-colors hover:text-white"
+          className="mt-3 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-white/55 transition-colors hover:text-white"
         >
           <RotateCw className="h-3 w-3 text-volt" />
           {flipped ? 'Show front' : 'Flip for credentials'}
@@ -198,13 +198,13 @@ export default function EmployeeCard() {
 
       <div className="flex min-h-0 flex-col sm:col-span-6">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/35" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/55" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search people, roles, sites"
             aria-label="Search employees"
-            className="w-full rounded-xl border border-white/10 bg-[#0b0c12] py-2 pl-8 pr-3 text-xs text-white outline-none placeholder:text-white/30 focus:border-volt/60"
+            className="w-full rounded-xl border border-white/10 bg-[#0A1424] py-2 pl-8 pr-3 text-xs text-white outline-none placeholder:text-white/55 focus:border-volt/60"
           />
         </div>
 
@@ -232,7 +232,7 @@ export default function EmployeeCard() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-xs font-medium text-white/90">{e.full_name}</span>
-                    <span className="block truncate font-mono text-[10px] text-white/40">
+                    <span className="block truncate font-mono text-[10px] text-white/55">
                       {e.role} · {e.site}
                     </span>
                   </span>
@@ -242,11 +242,11 @@ export default function EmployeeCard() {
             );
           })}
           {!filtered.length && (
-            <li className="px-2 py-4 text-center text-xs text-white/40">No matching people</li>
+            <li className="px-2 py-4 text-center text-xs text-white/55">No matching people</li>
           )}
         </ul>
 
-        <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-white/40">
+        <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-white/55">
           <span>
             {idx + 1} of {employees.length} records
           </span>

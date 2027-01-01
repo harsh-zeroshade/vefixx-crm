@@ -83,7 +83,7 @@ export function ErrorBanner({ message, onRetry }: { message: string; onRetry?: (
         <div className="mt-0.5 break-words text-[#ffb3b3]/90">{message}</div>
       </div>
       {onRetry && (
-        <button className="btn btn-sm btn-ghost" onClick={onRetry}>
+        <button type="button" className="btn btn-sm btn-ghost" onClick={onRetry}>
           Retry
         </button>
       )}
@@ -158,6 +158,7 @@ export function Modal({
           <motion.div
             role="dialog"
             aria-modal="true"
+            aria-label={title}
             className={`scroll-thin relative max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-white/10 bg-[#0A1424] shadow-2xl sm:rounded-3xl ${maxWidth}`}
             initial={{ y: 28, opacity: 0, scale: 0.98 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
@@ -172,7 +173,7 @@ export function Modal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg p-1.5 text-[#8AA3C0] transition hover:bg-white/5 hover:text-white"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-[#A8BDD4] transition hover:bg-white/10 hover:text-white"
                 aria-label="Close dialog"
               >
                 <X className="h-4 w-4" />
@@ -278,7 +279,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               </div>
               <button
                 type="button"
-                className="rounded-md p-1 text-[#546A85] transition hover:text-white"
+                className="rounded-md p-1 text-[#8AA3C0] transition hover:text-white"
                 onClick={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}
                 aria-label="Dismiss notification"
               >

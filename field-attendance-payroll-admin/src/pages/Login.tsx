@@ -124,7 +124,7 @@ export default function Login() {
 
   return (
     /* Full viewport height; scrolls safely when iPad keyboard shrinks the view */
-    <div style={{ display: 'flex', minHeight: '100dvh', background: '#060D1A' }}>
+    <div id="main-content" tabIndex={-1} style={{ display: 'flex', minHeight: '100dvh', background: '#060D1A' }}>
 
       {/* ── LEFT PANEL — decorative, hidden on small screens ── */}
       <div
@@ -198,7 +198,7 @@ export default function Login() {
           </div>
 
           {/* Headline — fixed size so it never wraps to huge */}
-          <h1 style={{
+          <p aria-hidden="true" style={{
             fontFamily: '"Space Grotesk",ui-sans-serif,sans-serif',
             fontSize: 'clamp(1.75rem, 1.41rem + 1.09vw, 2.625rem)',
             fontWeight: 700,
@@ -209,7 +209,7 @@ export default function Login() {
           }}>
             Every shift verified.<br />
             <span style={{ color: '#3B82F6' }}>Every rupee accounted for.</span>
-          </h1>
+          </p>
 
           <p style={{ marginTop: 16, fontSize: '0.875rem', lineHeight: 1.7, color: '#8AA3C0', maxWidth: 400 }}>
             Vefixx turns field attendance into hard evidence — geofenced selfie punch-ins, live GPS tracking and payroll that calculates itself.
@@ -232,7 +232,7 @@ export default function Login() {
                 </div>
                 <div>
                   <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#F0F5FF' }}>{f.title}</div>
-                  <div style={{ fontSize: '0.75rem', color: '#546A85', marginTop: 2 }}>{f.text}</div>
+                  <div style={{ fontSize: '0.75rem', color: '#8AA3C0', marginTop: 2 }}>{f.text}</div>
                 </div>
               </div>
             ))}
@@ -240,7 +240,7 @@ export default function Login() {
         </div>
 
         {/* Footer badges */}
-        <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexWrap: 'wrap', gap: 16, fontSize: '0.6875rem', color: '#3A4E65' }}>
+        <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexWrap: 'wrap', gap: 16, fontSize: '0.6875rem', color: '#8AA3C0' }}>
           {[
             { icon: <Shield style={{ width: 12, height: 12, color: '#3B82F6' }} />, text: 'JWT · role-based access' },
             { icon: <Smartphone style={{ width: 12, height: 12, color: '#3B82F6' }} />, text: 'Mobile app for field staff' },
@@ -277,14 +277,14 @@ export default function Login() {
             <div style={{ fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#3B82F6' }}>
               Admin / HR access
             </div>
-            <h2 style={{
-              marginTop: 6,
+            <h1 style={{
+              margin: '6px 0 0',
               fontFamily: '"Space Grotesk",ui-sans-serif,sans-serif',
               fontSize: '1.625rem', fontWeight: 700, letterSpacing: '-0.02em',
               color: '#F0F5FF', lineHeight: 1.2,
             }}>
               Sign in to console
-            </h2>
+            </h1>
             <p style={{ marginTop: 6, fontSize: '0.8125rem', color: '#8AA3C0' }}>
               Manage geofence sites, monitor live staff and run payroll.
             </p>
@@ -327,7 +327,7 @@ export default function Login() {
               </div>
 
               {error && (
-                <div style={{
+                <div role="alert" style={{
                   display: 'flex', alignItems: 'flex-start', gap: 10,
                   borderRadius: 12, padding: '10px 14px', fontSize: '0.8125rem',
                   background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.3)', color: '#FCA5A5',
@@ -337,7 +337,7 @@ export default function Login() {
                 </div>
               )}
               {notice && (
-                <div style={{ borderRadius: 12, padding: '10px 14px', fontSize: '0.8125rem', background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.3)', color: '#86EFAC' }}>
+                <div role="status" style={{ borderRadius: 12, padding: '10px 14px', fontSize: '0.8125rem', background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.3)', color: '#86EFAC' }}>
                   {notice}
                 </div>
               )}
@@ -348,7 +348,7 @@ export default function Login() {
                 {!verifying && <ArrowRight style={{ width: 16, height: 16 }} />}
               </button>
 
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', color: '#546A85' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', color: '#8AA3C0' }}>
                 <button type="button" onClick={() => { setVerifyEmail(null); setError(null); setNotice(null); }} style={{ background: 'none', border: 'none', color: '#8AA3C0', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5, padding: 0 }}>
                   <ArrowLeft style={{ width: 13, height: 13 }} /> Back to sign in
                 </button>
@@ -369,7 +369,7 @@ export default function Login() {
             <div>
               <label className="label" htmlFor="login-email">Work email</label>
               <div style={{ position: 'relative' }}>
-                <Mail style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', width: 16, height: 16, color: '#546A85', pointerEvents: 'none' }} />
+                <Mail style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', width: 16, height: 16, color: '#8AA3C0', pointerEvents: 'none' }} />
                 <input
                   id="login-email"
                   type="email"
@@ -387,21 +387,24 @@ export default function Login() {
             <div>
               <label className="label" htmlFor="login-password">Password</label>
               <div style={{ position: 'relative' }}>
-                <Lock style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', width: 16, height: 16, color: '#546A85', pointerEvents: 'none' }} />
+                <Lock style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', width: 16, height: 16, color: '#8AA3C0', pointerEvents: 'none' }} />
                 <input
                   id="login-password"
                   type={showPwd ? 'text' : 'password'}
                   autoComplete="current-password"
                   className="field"
-                  style={{ paddingLeft: 42, paddingRight: 44 }}
+                  style={{ paddingLeft: 42, paddingRight: 48 }}
                   placeholder="••••••••"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
+                  aria-invalid={!!error}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPwd(v => !v)}
-                  style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#546A85', padding: 4 }}
+                  aria-label={showPwd ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPwd}
+                  style={{ position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#8AA3C0', padding: 10, minWidth: 44, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
                 >
                   {showPwd ? <EyeOff style={{ width: 16, height: 16 }} /> : <Eye style={{ width: 16, height: 16 }} />}
                 </button>
@@ -410,7 +413,7 @@ export default function Login() {
 
             {/* Error */}
             {error && (
-              <div style={{
+              <div role="alert" style={{
                 display: 'flex', alignItems: 'flex-start', gap: 10,
                 borderRadius: 12, padding: '10px 14px', fontSize: '0.8125rem',
                 background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.3)', color: '#FCA5A5',
@@ -436,13 +439,13 @@ export default function Login() {
 
           {/* Register + footer */}
           <div style={{ marginTop: 20, textAlign: 'center' }}>
-            <p style={{ fontSize: '0.75rem', color: '#546A85' }}>
+            <p style={{ fontSize: '0.75rem', color: '#8AA3C0' }}>
               New to Vefixx?{' '}
               <a href="/register" style={{ color: '#3B82F6', fontWeight: 600 }}>
                 Register your company →
               </a>
             </p>
-            <p style={{ marginTop: 8, fontSize: '0.6875rem', color: '#3A4E65' }}>
+            <p style={{ marginTop: 8, fontSize: '0.6875rem', color: '#8AA3C0' }}>
               Secured with JWT · Role-based access · Geofence-verified attendance
             </p>
           </div>

@@ -60,16 +60,16 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
             <div>
               <label className="label">Email</label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#546A85' }} />
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: '#8AA3C0' }} />
                 <input className="field pl-10" type="email" value={email} onChange={e=>setEmail(e.target.value)} />
               </div>
             </div>
             <div>
               <label className="label">Password</label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#546A85' }} />
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: '#8AA3C0' }} />
                 <input className="field pl-10 pr-11" type={showPwd?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••" />
-                <button type="button" onClick={()=>setShowPwd(v=>!v)} className="absolute right-3 top-1/2 -translate-y-1/2 p-1" style={{ color:'#546A85' }}>
+                <button type="button" onClick={()=>setShowPwd(v=>!v)} className="absolute right-3 top-1/2 -translate-y-1/2 p-1" style={{ color: '#8AA3C0' }}>
                   {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
@@ -148,7 +148,7 @@ export default function SuperAdmin() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1400px] px-6 py-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1400px] px-6 py-8">
         <PageHeader eyebrow="Platform Management" title="VeFixx Super Admin" subtitle="Manage all companies, subscriptions and billing" />
 
         {error && <ErrorBanner message={error} onRetry={load} />}
@@ -163,7 +163,7 @@ export default function SuperAdmin() {
           ].map(s => (
             <div key={s.label} className="panel p-5">
               <div className="flex items-center justify-between">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color:'#546A85' }}>{s.label}</div>
+                <div className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: '#8AA3C0' }}>{s.label}</div>
                 <div className="grid h-9 w-9 place-items-center rounded-xl" style={{ background:`${s.color}18`, border:`1px solid ${s.color}30`, color:s.color }}>{s.icon}</div>
               </div>
               <div className="mt-3 font-display text-[32px] font-semibold leading-none" style={{ color:'#F0F5FF' }}>{s.value}</div>
@@ -175,7 +175,7 @@ export default function SuperAdmin() {
         <div className="panel overflow-hidden">
           <div className="flex items-center justify-between gap-3 px-6 py-4" style={{ borderBottom:'1px solid rgba(255,255,255,0.07)' }}>
             <h2 className="font-display text-base font-semibold" style={{ color:'#F0F5FF' }}>Registered Companies</h2>
-            <span className="text-sm" style={{ color:'#546A85' }}>{companies.length} total</span>
+            <span className="text-sm" style={{ color: '#8AA3C0' }}>{companies.length} total</span>
           </div>
           {loading ? (
             <div className="p-6 space-y-3">
@@ -197,7 +197,7 @@ export default function SuperAdmin() {
                           <Avatar name={c.name} size="sm" />
                           <div>
                             <div className="font-medium" style={{ color:'#F0F5FF' }}>{c.name}</div>
-                            <div className="text-[11px]" style={{ color:'#546A85' }}>{c.email}</div>
+                            <div className="text-[11px]" style={{ color: '#8AA3C0' }}>{c.email}</div>
                           </div>
                         </div>
                       </td>
@@ -207,7 +207,7 @@ export default function SuperAdmin() {
                         </Badge>
                       </td>
                       <td><span style={{ color:'#C8D8EC' }}>{c.employee_count}</span></td>
-                      <td><span className="mono text-[12px]" style={{ color:'#546A85' }}>
+                      <td><span className="mono text-[12px]" style={{ color: '#8AA3C0' }}>
                         {c.plan_expires_at ? new Date(c.plan_expires_at).toLocaleDateString('en-IN') : '—'}
                       </span></td>
                       <td>

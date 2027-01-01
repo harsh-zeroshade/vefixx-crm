@@ -10,6 +10,7 @@ const NAV = [
   { label: 'Modules',    href: '#modules' },
   { label: 'Workflow',   href: '#walkthrough' },
   { label: 'Impact',     href: '#impact' },
+  { label: 'FAQ',        href: '#faq' },
   { label: 'Download App', href: '#download' },
 ];
 
@@ -41,12 +42,12 @@ export default function Navbar() {
           <Logo />
         </a>
 
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-1 lg:flex">
           {NAV.map((link) => (
             <li key={link.href}>
               <a
                 href={link.href}
-                className="inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm text-white/65 transition-colors hover:bg-white/5 hover:text-white"
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm text-white/65 transition-colors hover:bg-white/5 hover:text-white"
               >
                 {link.label}
               </a>
@@ -57,7 +58,7 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           <a
             href="/login"
-            className="btn-volt hidden min-h-11 items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold sm:inline-flex"
+            className="btn-volt hidden min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold lg:inline-flex"
           >
             Sign In to Vefixx
             <ArrowUpRight className="h-4 w-4" />
@@ -67,7 +68,8 @@ export default function Navbar() {
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white md:hidden"
+            aria-controls="mobile-nav"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white lg:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -77,11 +79,12 @@ export default function Navbar() {
       <AnimatePresence>
         {open && (
           <motion.div
+            id="mobile-nav"
             initial={{ opacity: 0, y: -12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.98 }}
             transition={{ duration: 0.28, ease: EASE_OUT }}
-            className="mx-auto mt-2 max-w-5xl overflow-hidden rounded-3xl glass-nav p-3 md:hidden"
+            className="mx-auto mt-2 max-w-5xl overflow-hidden rounded-3xl glass-nav p-3 lg:hidden"
           >
             <ul className="space-y-1">
               {NAV.map((link) => (

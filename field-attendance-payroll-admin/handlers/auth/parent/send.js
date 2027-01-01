@@ -22,7 +22,16 @@ export default async function handler(req, res) {
     const email = parsed.data.email.trim().toLowerCase();
     if (!(await enforceRateLimit(req, res, `parent-send:${clientIp(req)}:${email}`, { windowMs: 600_000, max: 6, durable: true, message: 'Too many code requests. Try again later.' }))) return;
     const account = await findAccount(email);
-    if (!account) return sendError(res, 404, 'ACCOUNT_NOT_FOUND', { message: 'No account exists for this email.' });
+    if (!account) {
+      // Generic answer so this endpoint cannot be used to find accounts.
+      return res.status(200).json({
+        ok: true,
+        sent: true,
+        delivered: false,
+        expires_in_seconds: 600,
+        message: 'If parent verification is needed for this account, we sent a 6-digit code to the registered parent number.',
+      });
+    }
     if (account.row.parent_verified !== false) {
       return sendError(res, 400, 'ALREADY_VERIFIED', { message: 'Parent verification is already complete.' });
     }

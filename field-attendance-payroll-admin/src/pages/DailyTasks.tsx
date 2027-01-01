@@ -316,10 +316,10 @@ export default function DailyTasks() {
                       <span className="inline-flex items-center gap-1.5">
                         <Avatar name={t.employee_name} size="sm" />
                         {t.employee_name}
-                        {t.employee_code ? <span className="mono text-[#546A85]">· {t.employee_code}</span> : null}
+                        {t.employee_code ? <span className="mono text-[#8AA3C0]">· {t.employee_code}</span> : null}
                       </span>
                     ) : (
-                      <span className="text-[#546A85]">Unassigned</span>
+                      <span className="text-[#8AA3C0]">Unassigned</span>
                     )}
                   </div>
                 </div>
@@ -433,7 +433,7 @@ export default function DailyTasks() {
               </div>
               <div>
                 <label className="label" htmlFor="task-project">
-                  Project <span className="normal-case tracking-normal text-[#546A85]">(optional)</span>
+                  Project <span className="normal-case tracking-normal text-[#8AA3C0]">(optional)</span>
                 </label>
                 <select
                   id="task-project"
@@ -449,7 +449,7 @@ export default function DailyTasks() {
               </div>
               <div>
                 <label className="label" htmlFor="task-employee">
-                  Assign to <span className="normal-case tracking-normal text-[#546A85]">(optional)</span>
+                  Assign to <span className="normal-case tracking-normal text-[#8AA3C0]">(optional)</span>
                 </label>
                 <select
                   id="task-employee"
@@ -465,7 +465,7 @@ export default function DailyTasks() {
               </div>
               <div className="sm:col-span-2">
                 <label className="label" htmlFor="task-desc">
-                  Details <span className="normal-case tracking-normal text-[#546A85]">(optional)</span>
+                  Details <span className="normal-case tracking-normal text-[#8AA3C0]">(optional)</span>
                 </label>
                 <textarea
                   id="task-desc"

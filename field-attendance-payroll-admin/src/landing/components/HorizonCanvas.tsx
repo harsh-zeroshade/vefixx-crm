@@ -55,16 +55,16 @@ export default function HorizonCanvas() {
       ctx.translate(0, hy);
       ctx.scale(1, 0.46);
       const dome = ctx.createRadialGradient(w / 2, 0, 0, w / 2, 0, w * 0.62);
-      dome.addColorStop(0, 'rgba(34,230,255,0.34)');
+      dome.addColorStop(0, 'rgba(59,130,246,0.34)');
       dome.addColorStop(0.35, 'rgba(139,92,255,0.18)');
-      dome.addColorStop(1, 'rgba(5,5,7,0)');
+      dome.addColorStop(1, 'rgba(6,13,26,0)');
       ctx.fillStyle = dome;
       ctx.fillRect(0, -w, w, w * 2);
       ctx.restore();
 
       // horizon line
       const line = ctx.createLinearGradient(0, 0, w, 0);
-      line.addColorStop(0, 'rgba(34,230,255,0)');
+      line.addColorStop(0, 'rgba(59,130,246,0)');
       line.addColorStop(0.3, 'rgba(120,230,255,0.7)');
       line.addColorStop(0.5, 'rgba(235,252,255,1)');
       line.addColorStop(0.7, 'rgba(150,130,255,0.7)');
@@ -74,8 +74,8 @@ export default function HorizonCanvas() {
 
       // reflection below
       const refl = ctx.createLinearGradient(0, hy, 0, hy + h * 0.4);
-      refl.addColorStop(0, 'rgba(34,230,255,0.07)');
-      refl.addColorStop(1, 'rgba(5,5,7,0)');
+      refl.addColorStop(0, 'rgba(59,130,246,0.07)');
+      refl.addColorStop(1, 'rgba(6,13,26,0)');
       ctx.fillStyle = refl;
       ctx.fillRect(0, hy + 1, w, h * 0.4);
 

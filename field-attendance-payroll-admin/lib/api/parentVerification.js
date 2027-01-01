@@ -6,8 +6,14 @@ import supabase from '../../handlers/db-client.js';
 export const PARENT_CODE_TTL_MINUTES = 10;
 const RESEND_COOLDOWN_SECONDS = 45;
 const MAX_ATTEMPTS = 5;
-// Optional bypass code for controlled testing. Disabled unless OTP_BYPASS_CODE is set.
-const BYPASS_CODE = process.env.OTP_BYPASS_CODE || '';
+// Optional bypass code for local testing only. It is ignored in production.
+const BYPASS_CODE = process.env.NODE_ENV === 'production' ? '' : process.env.OTP_BYPASS_CODE || '';
+function matchesBypass(code) {
+  if (!BYPASS_CODE) return false;
+  const a = Buffer.from(String(code));
+  const b = Buffer.from(BYPASS_CODE);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 export class ParentVerificationError extends Error {
   constructor(status, code, message, retryAfter) {
@@ -87,7 +93,10 @@ export async function issueParentCode(rawPhone, name) {
 
   const { delivered } = await sendSms(phone, code);
   if (!delivered) {
-    console.log(`[parent-verification] parent OTP for ${maskPhone(phone)} (${name || 'signup'}): ${code}`);
+    // Local development only. OTP codes are never written to logs in production.
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`[parent-verification] local parent OTP for ${maskPhone(phone)}: ${code}`);
+    }
   }
   return { sent: true, delivered, retryAfter: 0 };
 }
@@ -95,7 +104,7 @@ export async function issueParentCode(rawPhone, name) {
 export async function verifyParentCode(rawPhone, rawCode) {
   const phone = normalizePhone(rawPhone);
   const code = String(rawCode || '').trim();
-  if (BYPASS_CODE && code === BYPASS_CODE) return;
+  if (matchesBypass(code)) return;
 
   const { data: row, error } = await supabase
     .from('phone_verifications')

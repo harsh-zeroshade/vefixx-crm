@@ -64,7 +64,7 @@ function defaultFilters(): Filters {
 }
 
 function DistanceChip({ distance, radius }: { distance: number | null; radius: number | null | undefined }) {
-  if (distance === null || distance === undefined) return <span className="mono text-[11px] text-[#546A85]">—</span>;
+  if (distance === null || distance === undefined) return <span className="mono text-[11px] text-[#8AA3C0]">—</span>;
   const inside = radius === null || radius === undefined ? true : distance <= radius;
   return (
     <span
@@ -90,7 +90,7 @@ function SelfieThumb({
 }) {
   if (!url) {
     return (
-      <div className="grid h-[52px] w-[42px] shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.03] text-[#3A4E65]">
+      <div className="grid h-[52px] w-[42px] shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.03] text-[#8AA3C0]">
         <Camera className="h-4 w-4" />
       </div>
     );
@@ -391,7 +391,7 @@ export default function Attendance() {
             <Search className="h-[18px] w-[18px]" />
           </div>
           <div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#546A85]">Records</div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8AA3C0]">Records</div>
             <div className="font-display text-xl font-semibold text-[#F0F5FF]">{summary.total}</div>
           </div>
         </div>
@@ -400,9 +400,9 @@ export default function Attendance() {
             <CircleDot className="h-[18px] w-[18px]" />
           </div>
           <div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#546A85]">On shift / done</div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8AA3C0]">On shift / done</div>
             <div className="font-display text-xl font-semibold text-[#F0F5FF]">
-              {summary.active} <span className="text-[#546A85]">/</span> {summary.completed}
+              {summary.active} <span className="text-[#8AA3C0]">/</span> {summary.completed}
             </div>
           </div>
         </div>
@@ -411,7 +411,7 @@ export default function Attendance() {
             <Clock className="h-[18px] w-[18px]" />
           </div>
           <div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#546A85]">Net hours (completed)</div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8AA3C0]">Net hours (completed)</div>
             <div className="font-display text-xl font-semibold text-[#F0F5FF]">{summary.netHours.toFixed(2)} h</div>
           </div>
         </div>
@@ -420,7 +420,7 @@ export default function Attendance() {
             <Wallet className="h-[18px] w-[18px]" />
           </div>
           <div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#546A85]">Earned (completed)</div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8AA3C0]">Earned (completed)</div>
             <div className="font-display text-xl font-semibold text-[#F0F5FF]">{fmtCurrency(summary.earned)}</div>
           </div>
         </div>
@@ -481,19 +481,19 @@ export default function Attendance() {
                             <Avatar name={log.employee_name || '?'} size="sm" />
                             <div className="min-w-0">
                               <div className="truncate text-sm font-medium text-[#F0F5FF]">{log.employee_name}</div>
-                              <div className="mono text-[11px] text-[#546A85]">{log.employee_code || '—'}</div>
+                              <div className="mono text-[11px] text-[#8AA3C0]">{log.employee_code || '—'}</div>
                             </div>
                           </div>
                         </td>
                         <td className="max-w-[160px]">
                           <div className="truncate text-[#A8BDD4]">{log.site_name}</div>
                           {log.site_allowed_radius ? (
-                            <div className="mono text-[11px] text-[#546A85]">radius {log.site_allowed_radius} m</div>
+                            <div className="mono text-[11px] text-[#8AA3C0]">radius {log.site_allowed_radius} m</div>
                           ) : null}
                         </td>
                         <td className="whitespace-nowrap">
                           <div className="mono text-[#C8D8EC]">{String(log.work_date).slice(0, 10)}</div>
-                          <div className="text-[11px] text-[#546A85]">{fmtShortDateUTC(log.work_date)}</div>
+                          <div className="text-[11px] text-[#8AA3C0]">{fmtShortDateUTC(log.work_date)}</div>
                         </td>
                         <td>
                           <div className="flex items-center gap-2.5">
@@ -503,7 +503,7 @@ export default function Attendance() {
                               <div className="mt-1 flex items-center gap-1.5">
                                 <DistanceChip distance={log.punch_in_distance_meters} radius={log.site_allowed_radius} />
                                 {log.punch_in_accuracy !== null && (
-                                  <span className="mono text-[10px] text-[#546A85]">±{Number(log.punch_in_accuracy).toFixed(0)} m</span>
+                                  <span className="mono text-[10px] text-[#8AA3C0]">±{Number(log.punch_in_accuracy).toFixed(0)} m</span>
                                 )}
                               </div>
                             </div>
@@ -518,7 +518,7 @@ export default function Attendance() {
                                 <div className="mt-1 flex items-center gap-1.5">
                                   <DistanceChip distance={log.punch_out_distance_meters} radius={log.site_allowed_radius} />
                                   {log.punch_out_accuracy !== null && (
-                                    <span className="mono text-[10px] text-[#546A85]">±{Number(log.punch_out_accuracy).toFixed(0)} m</span>
+                                    <span className="mono text-[10px] text-[#8AA3C0]">±{Number(log.punch_out_accuracy).toFixed(0)} m</span>
                                   )}
                                 </div>
                               </div>
@@ -526,7 +526,7 @@ export default function Attendance() {
                           ) : (
                             <div className="flex items-center gap-2.5">
                               <SelfieThumb url={null} label="punch-out pending" onClick={() => {}} />
-                              <span className="text-xs text-[#546A85]">Still on shift</span>
+                              <span className="text-xs text-[#8AA3C0]">Still on shift</span>
                             </div>
                           )}
                         </td>
@@ -536,12 +536,12 @@ export default function Attendance() {
                           {active ? (
                             <div className="text-[10px] text-[#38BDF8]">live</div>
                           ) : (
-                            <div className="mono text-[10px] text-[#546A85]">@ {fmtCurrency(log.hourly_rate)}/h</div>
+                            <div className="mono text-[10px] text-[#8AA3C0]">@ {fmtCurrency(log.hourly_rate)}/h</div>
                           )}
                         </td>
                         <td>
                           {active ? (
-                            <span className="text-xs text-[#546A85]">—</span>
+                            <span className="text-xs text-[#8AA3C0]">—</span>
                           ) : (
                             <span className="mono text-sm font-semibold text-[#3B82F6]">{fmtCurrency(log.daily_earned_salary)}</span>
                           )}
@@ -608,7 +608,7 @@ export default function Attendance() {
                       <div className="panel-inset flex items-center gap-2.5 p-2.5">
                         <SelfieThumb url={log.punch_in_selfie_url} label="punch-in" onClick={() => openSelfie(log, 'in')} />
                         <div className="min-w-0">
-                          <div className="text-[10px] uppercase tracking-[0.12em] text-[#546A85]">In</div>
+                          <div className="text-[10px] uppercase tracking-[0.12em] text-[#8AA3C0]">In</div>
                           <div className="mono text-xs text-[#F0F5FF]">{fmtTimeUTC(log.punch_in_time)}</div>
                           <DistanceChip distance={log.punch_in_distance_meters} radius={log.site_allowed_radius} />
                         </div>
@@ -618,13 +618,13 @@ export default function Attendance() {
                           <>
                             <SelfieThumb url={log.punch_out_selfie_url} label="punch-out" onClick={() => openSelfie(log, 'out')} />
                             <div className="min-w-0">
-                              <div className="text-[10px] uppercase tracking-[0.12em] text-[#546A85]">Out</div>
+                              <div className="text-[10px] uppercase tracking-[0.12em] text-[#8AA3C0]">Out</div>
                               <div className="mono text-xs text-[#F0F5FF]">{fmtTimeUTC(log.punch_out_time)}</div>
                               <DistanceChip distance={log.punch_out_distance_meters} radius={log.site_allowed_radius} />
                             </div>
                           </>
                         ) : (
-                          <div className="text-[11px] text-[#546A85]">No punch-out yet</div>
+                          <div className="text-[11px] text-[#8AA3C0]">No punch-out yet</div>
                         )}
                       </div>
                     </div>
@@ -699,7 +699,7 @@ export default function Attendance() {
         )}
       </div>
 
-      <div className="mt-4 flex items-start gap-2.5 px-1 text-[11px] leading-relaxed text-[#546A85]">
+      <div className="mt-4 flex items-start gap-2.5 px-1 text-[11px] leading-relaxed text-[#8AA3C0]">
         <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3B82F6]/70" />
         <span>
           All timestamps are shown in IST. Distance is the Haversine distance between the submitted GPS fix and the site pin;
@@ -729,19 +729,19 @@ export default function Attendance() {
           <div>
             <div className="panel-inset grid grid-cols-2 gap-3 p-3.5 text-xs">
               <div>
-                <div className="text-[10px] uppercase tracking-[0.12em] text-[#546A85]">Punch in</div>
+                <div className="text-[10px] uppercase tracking-[0.12em] text-[#8AA3C0]">Punch in</div>
                 <div className="mono mt-0.5 text-[#F0F5FF]">{fmtTimeUTC(editLog.punch_in_time)}</div>
               </div>
               <div>
-                <div className="text-[10px] uppercase tracking-[0.12em] text-[#546A85]">Punch out</div>
+                <div className="text-[10px] uppercase tracking-[0.12em] text-[#8AA3C0]">Punch out</div>
                 <div className="mono mt-0.5 text-[#F0F5FF]">{editLog.punch_out_time ? fmtTimeUTC(editLog.punch_out_time) : 'Still on shift'}</div>
               </div>
               <div>
-                <div className="text-[10px] uppercase tracking-[0.12em] text-[#546A85]">Net hours</div>
+                <div className="text-[10px] uppercase tracking-[0.12em] text-[#8AA3C0]">Net hours</div>
                 <div className="mono mt-0.5 text-[#F0F5FF]">{fmtHours(editLog.net_working_hours)}</div>
               </div>
               <div>
-                <div className="text-[10px] uppercase tracking-[0.12em] text-[#546A85]">Earned</div>
+                <div className="text-[10px] uppercase tracking-[0.12em] text-[#8AA3C0]">Earned</div>
                 <div className="mono mt-0.5 text-[#3B82F6]">
                   {editLog.status === 'COMPLETED' ? fmtCurrency(editLog.daily_earned_salary) : '—'}
                 </div>
@@ -762,7 +762,7 @@ export default function Attendance() {
                 value={breakInput}
                 onChange={(e) => setBreakInput(e.target.value)}
               />
-              <p className="mt-2 text-[11px] leading-relaxed text-[#546A85]">
+              <p className="mt-2 text-[11px] leading-relaxed text-[#8AA3C0]">
                 net_working_hours = (punch_out − punch_in) − break_hours. Completed shifts are re-priced immediately using
                 the employee&apos;s hourly rate.
               </p>

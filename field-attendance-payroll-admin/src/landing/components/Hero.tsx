@@ -50,7 +50,7 @@ function StatusBadge({ icon, value, label, tone = 'volt', className = '', delay 
         </span>
         <div className="min-w-0">
           <div className="truncate font-display text-base font-semibold leading-tight text-white">{value}</div>
-          <div className="truncate font-mono text-[10px] uppercase tracking-[0.16em] text-white/50">{label}</div>
+          <div className="truncate font-mono text-[10px] uppercase tracking-[0.16em] text-white/55">{label}</div>
         </div>
       </motion.div>
     </motion.div>
@@ -135,10 +135,10 @@ export default function Hero() {
   return (
     <section id="top" ref={wrapRef} className="relative h-[205svh] sm:h-[235svh]">
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_45%,rgba(34,230,255,0.06),transparent_70%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_45%,rgba(59,130,246,0.06),transparent_70%)]" />
         <Suspense
           fallback={
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_45%,rgba(34,230,255,0.12),rgba(139,92,255,0.06)_45%,transparent_70%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_45%,rgba(59,130,246,0.12),rgba(139,92,246,0.06)_45%,transparent_70%)]" />
           }
         >
           <motion.div
@@ -150,7 +150,7 @@ export default function Hero() {
             <ParticleField progressRef={progressRef} maskRef={maskRef} />
           </motion.div>
         </Suspense>
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_58%_40%_at_50%_50%,rgba(5,5,7,0.6),transparent_75%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_58%_40%_at_50%_50%,rgba(6,13,26,0.6),transparent_75%)]" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-obsidian to-transparent" />
 
         {/* Phase 1 — headline */}
@@ -164,7 +164,7 @@ export default function Hero() {
             transition={{ duration: 0.9, delay: 0.2, ease: EASE_OUT }}
             className="mb-5 inline-flex items-center gap-2.5 rounded-full glass px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-white/70 sm:text-[11px]"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-volt shadow-[0_0_12px_#22e6ff]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-volt shadow-[0_0_12px_#3B82F6]" />
             Vefixx
           </motion.div>
 
@@ -174,7 +174,7 @@ export default function Hero() {
             delay={0.25}
             text="Workforce Intelligence in Motion"
             highlight={['Motion']}
-            className="font-display text-[clamp(2.5rem,0.58rem_+_8.52vw,7.4rem)] font-bold leading-[0.94] tracking-[-0.045em] [overflow-wrap:break-word]"
+            className="font-display text-[clamp(2.5rem,0.58rem_+_8.52vw,6.4rem)] font-bold leading-[0.94] tracking-[-0.045em] [overflow-wrap:break-word]"
           />
 
           <motion.p
@@ -244,7 +244,7 @@ export default function Hero() {
             <span className="h-1.5 w-1.5 rounded-full bg-volt animate-ping" />
             Network online
           </div>
-          <h2 className="max-w-4xl font-display text-[clamp(1.7rem,0.41rem_+_5.74vw,5rem)] font-bold leading-[1.02] tracking-[-0.04em] drop-shadow-[0_4px_40px_rgba(5,5,7,0.95)] sm:leading-[0.98] [overflow-wrap:break-word]">
+          <h2 className="max-w-4xl font-display text-[clamp(1.7rem,0.41rem_+_5.74vw,5rem)] font-bold leading-[1.02] tracking-[-0.04em] drop-shadow-[0_4px_40px_rgba(6,13,26,0.95)] sm:leading-[0.98] [overflow-wrap:break-word]">
             Every site. Every shift.
             <br />
             <span className="text-gradient">Every payout.</span> One network.
@@ -254,7 +254,7 @@ export default function Hero() {
               <div className="font-display text-3xl font-bold sm:text-5xl">
                 <CountUp value={String(sites.length)} start={netOn} />
               </div>
-              <div className="mt-1 font-mono text-[9px] uppercase leading-tight tracking-[0.12em] text-white/50 sm:text-xs sm:tracking-[0.18em]">
+              <div className="mt-1 font-mono text-[9px] uppercase leading-tight tracking-[0.12em] text-white/55 sm:text-xs sm:tracking-[0.18em]">
                 Sites connected
               </div>
             </div>
@@ -262,7 +262,7 @@ export default function Hero() {
               <div className="font-display text-3xl font-bold text-gradient sm:text-5xl">
                 <CountUp value={totalIn.toLocaleString('en-IN')} start={netOn} />
               </div>
-              <div className="mt-1 font-mono text-[9px] uppercase leading-tight tracking-[0.12em] text-white/50 sm:text-xs sm:tracking-[0.18em]">
+              <div className="mt-1 font-mono text-[9px] uppercase leading-tight tracking-[0.12em] text-white/55 sm:text-xs sm:tracking-[0.18em]">
                 People on site
               </div>
             </div>
@@ -270,7 +270,7 @@ export default function Hero() {
               <div className="font-display text-3xl font-bold sm:text-5xl">
                 <CountUp value={`${coverage.toFixed(1)}%`} start={netOn} />
               </div>
-              <div className="mt-1 font-mono text-[9px] uppercase leading-tight tracking-[0.12em] text-white/50 sm:text-xs sm:tracking-[0.18em]">
+              <div className="mt-1 font-mono text-[9px] uppercase leading-tight tracking-[0.12em] text-white/55 sm:text-xs sm:tracking-[0.18em]">
                 Coverage live
               </div>
             </div>
@@ -296,7 +296,7 @@ export default function Hero() {
               label="Checked in right now"
             />
             <StatusBadge
-              className="absolute bottom-[19%] left-[6%]"
+              className="absolute bottom-[5%] left-[6%]"
               delay={1.3}
               tone="iris"
               icon={<Wallet className="h-4 w-4" />}
@@ -304,14 +304,14 @@ export default function Hero() {
               label={`Payroll · ${period}`}
             />
             <StatusBadge
-              className="absolute bottom-[21%] right-[5%] max-w-[290px]"
+              className="absolute bottom-[6%] right-[5%] max-w-[260px]"
               delay={1.45}
               icon={<Activity className="h-4 w-4" />}
               value={feed ? feed.title : dash ?? 'Listening for field events'}
               label={feed ? `${feed.site} · live` : 'Activity feed'}
             />
           </div>
-          <div className="absolute inset-x-0 bottom-14 flex justify-center px-4 lg:hidden">
+          <div className="absolute inset-x-0 bottom-14 flex justify-center px-4 sm:bottom-24 lg:hidden">
             <StatusBadge
               delay={1.1}
               icon={<Radio className="h-4 w-4" />}
@@ -326,7 +326,7 @@ export default function Hero() {
           ref={cueRef}
           className="pointer-events-none absolute inset-x-0 bottom-5 z-10 flex flex-col items-center gap-2 text-center"
         >
-          <div className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-white/45 sm:flex">
+          <div className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-white/55 sm:flex">
             <MousePointer2 className="h-3 w-3 text-volt" />
             Move your cursor or scroll to unite the field
           </div>

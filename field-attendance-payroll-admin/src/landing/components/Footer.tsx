@@ -5,6 +5,7 @@ export default function Footer() {
   const { landing, focusModule, openInfo } = useApp();
   const modules = landing?.modules ?? [];
   const legal: { label: string; slug: string; href?: string }[] = [
+    { label: 'FAQ', slug: 'faq', href: '/hrms#faq' },
     { label: 'Privacy Policy', slug: 'privacy', href: '/privacy' },
     { label: 'Terms & Conditions', slug: 'terms', href: '/terms' },
     { label: 'Security', slug: 'security' },
@@ -12,7 +13,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="relative border-t border-white/8 bg-[#040406]">
+    <footer className="relative border-t border-white/8 bg-[#050B14]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-5 sm:py-16">
         <div className="grid gap-10 md:grid-cols-12">
 
@@ -33,7 +34,7 @@ export default function Footer() {
 
           {/* Platform modules */}
           <div className="md:col-span-3">
-            <h4 className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/40">Platform</h4>
+            <h3 className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/55">Platform</h3>
             <ul className="mt-2 space-y-0.5 text-sm">
               {modules.length ? modules.map((m) => (
                 <li key={m.id}>
@@ -53,7 +54,7 @@ export default function Footer() {
 
           {/* Account */}
           <div className="md:col-span-2">
-            <h4 className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/40">Account</h4>
+            <h3 className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/55">Account</h3>
             <ul className="mt-2 space-y-0.5 text-sm">
               <li><a href="/login"    className="inline-flex min-h-11 items-center text-white/60 transition-colors hover:text-white">Sign in</a></li>
               <li><a href="/register" className="inline-flex min-h-11 items-center text-white/60 transition-colors hover:text-white">Register company</a></li>
@@ -63,7 +64,7 @@ export default function Footer() {
 
           {/* Legal */}
           <div className="md:col-span-2">
-            <h4 className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/40">Legal</h4>
+            <h3 className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/55">Legal</h3>
             <ul className="mt-2 space-y-0.5 text-sm">
               {legal.map((l) => (
                 <li key={l.slug}>
@@ -86,7 +87,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/8 pt-6 text-xs text-white/40 sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/8 pt-6 text-xs text-white/55 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} Vefixx. All rights reserved. · Grievance Officer: <a href="mailto:info@vefixx.com" className="text-white/60 underline decoration-white/20 underline-offset-2 hover:text-white">info@vefixx.com</a></p>
           <p className="font-mono uppercase tracking-[0.2em]">Field Attendance · Live Tracking · Payroll</p>
         </div>

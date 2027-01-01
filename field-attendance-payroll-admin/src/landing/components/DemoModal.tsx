@@ -65,13 +65,42 @@ export default function DemoModal() {
 
     setStatus('submitting');
     setServerError(null);
-    // Static landing page — no lead is stored. Show the confirmation locally.
-    await new Promise((r) => setTimeout(r, 650));
-    setStatus('success');
+    const message = [
+      'Demo request for Vefixx HRMS.',
+      `Team size: ${form.team_size} people`,
+      picked.length ? `Modules: ${picked.join(', ')}` : '',
+      form.notes.trim() ? `Notes: ${form.notes.trim()}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    try {
+      const res = await fetch('/api/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: form.full_name.trim(),
+          email: form.work_email.trim(),
+          company: form.company.trim(),
+          category: 'demo',
+          message,
+        }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setServerError(body.message || 'Could not send your request. Email info@vefixx.com directly.');
+        setStatus('idle');
+        return;
+      }
+      setStatus('success');
+    } catch {
+      setServerError('Network error. Check your connection or email info@vefixx.com directly.');
+      setStatus('idle');
+    }
   };
 
   const inputClass = (key: string) =>
-    `w-full rounded-2xl border bg-white/[0.04] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-white/30 ${
+    `w-full rounded-2xl border bg-white/[0.04] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-white/55 ${
       errors[key] ? 'border-rose-500/60' : 'border-white/12 focus:border-volt/60'
     }`;
 
@@ -102,13 +131,13 @@ export default function DemoModal() {
               type="button"
               onClick={closeDemo}
               aria-label="Close"
-              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 transition-colors hover:text-white"
+              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/70 transition-colors hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
 
             {status === 'success' ? (
-              <div className="py-8 text-center">
+              <div className="py-8 text-center" role="status">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-volt/15 text-volt">
                   <CircleCheck className="h-7 w-7" />
                 </div>
@@ -191,7 +220,7 @@ export default function DemoModal() {
                         id="demo-size"
                         value={form.team_size}
                         onChange={(e) => set('team_size', e.target.value)}
-                        className="w-full rounded-2xl border border-white/12 bg-[#0b0c12] px-4 py-3 text-sm text-white outline-none focus:border-volt/60"
+                        className="w-full rounded-2xl border border-white/12 bg-[#0A1424] px-4 py-3 text-sm text-white outline-none focus:border-volt/60"
                       >
                         {TEAM_SIZES.map((s) => (
                           <option key={s} value={s}>
@@ -237,11 +266,15 @@ export default function DemoModal() {
                       value={form.notes}
                       onChange={(e) => set('notes', e.target.value)}
                       placeholder="e.g. 140 technicians across 12 sites in Maharashtra, payroll takes 3 days each cycle."
-                      className="w-full resize-none rounded-2xl border border-white/12 bg-white/[0.04] px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-volt/60"
+                      className="w-full resize-none rounded-2xl border border-white/12 bg-white/[0.04] px-4 py-3 text-sm text-white outline-none placeholder:text-white/55 focus:border-volt/60"
                     />
                   </div>
 
-                  {serverError && <p className="text-xs text-rose-400">{serverError}</p>}
+                  {serverError && (
+                    <p role="alert" className="text-xs text-rose-400">
+                      {serverError}
+                    </p>
+                  )}
 
                   <button
                     type="submit"

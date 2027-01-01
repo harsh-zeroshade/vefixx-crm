@@ -22,13 +22,13 @@ const STEP_ICONS = [ScanFace, Timer, ClipboardCheck, ChartGantt, Wallet];
 function FenceViz() {
   return (
     <svg viewBox="0 0 200 140" className="mx-auto h-36 w-full max-w-[240px]">
-      <circle cx="100" cy="70" r="56" fill="rgba(34,230,255,0.06)" />
+      <circle cx="100" cy="70" r="56" fill="rgba(59,130,246,0.06)" />
       <circle
         cx="100"
         cy="70"
         r="56"
         fill="none"
-        stroke="#22e6ff"
+        stroke="#3B82F6"
         strokeWidth="1.2"
         strokeDasharray="5 6"
         className="fence-spin"
@@ -40,20 +40,20 @@ function FenceViz() {
         cy="70"
         r="5"
         fill="none"
-        stroke="#22e6ff"
+        stroke="#3B82F6"
         strokeWidth="1.5"
         className="pulse-ring"
         style={{ transformOrigin: '100px 70px' }}
       />
       <circle cx="100" cy="70" r="3.5" fill="#ffffff" />
       <path d="M100 70 L143 43" stroke="rgba(255,255,255,0.35)" strokeWidth="1" strokeDasharray="2 3" />
-      <circle cx="143" cy="43" r="4.5" fill="#8b5cff" />
+      <circle cx="143" cy="43" r="4.5" fill="#8B5CF6" />
       <circle
         cx="143"
         cy="43"
         r="5"
         fill="none"
-        stroke="#8b5cff"
+        stroke="#8B5CF6"
         strokeWidth="1.5"
         className="pulse-ring"
         style={{ transformOrigin: '143px 43px', animationDelay: '0.7s' }}
@@ -65,7 +65,7 @@ function FenceViz() {
 function ShiftViz() {
   return (
     <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-4">
-      <div className="flex justify-between font-mono text-[10px] text-white/35">
+      <div className="flex justify-between font-mono text-[10px] text-white/55">
         <span>06:00</span>
         <span>12:00</span>
         <span>18:00</span>
@@ -77,9 +77,9 @@ function ShiftViz() {
           transition={{ duration: 1.1, ease: EASE_OUT }}
           className="absolute inset-y-1.5 left-[24.7%] w-[71.2%] origin-left rounded-lg bg-gradient-to-r from-volt/85 to-iris/85"
         />
-        <div className="absolute inset-y-1.5 left-[54%] w-[3.5%] rounded bg-[#0a0b11]" />
+        <div className="absolute inset-y-1.5 left-[54%] w-[3.5%] rounded bg-[#0A1424]" />
       </div>
-      <div className="mt-3 flex items-center gap-4 font-mono text-[10px] text-white/45">
+      <div className="mt-3 flex items-center gap-4 font-mono text-[10px] text-white/55">
         <span className="flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-sm bg-volt" /> On shift
         </span>
@@ -94,7 +94,7 @@ function ShiftViz() {
 function WorkViz({ pct }: { pct: number }) {
   return (
     <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-4">
-      <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
+      <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-white/55">
         <span>Task completion</span>
         <span className="text-white/70">{pct}%</span>
       </div>
@@ -119,7 +119,7 @@ function WorkViz({ pct }: { pct: number }) {
           </motion.div>
         ))}
       </div>
-      <div className="mt-2 font-mono text-[10px] text-white/35">Site photos attached to the log</div>
+      <div className="mt-2 font-mono text-[10px] text-white/55">Site photos attached to the log</div>
     </div>
   );
 }
@@ -141,17 +141,17 @@ function MilestoneViz({ pct }: { pct: number }) {
             <div key={i} className="relative flex flex-col items-center gap-2">
               <span
                 className={`flex h-6 w-6 items-center justify-center rounded-full border ${
-                  done ? 'border-volt bg-volt/20 text-volt' : 'border-white/15 bg-[#0a0b11] text-white/30'
+                  done ? 'border-volt bg-volt/20 text-volt' : 'border-white/15 bg-[#0A1424] text-white/60'
                 }`}
               >
                 {done ? <Check className="h-3 w-3" /> : <span className="h-1.5 w-1.5 rounded-full bg-white/30" />}
               </span>
-              <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/40">M{i + 1}</span>
+              <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/55">M{i + 1}</span>
             </div>
           );
         })}
       </div>
-      <div className="mt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
+      <div className="mt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-white/55">
         <span>Budget used</span>
         <span className="text-white/70">{pct}%</span>
       </div>
@@ -204,11 +204,11 @@ function StageVisual({ step, index }: { step: PipelineStep; index: number }) {
           <Icon className="h-3.5 w-3.5" />
           {step.kicker}
         </div>
-        <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/40">{step.sample_label}</div>
+        <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/55">{step.sample_label}</div>
         <div className="mt-2 break-words font-display text-2xl font-bold tracking-tight text-gradient sm:text-4xl">
           {step.sample_value}
         </div>
-        <div className="mt-3 flex items-center gap-2 font-mono text-[11px] text-white/45">
+        <div className="mt-3 flex items-center gap-2 font-mono text-[11px] text-white/55">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-volt animate-pulse" />
           {step.sample_meta}
         </div>
@@ -243,10 +243,10 @@ function PipelineTrack({
       <div className="absolute top-4 h-px" style={{ left: inset, right: inset }}>
         <motion.div
           style={{ width: fill }}
-          className="h-[2px] -translate-y-[0.5px] bg-gradient-to-r from-volt to-iris shadow-[0_0_14px_#22e6ff]"
+          className="h-[2px] -translate-y-[0.5px] bg-gradient-to-r from-volt to-iris shadow-[0_0_14px_#3B82F6]"
         />
         <motion.div style={{ left: packet }} className="absolute top-0 -translate-x-1/2 -translate-y-1/2">
-          <span className="block h-3 w-3 rounded-full bg-white shadow-[0_0_22px_5px_rgba(34,230,255,0.85)]" />
+          <span className="block h-3 w-3 rounded-full bg-white shadow-[0_0_22px_5px_rgba(59,130,246,0.85)]" />
         </motion.div>
       </div>
       <div
@@ -260,15 +260,15 @@ function PipelineTrack({
               <span
                 className={`flex h-8 w-8 items-center justify-center rounded-full border font-mono text-xs transition-colors duration-300 ${
                   reached
-                    ? 'border-volt bg-volt/15 text-volt shadow-[0_0_22px_rgba(34,230,255,0.5)]'
-                    : 'border-white/15 bg-obsidian text-white/35'
+                    ? 'border-volt bg-volt/15 text-volt shadow-[0_0_22px_rgba(59,130,246,0.5)]'
+                    : 'border-white/15 bg-obsidian text-white/55'
                 }`}
               >
                 {i < active ? <Check className="h-3.5 w-3.5" /> : i + 1}
               </span>
               <span
                 className={`mt-2 max-w-full break-words px-0.5 text-center font-mono text-[8px] uppercase leading-[1.25] tracking-[0.06em] transition-colors sm:mt-2.5 sm:max-w-[96px] sm:text-[10px] sm:tracking-[0.14em] ${
-                  i === active ? 'text-white' : 'text-white/35'
+                  i === active ? 'text-white' : 'text-white/55'
                 }`}
               >
                 {s.slug.replace('-', ' ')}
@@ -392,17 +392,17 @@ export default function Walkthrough() {
                         />
                       )}
                       <span className="relative flex items-center gap-3.5">
-                        <span className={`font-mono text-xs ${isActive ? 'text-volt' : 'text-white/30'}`}>
+                        <span className={`font-mono text-xs ${isActive ? 'text-volt' : 'text-white/60'}`}>
                           {String(i + 1).padStart(2, '0')}
                         </span>
                         <span
                           className={`font-display text-base font-semibold xl:text-lg ${
-                            isActive ? 'text-white' : 'text-white/45'
+                            isActive ? 'text-white' : 'text-white/55'
                           }`}
                         >
                           {s.title}
                         </span>
-                        <span className="ml-auto hidden font-mono text-[10px] text-white/35 sm:inline">
+                        <span className="ml-auto hidden font-mono text-[10px] text-white/55 sm:inline">
                           {s.kicker}
                         </span>
                       </span>
@@ -442,7 +442,7 @@ export default function Walkthrough() {
                   )}
                 </AnimatePresence>
               </div>
-              <div className="mt-6 flex items-center justify-between border-t border-white/8 pt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-white/40">
+              <div className="mt-6 flex items-center justify-between border-t border-white/8 pt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-white/55">
                 <span>
                   Step {String(Math.min(active + 1, Math.max(1, steps.length))).padStart(2, '0')} /{' '}
                   {String(steps.length).padStart(2, '0')}
@@ -479,7 +479,7 @@ export default function Walkthrough() {
                   {i + 1}
                 </span>
                 <div className="glass overflow-hidden rounded-3xl p-4 sm:p-5">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">{s.kicker}</div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/55">{s.kicker}</div>
                   <h3 className="mt-1 font-display text-xl font-semibold">{s.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-white/60">{s.description}</p>
                   <div className="mt-5">

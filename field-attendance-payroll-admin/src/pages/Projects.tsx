@@ -211,7 +211,7 @@ export default function Projects() {
                       </span>
                       <div className="min-w-0">
                         <div className="truncate font-display text-[15px] font-semibold text-[#F0F5FF]">{p.name}</div>
-                        <div className="mono truncate text-[11px] text-[#546A85]">{p.code || 'No code'}</div>
+                        <div className="mono truncate text-[11px] text-[#8AA3C0]">{p.code || 'No code'}</div>
                       </div>
                     </div>
                   </div>
@@ -286,7 +286,7 @@ export default function Projects() {
               </div>
               <div>
                 <label className="label" htmlFor="project-code">
-                  Code <span className="normal-case tracking-normal text-[#546A85]">(optional)</span>
+                  Code <span className="normal-case tracking-normal text-[#8AA3C0]">(optional)</span>
                 </label>
                 <input
                   id="project-code"
@@ -312,7 +312,7 @@ export default function Projects() {
               </div>
               <div className="sm:col-span-2">
                 <label className="label" htmlFor="project-site">
-                  Site <span className="normal-case tracking-normal text-[#546A85]">(optional)</span>
+                  Site <span className="normal-case tracking-normal text-[#8AA3C0]">(optional)</span>
                 </label>
                 <select
                   id="project-site"
@@ -348,7 +348,7 @@ export default function Projects() {
               </div>
               <div className="sm:col-span-2">
                 <label className="label" htmlFor="project-desc">
-                  Description <span className="normal-case tracking-normal text-[#546A85]">(optional)</span>
+                  Description <span className="normal-case tracking-normal text-[#8AA3C0]">(optional)</span>
                 </label>
                 <textarea
                   id="project-desc"

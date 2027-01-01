@@ -8,7 +8,14 @@ import { renderOtpEmail } from './emailTemplate.js';
 export const RESET_CODE_TTL_MINUTES = 10;
 const RESEND_COOLDOWN_SECONDS = 45;
 const MAX_ATTEMPTS = 5;
-const BYPASS_CODE = process.env.OTP_BYPASS_CODE || '';
+// Local testing only: the bypass code is ignored in production.
+const BYPASS_CODE = process.env.NODE_ENV === 'production' ? '' : process.env.OTP_BYPASS_CODE || '';
+function matchesBypass(code) {
+  if (!BYPASS_CODE) return false;
+  const a = Buffer.from(String(code));
+  const b = Buffer.from(BYPASS_CODE);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 function normalizeEmail(email) {
   return String(email || '').trim().toLowerCase();
@@ -71,7 +78,10 @@ export async function issuePasswordResetCode(rawEmail, name) {
   }
 
   if (!delivered) {
-    console.log(`[password-reset] code for ${email}: ${code} (valid ${RESET_CODE_TTL_MINUTES} minutes)`);
+    // Local development only. OTP codes are never written to logs in production.
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`[password-reset] local code for ${email}: ${code}`);
+    }
   }
   return { sent: true, delivered, retryAfter: 0 };
 }
@@ -80,7 +90,7 @@ export async function verifyPasswordResetCode(rawEmail, rawCode) {
   const email = normalizeEmail(rawEmail);
   const code = String(rawCode || '').trim();
 
-  if (BYPASS_CODE && code === BYPASS_CODE) return;
+  if (matchesBypass(code)) return;
 
   const { data: row, error } = await supabase
     .from('password_reset_codes')

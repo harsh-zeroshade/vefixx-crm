@@ -197,9 +197,10 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-5 py-10" style={{ background:'#060D1A', minHeight:'100dvh' }}>
+    <div id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center px-5 py-10" style={{ background:'#060D1A', minHeight:'100dvh' }}>
       <motion.div initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} className="w-full max-w-[520px]">
         <div className="mb-8 flex justify-center"><Logo /></div>
+        <h1 className="sr-only">Create your Vefixx account</h1>
 
         {step === 'done' ? (
           <div className="panel p-8 text-center">
@@ -240,13 +241,13 @@ export default function Register() {
               </div>
 
               {error && (
-                <div className="flex items-start gap-2.5 rounded-xl px-3.5 py-3 text-[13px]" style={{ background:'rgba(248,113,113,0.08)', border:'1px solid rgba(248,113,113,0.3)', color:'#FCA5A5' }}>
+                <div role="alert" className="flex items-start gap-2.5 rounded-xl px-3.5 py-3 text-[13px]" style={{ background:'rgba(248,113,113,0.08)', border:'1px solid rgba(248,113,113,0.3)', color:'#FCA5A5' }}>
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" style={{ color:'#F87171' }} />
                   <span>{error}</span>
                 </div>
               )}
               {parentNotice && (
-                <div className="rounded-xl px-3.5 py-3 text-[13px]" style={{ background:'rgba(34,197,94,0.08)', border:'1px solid rgba(34,197,94,0.3)', color:'#86EFAC' }}>
+                <div role="status" className="rounded-xl px-3.5 py-3 text-[13px]" style={{ background:'rgba(34,197,94,0.08)', border:'1px solid rgba(34,197,94,0.3)', color:'#86EFAC' }}>
                   {parentNotice}
                 </div>
               )}
@@ -258,7 +259,7 @@ export default function Register() {
               </button>
             </form>
 
-            <div className="mt-4 flex flex-col items-center gap-2 text-xs" style={{ color:'#546A85' }}>
+            <div className="mt-4 flex flex-col items-center gap-2 text-xs" style={{ color: '#8AA3C0' }}>
               <button
                 type="button"
                 onClick={handleParentResend}
@@ -299,13 +300,13 @@ export default function Register() {
               </div>
 
               {error && (
-                <div className="flex items-start gap-2.5 rounded-xl px-3.5 py-3 text-[13px]" style={{ background:'rgba(248,113,113,0.08)', border:'1px solid rgba(248,113,113,0.3)', color:'#FCA5A5' }}>
+                <div role="alert" className="flex items-start gap-2.5 rounded-xl px-3.5 py-3 text-[13px]" style={{ background:'rgba(248,113,113,0.08)', border:'1px solid rgba(248,113,113,0.3)', color:'#FCA5A5' }}>
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" style={{ color:'#F87171' }} />
                   <span>{error}</span>
                 </div>
               )}
               {notice && (
-                <div className="rounded-xl px-3.5 py-3 text-[13px]" style={{ background:'rgba(34,197,94,0.08)', border:'1px solid rgba(34,197,94,0.3)', color:'#86EFAC' }}>
+                <div role="status" className="rounded-xl px-3.5 py-3 text-[13px]" style={{ background:'rgba(34,197,94,0.08)', border:'1px solid rgba(34,197,94,0.3)', color:'#86EFAC' }}>
                   {notice}
                 </div>
               )}
@@ -317,7 +318,7 @@ export default function Register() {
               </button>
             </form>
 
-            <div className="mt-4 flex flex-col items-center gap-2 text-xs" style={{ color:'#546A85' }}>
+            <div className="mt-4 flex flex-col items-center gap-2 text-xs" style={{ color: '#8AA3C0' }}>
               <button
                 type="button"
                 onClick={handleResend}
@@ -347,28 +348,28 @@ export default function Register() {
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               {/* Company name */}
               <div>
-                <label className="label">Company Name</label>
+                <label className="label" htmlFor="reg-company">Company Name</label>
                 <div className="relative">
-                  <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#546A85' }} />
-                  <input className="field pl-10" placeholder="Bharat Infra Services Pvt Ltd" value={form.company_name} onChange={set('company_name')} />
+                  <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#8AA3C0' }} />
+                  <input id="reg-company" autoComplete="organization" className="field pl-10" placeholder="Bharat Infra Services Pvt Ltd" value={form.company_name} onChange={set('company_name')} />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {/* Email */}
                 <div>
-                  <label className="label">Work Email</label>
+                  <label className="label" htmlFor="reg-email">Work Email</label>
                   <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#546A85' }} />
-                    <input className="field pl-10" type="email" placeholder="hr@company.in" value={form.email} onChange={set('email')} />
+                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#8AA3C0' }} />
+                    <input id="reg-email" autoComplete="email" className="field pl-10" type="email" placeholder="hr@company.in" value={form.email} onChange={set('email')} />
                   </div>
                 </div>
                 {/* Phone */}
                 <div>
-                  <label className="label">Phone</label>
+                  <label className="label" htmlFor="reg-phone">Phone</label>
                   <div className="relative">
-                    <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#546A85' }} />
-                    <input className="field pl-10" placeholder="+91 98000 00000" value={form.phone} onChange={set('phone')} />
+                    <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#8AA3C0' }} />
+                    <input id="reg-phone" autoComplete="tel" type="tel" className="field pl-10" placeholder="+91 98000 00000" value={form.phone} onChange={set('phone')} />
                   </div>
                 </div>
               </div>
@@ -376,17 +377,17 @@ export default function Register() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {/* Industry */}
                 <div>
-                  <label className="label">Industry</label>
-                  <select className="field" value={form.industry} onChange={set('industry')}>
+                  <label className="label" htmlFor="reg-industry">Industry</label>
+                  <select id="reg-industry" className="field" value={form.industry} onChange={set('industry')}>
                     {INDUSTRIES.map(i => <option key={i}>{i}</option>)}
                   </select>
                 </div>
                 {/* Team size */}
                 <div>
-                  <label className="label">Team Size</label>
+                  <label className="label" htmlFor="reg-team">Team Size</label>
                   <div className="relative">
-                    <Users className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#546A85' }} />
-                    <input className="field pl-10" type="number" min="1" max="10000" placeholder="25" value={form.employee_count_estimate} onChange={set('employee_count_estimate')} />
+                    <Users className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#8AA3C0' }} />
+                    <input id="reg-team" className="field pl-10" type="number" min="1" max="10000" placeholder="25" value={form.employee_count_estimate} onChange={set('employee_count_estimate')} />
                   </div>
                 </div>
               </div>
@@ -411,7 +412,7 @@ export default function Register() {
                   <div>
                     <label className="label" htmlFor="signup-parent-phone">Parent / guardian phone</label>
                     <div className="relative">
-                      <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#546A85' }} />
+                      <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: '#8AA3C0' }} />
                       <input
                         id="signup-parent-phone"
                         className="field pl-10"
@@ -429,18 +430,25 @@ export default function Register() {
 
               {/* Password */}
               <div>
-                <label className="label">Password</label>
+                <label className="label" htmlFor="reg-password">Password</label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#546A85' }} />
-                  <input className="field pl-10 pr-11" type={showPwd ? 'text' : 'password'} placeholder="Minimum 8 characters" value={form.password} onChange={set('password')} />
-                  <button type="button" onClick={() => setShowPwd(v=>!v)} className="absolute right-3 top-1/2 -translate-y-1/2 p-1" style={{ color:'#546A85' }}>
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color:'#8AA3C0' }} />
+                  <input id="reg-password" autoComplete="new-password" className="field pl-10 pr-12" type={showPwd ? 'text' : 'password'} placeholder="Minimum 8 characters" value={form.password} onChange={set('password')} />
+                  <button
+                    type="button"
+                    onClick={() => setShowPwd(v=>!v)}
+                    aria-label={showPwd ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPwd}
+                    className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center"
+                    style={{ color:'#8AA3C0' }}
+                  >
                     {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
 
               {error && (
-                <div className="flex items-start gap-2.5 rounded-xl px-3.5 py-3 text-[13px]" style={{ background:'rgba(248,113,113,0.08)', border:'1px solid rgba(248,113,113,0.3)', color:'#FCA5A5' }}>
+                <div role="alert" className="flex items-start gap-2.5 rounded-xl px-3.5 py-3 text-[13px]" style={{ background:'rgba(248,113,113,0.08)', border:'1px solid rgba(248,113,113,0.3)', color:'#FCA5A5' }}>
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" style={{ color:'#F87171' }} />
                   <span>{error}</span>
                 </div>
@@ -453,13 +461,13 @@ export default function Register() {
               </button>
             </form>
 
-            <p className="mt-3 text-center text-[11px] leading-relaxed" style={{ color:'#546A85' }}>
+            <p className="mt-3 text-center text-[11px] leading-relaxed" style={{ color: '#8AA3C0' }}>
               By creating an account you agree to our{' '}
               <Link to="/terms" className="font-semibold" style={{ color:'#8AA3C0' }}>Terms &amp; Conditions</Link>
               {' '}and{' '}
               <Link to="/privacy" className="font-semibold" style={{ color:'#8AA3C0' }}>Privacy Policy</Link>.
             </p>
-            <p className="mt-4 text-center text-xs" style={{ color:'#546A85' }}>
+            <p className="mt-4 text-center text-xs" style={{ color: '#8AA3C0' }}>
               Already have an account?{' '}
               <Link to="/login" className="font-semibold" style={{ color:'#3B82F6' }}>Sign in</Link>
             </p>
@@ -476,7 +484,7 @@ export default function Register() {
             <div key={p.label} className="panel-inset min-w-0 p-3 text-center">
               <div className="text-xs font-bold" style={{ color:p.color }}>{p.label}</div>
               <div className="mt-1 text-sm font-semibold" style={{ color:'#F0F5FF' }}>{p.price}</div>
-              <div className="text-[11px]" style={{ color:'#546A85' }}>{p.sub}</div>
+              <div className="text-[11px]" style={{ color: '#8AA3C0' }}>{p.sub}</div>
             </div>
           ))}
         </div>

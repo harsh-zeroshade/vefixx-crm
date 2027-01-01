@@ -247,7 +247,7 @@ export function TrackingMap({
             center={[site.latitude, site.longitude]}
             radius={site.allowed_radius_meters}
             pathOptions={{
-              color: '#546A85',
+              color: '#8AA3C0',
               weight: 1,
               opacity: 0.55,
               fillColor: '#3B82F6',

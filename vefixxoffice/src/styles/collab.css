@@ -6,9 +6,9 @@
 
 /* ---------------------------------------------- header (7-item nav on medium desktop) */
 @media (min-width: 68.75rem) and (max-width: 82.5rem) {
-  .cghd-in { gap: 18px; }
-  .cghd-nav ul { gap: 14px; }
-  .cghd-nav { font-size: 0.7188rem; }
+  .cghd-in { gap: 12px; }
+  .cghd-nav ul { gap: 12px; }
+  .cghd-nav { font-size: 0.7rem; }
   .cgh-labels { gap: 12px; font-size: 0.6875rem; letter-spacing: 0.08em; }
   .cgh-foot { gap: 20px; padding-bottom: 28px; }
   .cgh-copy { max-width: 460px; }
@@ -574,10 +574,14 @@
 .cgfm-f select:focus,
 .cgfm-f textarea:focus {
   outline: none;
-  box-shadow: inset 0 0 0 1px var(--cg-brass);
+  box-shadow: inset 0 0 0 2px var(--cg-brass);
 }
 .cgfm-f input::placeholder,
-.cgfm-f textarea::placeholder { color: color-mix(in srgb, var(--cg-cloud) 38%, transparent); }
+.cgfm-f textarea::placeholder { color: color-mix(in srgb, var(--cg-cloud) 55%, transparent); }
+/* Keep the form labels readable on phones. */
+@media (max-width: 43.6875rem) {
+  .cgfm-f > span { font-size: 0.75rem; }
+}
 .cgfm-f select option { background: var(--cg-night); color: var(--cg-cloud); }
 .cgfm-route {
   margin: -4px 0 0;

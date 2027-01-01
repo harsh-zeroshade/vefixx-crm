@@ -199,29 +199,29 @@ export default function Profile() {
               <div className="panel-inset flex items-center gap-3 px-3.5 py-3">
                 <Mail className="h-4 w-4 shrink-0 text-[#3B82F6]" />
                 <div className="min-w-0">
-                  <div className="text-[11px] uppercase tracking-[0.12em] text-[#546A85]">Work email</div>
+                  <div className="text-[11px] uppercase tracking-[0.12em] text-[#8AA3C0]">Work email</div>
                   <div className="truncate font-medium text-[#F0F5FF]">{activeUser?.email ?? '—'}</div>
                 </div>
               </div>
               <div className="panel-inset flex items-center gap-3 px-3.5 py-3">
                 <Phone className="h-4 w-4 shrink-0 text-[#3B82F6]" />
                 <div className="min-w-0">
-                  <div className="text-[11px] uppercase tracking-[0.12em] text-[#546A85]">Phone</div>
+                  <div className="text-[11px] uppercase tracking-[0.12em] text-[#8AA3C0]">Phone</div>
                   <div className="truncate font-medium text-[#F0F5FF]">{activeUser?.phone || 'Not added'}</div>
                 </div>
               </div>
               <div className="panel-inset flex items-center gap-3 px-3.5 py-3">
                 <Building2 className="h-4 w-4 shrink-0 text-[#3B82F6]" />
                 <div className="min-w-0">
-                  <div className="text-[11px] uppercase tracking-[0.12em] text-[#546A85]">Company workspace</div>
+                  <div className="text-[11px] uppercase tracking-[0.12em] text-[#8AA3C0]">Company workspace</div>
                   <div className="truncate font-medium text-[#F0F5FF]">{company?.name || 'VeFixx workspace'}</div>
-                  {company?.industry && <div className="truncate text-[11px] text-[#546A85]">{company.industry}</div>}
+                  {company?.industry && <div className="truncate text-[11px] text-[#8AA3C0]">{company.industry}</div>}
                 </div>
               </div>
               <div className="panel-inset flex items-center gap-3 px-3.5 py-3">
                 <UserRound className="h-4 w-4 shrink-0 text-[#3B82F6]" />
                 <div className="min-w-0">
-                  <div className="text-[11px] uppercase tracking-[0.12em] text-[#546A85]">Account created</div>
+                  <div className="text-[11px] uppercase tracking-[0.12em] text-[#8AA3C0]">Account created</div>
                   <div className="truncate font-medium text-[#F0F5FF]">
                     {activeUser?.created_at ? fmtDateUTC(activeUser.created_at) : '—'}
                   </div>
@@ -262,7 +262,7 @@ export default function Profile() {
               <div className="sm:col-span-2">
                 <label className="label" htmlFor="profile-email">Work email</label>
                 <input id="profile-email" className="field mono" value={activeUser?.email ?? ''} disabled />
-                <p className="mt-1.5 text-[11px] text-[#546A85]">Email is used for sign in and security codes. Contact support to change it.</p>
+                <p className="mt-1.5 text-[11px] text-[#8AA3C0]">Email is used for sign in and security codes. Contact support to change it.</p>
               </div>
             </div>
 
@@ -298,7 +298,7 @@ export default function Profile() {
               <div>
                 <label className="label" htmlFor="current-password">Current password</label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#546A85]" />
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8AA3C0]" />
                   <input
                     id="current-password"
                     type={showCurrent ? 'text' : 'password'}
@@ -322,7 +322,7 @@ export default function Profile() {
                 <div>
                   <label className="label" htmlFor="new-password">New password</label>
                   <div className="relative">
-                    <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#546A85]" />
+                    <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8AA3C0]" />
                     <input
                       id="new-password"
                       type={showNew ? 'text' : 'password'}
@@ -401,7 +401,7 @@ export default function Profile() {
                 <span>Sign-in attempts and password changes are rate limited to block repeated guessing.</span>
               </li>
             </ul>
-            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 py-3 text-[11px] leading-relaxed text-[#546A85]">
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 py-3 text-[11px] leading-relaxed text-[#8AA3C0]">
               <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>If you think your account was used without permission, change your password and sign out from this page.</span>
             </div>

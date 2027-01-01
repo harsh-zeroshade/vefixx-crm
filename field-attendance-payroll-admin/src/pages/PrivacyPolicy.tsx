@@ -85,7 +85,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
 
 export default function PrivacyPolicy() {
   return (
-    <div className="min-h-screen bg-[#060D1A] px-4 py-8 sm:px-6 sm:py-12">
+    <div id="main-content" tabIndex={-1} className="min-h-screen bg-[#060D1A] px-4 py-8 sm:px-6 sm:py-12">
       <div className="mx-auto w-full max-w-3xl">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <Link to="/hrms" className="flex items-center gap-2.5">

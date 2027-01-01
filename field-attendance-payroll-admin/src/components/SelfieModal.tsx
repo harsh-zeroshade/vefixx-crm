@@ -33,7 +33,7 @@ export default function SelfieModal({
               loading="lazy"
             />
           ) : (
-            <div className="flex aspect-[5/6] w-full flex-col items-center justify-center gap-2 text-[#546A85]">
+            <div className="flex aspect-[5/6] w-full flex-col items-center justify-center gap-2 text-[#8AA3C0]">
               <Camera className="h-8 w-8" />
               <span className="text-xs">No selfie stored</span>
             </div>
@@ -57,7 +57,7 @@ export default function SelfieModal({
           <dl className="mt-4 divide-y divide-white/[0.06]">
             {meta.map((item) => (
               <div key={item.label} className="flex items-start justify-between gap-4 py-2.5">
-                <dt className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#546A85]">{item.label}</dt>
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#8AA3C0]">{item.label}</dt>
                 <dd className="mono max-w-[62%] break-words text-right text-xs text-[#F0F5FF]">{item.value}</dd>
               </div>
             ))}

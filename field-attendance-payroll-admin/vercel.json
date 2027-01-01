@@ -21,7 +21,9 @@
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(self), payment=()" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(self), payment=(), usb=(), serial=(), bluetooth=(), magnetometer=(), accelerometer=(), gyroscope=()" },
+        { "key": "X-Permitted-Cross-Domain-Policies", "value": "none" },
+        { "key": "X-DNS-Prefetch-Control", "value": "off" },
         { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
         { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" },
         {
@@ -35,6 +37,11 @@
     {
       "source": "/crm",
       "destination": "/hrms",
+      "permanent": true
+    },
+    {
+      "source": "/downloads/vefixx-employee.apk",
+      "destination": "https://github.com/harsh-zeroshade/vefixx-crm/releases/download/v1.0.0/vefixx-employee.apk",
       "permanent": true
     }
   ],
@@ -56,7 +63,7 @@
       "destination": "/hrms.html"
     },
     {
-      "source": "/((?!api/|office-assets/|office-favicon\\.webp|images/|office\\.html|hrms\\.html|sitemap\\.xml).*)",
+      "source": "/((?!api/|office-assets/|office-favicon\\.webp|images/|office\\.html|hrms\\.html|sitemap\\.xml|robots\\.txt|llms\\.txt|llms-full\\.txt|favicon\\.svg|favicon\\.webp|downloads/).*)",
       "destination": "/hrms.html"
     }
   ]

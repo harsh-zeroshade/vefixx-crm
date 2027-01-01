@@ -538,7 +538,7 @@ export default function ParticleField({ progressRef, maskRef }: ParticleFieldPro
   if (failed) {
     return (
       <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(34,230,255,0.22),rgba(139,92,255,0.12)_45%,transparent_70%)] blur-2xl" />
+        <div className="absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.22),rgba(139,92,246,0.12)_45%,transparent_70%)] blur-2xl" />
       </div>
     );
   }

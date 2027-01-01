@@ -1,5 +1,5 @@
-import { Suspense, lazy } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Suspense, lazy, useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -78,15 +78,45 @@ function CatchAll() {
   return <Navigate to={user ? '/dashboard' : '/login'} replace />;
 }
 
+// GIGW quick tip: every page needs a unique title for screen readers and search engines.
+const DEFAULT_TITLE = 'Vefixx HRMS — Geofenced Attendance, Live Tracking & Payroll for Field Teams';
+const PAGE_TITLES: Record<string, string> = {
+  '/': DEFAULT_TITLE,
+  '/hrms': DEFAULT_TITLE,
+  '/login': 'Sign in — Vefixx HRMS',
+  '/register': 'Create your company account — Vefixx HRMS',
+  '/privacy': 'Privacy Policy — Vefixx',
+  '/terms': 'Terms & Conditions — Vefixx',
+  '/super-admin': 'Super Admin — Vefixx HRMS',
+  '/dashboard': 'Overview — Vefixx HRMS',
+  '/sites': 'Geofence Sites — Vefixx HRMS',
+  '/tracking': 'Live Tracking — Vefixx HRMS',
+  '/attendance': 'Attendance — Vefixx HRMS',
+  '/leave': 'Leave Management — Vefixx HRMS',
+  '/projects': 'Projects — Vefixx HRMS',
+  '/daily-tasks': 'Daily Tasks — Vefixx HRMS',
+  '/payroll': 'Payroll — Vefixx HRMS',
+  '/employees': 'Employees — Vefixx HRMS',
+  '/profile': 'Profile & Security — Vefixx HRMS',
+  '/billing': 'Billing & Plan — Vefixx HRMS',
+};
+
 export default function App() {
   const { loading } = useAuth();
+  const location = useLocation();
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[location.pathname] ?? DEFAULT_TITLE;
+  }, [location.pathname]);
 
   // Show full-screen loader while auth state is being restored from storage.
   // This prevents the brief blank screen on hard-refresh.
   if (loading) return <GlobalLoader />;
 
   return (
-    <Suspense fallback={<RouteFallback />}>
+    <>
+      <a href="#main-content" className="skip-link">Skip to main content</a>
+      <Suspense fallback={<RouteFallback />}>
       <Routes>
         {/* ── Public ── */}
         <Route path="/"            element={<LandingPage />} />
@@ -122,6 +152,7 @@ export default function App() {
         {/* ── Catch-all: smart redirect based on auth state ── */}
         <Route path="*" element={<CatchAll />} />
       </Routes>
-    </Suspense>
+      </Suspense>
+    </>
   );
 }

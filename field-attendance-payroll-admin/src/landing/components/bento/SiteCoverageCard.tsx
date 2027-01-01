@@ -30,8 +30,8 @@ export default function SiteCoverageCard() {
           <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
             <defs>
               <linearGradient id="covGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#22e6ff" />
-                <stop offset="100%" stopColor="#8b5cff" />
+                <stop offset="0%" stopColor="#3B82F6" />
+                <stop offset="100%" stopColor="#8B5CF6" />
               </linearGradient>
             </defs>
             <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="9" />
@@ -51,7 +51,7 @@ export default function SiteCoverageCard() {
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="font-display text-2xl font-bold">{coverage.toFixed(1)}%</span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/40">covered</span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/55">covered</span>
           </div>
         </div>
 
@@ -82,7 +82,7 @@ export default function SiteCoverageCard() {
       </div>
 
       <div className="mt-5 flex items-center justify-between">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">By site</span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/55">By site</span>
         <div className="inline-flex rounded-full border border-white/10 bg-white/[0.03] p-0.5">
           {(['gap', 'top'] as const).map((k) => (
             <button
@@ -90,7 +90,7 @@ export default function SiteCoverageCard() {
               type="button"
               onClick={() => setSort(k)}
               className={`rounded-full px-2.5 py-0.5 text-[11px] transition-colors ${
-                sort === k ? 'bg-white/12 text-white' : 'text-white/45 hover:text-white'
+                sort === k ? 'bg-white/12 text-white' : 'text-white/55 hover:text-white'
               }`}
             >
               {k === 'gap' ? 'Lowest' : 'Highest'}

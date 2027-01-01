@@ -48,13 +48,13 @@ export default function AttendanceMap() {
             </button>
           ))}
         </div>
-        <div className="flex min-w-0 items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-white/45 sm:text-[10px] sm:tracking-[0.18em]">
+        <div className="flex min-w-0 items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-white/55 sm:text-[10px] sm:tracking-[0.18em]">
           <span className="h-1.5 w-1.5 rounded-full bg-volt animate-ping" />
           Live · geo-fence verified
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-2xl border border-white/8 bg-[#07080d]">
+      <div className="relative overflow-hidden rounded-2xl border border-white/8 bg-[#08111F]">
         {loading && !sites.length ? (
           <div className="aspect-[400/236] animate-pulse bg-white/[0.02]" />
         ) : (
@@ -69,12 +69,12 @@ export default function AttendanceMap() {
                 <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
               </pattern>
               <radialGradient id="fenceCyan">
-                <stop offset="0%" stopColor="#22e6ff" stopOpacity="0.26" />
-                <stop offset="100%" stopColor="#22e6ff" stopOpacity="0.03" />
+                <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.26" />
+                <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.03" />
               </radialGradient>
               <radialGradient id="fenceIris">
-                <stop offset="0%" stopColor="#8b5cff" stopOpacity="0.3" />
-                <stop offset="100%" stopColor="#8b5cff" stopOpacity="0.04" />
+                <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.3" />
+                <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.04" />
               </radialGradient>
             </defs>
 
@@ -92,7 +92,7 @@ export default function AttendanceMap() {
               const r = radius(s);
               const cov = s.checked_in / s.required;
               const gap = cov < 0.95;
-              const stroke = gap ? '#8b5cff' : '#22e6ff';
+              const stroke = gap ? '#8B5CF6' : '#3B82F6';
               const isActive = active?.id === s.id;
               const blips =
                 mode === 'checkin'
@@ -204,23 +204,23 @@ export default function AttendanceMap() {
             <div className="min-w-0">
               <div className="truncate text-sm font-medium">
                 {active.name}{' '}
-                <span className="font-mono text-xs text-white/40">
+                <span className="font-mono text-xs text-white/55">
                   · {active.code} · {active.city}
                 </span>
               </div>
-              <div className="font-mono text-[11px] text-white/45">Last ping {timeAgo(active.last_ping)}</div>
+              <div className="font-mono text-[11px] text-white/55">Last ping {timeAgo(active.last_ping)}</div>
             </div>
           </div>
           <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-start sm:gap-5">
             <div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">On site</div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/55">On site</div>
               <div className="font-display text-sm font-semibold">
                 {active.checked_in}
-                <span className="text-white/40">/{active.required}</span>
+                <span className="text-white/55">/{active.required}</span>
               </div>
             </div>
             <div className="w-28 min-w-0 flex-1 sm:w-28 sm:flex-none">
-              <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
+              <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-white/55">
                 <span>Coverage</span>
                 <span className="text-white/70">{pct}%</span>
               </div>

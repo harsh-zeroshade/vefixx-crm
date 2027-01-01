@@ -100,7 +100,7 @@ export default function Leave() {
           <div key={lt.id} className="panel-inset flex items-center justify-between gap-3 px-4 py-3">
             <div>
               <div className="text-sm font-semibold" style={{ color:'#F0F5FF' }}>{lt.name}</div>
-              <div className="text-[11px]" style={{ color:'#546A85' }}>{lt.code} · {lt.max_days_per_year} days/year</div>
+              <div className="text-[11px]" style={{ color: '#8AA3C0' }}>{lt.code} · {lt.max_days_per_year} days/year</div>
             </div>
             <CalendarDays className="h-5 w-5" style={{ color:'#3B82F6' }} />
           </div>
@@ -126,7 +126,7 @@ export default function Leave() {
                         <Avatar name={r.employee_name} size="sm" />
                         <div>
                           <div className="text-sm font-medium" style={{ color:'#F0F5FF' }}>{r.employee_name}</div>
-                          <div className="mono text-[11px]" style={{ color:'#546A85' }}>{r.employee_code}</div>
+                          <div className="mono text-[11px]" style={{ color: '#8AA3C0' }}>{r.employee_code}</div>
                         </div>
                       </div>
                     </td>
@@ -156,7 +156,7 @@ export default function Leave() {
             <div className="rounded-xl p-4" style={{ background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.07)' }}>
               <div className="font-semibold" style={{ color:'#F0F5FF' }}>{reviewing_.employee_name}</div>
               <div className="mt-1 text-sm" style={{ color:'#8AA3C0' }}>{reviewing_.leave_type_name} · {reviewing_.total_days} days</div>
-              <div className="mono mt-1 text-[12px]" style={{ color:'#546A85' }}>{fmtDateUTC(reviewing_.from_date)} → {fmtDateUTC(reviewing_.to_date)}</div>
+              <div className="mono mt-1 text-[12px]" style={{ color: '#8AA3C0' }}>{fmtDateUTC(reviewing_.from_date)} → {fmtDateUTC(reviewing_.to_date)}</div>
               {reviewing_.reason && <div className="mt-2 text-sm italic" style={{ color:'#8AA3C0' }}>"{reviewing_.reason}"</div>}
             </div>
             <div>

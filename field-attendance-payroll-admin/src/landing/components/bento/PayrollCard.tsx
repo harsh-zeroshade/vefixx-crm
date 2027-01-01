@@ -56,8 +56,8 @@ export default function PayrollCard() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-1">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">Payout ticker</span>
-        <span className="font-mono text-[10px] text-white/45">
+        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/55">Payout ticker</span>
+        <span className="font-mono text-[10px] text-white/55">
           {paidCount} paid · {pendingCount} queued · {formatMoney(totalNet)}
         </span>
       </div>
@@ -82,14 +82,14 @@ export default function PayrollCard() {
               />
               <span className="text-white/85">{p.employee_name}</span>
               <span className="font-mono text-white/50">{formatMoney(p.net)}</span>
-              <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/35">
+              <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/55">
                 {p.status === 'paid' ? 'paid' : 'queued'}
               </span>
             </button>
           ))}
         </div>
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#0a0b11] to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#0a0b11] to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#0A1424] to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#0A1424] to-transparent" />
       </div>
 
       {selected && (
@@ -97,7 +97,7 @@ export default function PayrollCard() {
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="truncate text-sm font-medium">{selected.employee_name}</div>
-              <div className="truncate font-mono text-[11px] text-white/45">
+              <div className="truncate font-mono text-[11px] text-white/55">
                 {selected.role} · {selected.site}
               </div>
             </div>
@@ -115,7 +115,7 @@ export default function PayrollCard() {
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <label htmlFor="ot-range" className="min-w-0 text-white/55">
                 Overtime{' '}
-                <span className="font-mono text-white/35">
+                <span className="font-mono text-white/55">
                   · {otHours}h × {formatMoney(rate)}/h
                 </span>
               </label>
@@ -130,7 +130,7 @@ export default function PayrollCard() {
               value={otHours}
               disabled={selected.status === 'paid'}
               onChange={(e) => setHours(Number(e.target.value))}
-              className="h-1.5 w-full cursor-pointer accent-[#22e6ff] disabled:cursor-not-allowed disabled:opacity-40"
+              className="h-1.5 w-full cursor-pointer accent-[#3B82F6] disabled:cursor-not-allowed disabled:opacity-40"
             />
             <Row label="Allowances" value={`+${formatMoney(selected.allowance)}`} />
             <Row label="Deductions" value={`−${formatMoney(selected.deductions)}`} />
@@ -138,7 +138,7 @@ export default function PayrollCard() {
 
           <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-white/8 pt-4">
             <div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">Net pay</div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/55">Net pay</div>
               <div className="font-display text-3xl font-bold tracking-tight">
                 <AnimatedNumber value={net} prefix="₹" />
               </div>
@@ -182,7 +182,7 @@ export default function PayrollCard() {
           { label: 'Queued', value: formatMoney(queuedTotal) },
         ].map((s) => (
           <div key={s.label} className="rounded-2xl border border-white/8 bg-white/[0.02] px-3 py-2.5">
-            <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/40">{s.label}</div>
+            <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/55">{s.label}</div>
             <div className="mt-1 font-display text-sm font-semibold text-white/90">{s.value}</div>
           </div>
         ))}

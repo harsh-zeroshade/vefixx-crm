@@ -211,7 +211,7 @@ export default function Layout() {
           {!isCollapsed && (
             <div
               className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.2em]"
-              style={{ color: '#3A4E65', whiteSpace: 'nowrap', opacity: isCollapsed ? 0 : 1, transition: 'opacity 0.3s ease' }}
+              style={{ color: '#8AA3C0', whiteSpace: 'nowrap', opacity: isCollapsed ? 0 : 1, transition: 'opacity 0.3s ease' }}
             >
               Workspace
             </div>
@@ -282,7 +282,7 @@ export default function Layout() {
                 </span>
                 API &amp; DB online
               </div>
-              <p className="mt-1 text-[10px] leading-relaxed" style={{ color: '#3A4E65' }}>Geofence checks · 40 m GPS ceiling</p>
+              <p className="mt-1 text-[10px] leading-relaxed" style={{ color: '#8AA3C0' }}>Geofence checks · 40 m GPS ceiling</p>
             </div>
           )}
 
@@ -311,17 +311,18 @@ export default function Layout() {
               }}
             >
               <div className="truncate text-sm font-semibold" style={{ color: '#F0F5FF', whiteSpace: 'nowrap' }}>{user?.full_name}</div>
-              <div className="truncate text-[11px]" style={{ color: '#546A85', whiteSpace: 'nowrap' }}>{user?.email}</div>
+              <div className="truncate text-[11px]" style={{ color: '#8AA3C0', whiteSpace: 'nowrap' }}>{user?.email}</div>
             </div>
             {!isCollapsed && (
               <button
                 type="button"
                 onClick={logout}
                 title="Sign out"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors"
-                style={{ color: '#546A85' }}
+                aria-label="Sign out"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors"
+                style={{ color: '#8AA3C0' }}
                 onMouseEnter={e => Object.assign((e.currentTarget as HTMLElement).style, { background: 'rgba(248,113,113,0.12)', color: '#F87171' })}
-                onMouseLeave={e => Object.assign((e.currentTarget as HTMLElement).style, { background: 'transparent', color: '#546A85' })}
+                onMouseLeave={e => Object.assign((e.currentTarget as HTMLElement).style, { background: 'transparent', color: '#8AA3C0' })}
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -391,13 +392,13 @@ export default function Layout() {
               onClick={() => setMobileOpen(v => !v)}
               aria-label={mobileOpen ? 'Close nav menu' : 'Open nav menu'}
               aria-expanded={mobileOpen}
-              className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-lg transition-colors lg:hidden"
               style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#8AA3C0' }}
             >
               <Menu className="h-4 w-4" />
             </button>
             {/* Breadcrumb */}
-            <div className="hidden items-center gap-1.5 sm:flex" style={{ color: '#546A85', fontSize: 12 }}>
+            <div className="hidden items-center gap-1.5 sm:flex" style={{ color: '#8AA3C0', fontSize: 12 }}>
               <Zap className="h-3 w-3" style={{ color: '#3B82F6' }} />
               <span className="font-semibold uppercase tracking-[0.16em]">Vefixx</span>
               <span style={{ color: '#1A2D48' }}>/</span>
@@ -420,13 +421,13 @@ export default function Layout() {
               className="mono rounded-lg px-2.5 py-1.5 text-[11px]"
               style={{ border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.03)', color: '#8AA3C0' }}
             >
-              {timeStr} <span style={{ color: '#3A4E65' }}>IST</span>
+              {timeStr} <span style={{ color: '#8AA3C0' }}>IST</span>
             </div>
           </div>
         </header>
 
         {/* Page content */}
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main id="main-content" tabIndex={-1} className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <div className="mx-auto w-full max-w-[1480px]">
             <Outlet />
           </div>

@@ -10,6 +10,7 @@ import Solutions from './components/Work'
 import Industries from './components/Clients'
 import WhyChoose from './components/WhyChoose'
 import Collaboration from './components/Collaboration'
+import Faq from './components/Faq'
 import Contact from './components/Cta'
 import Footer from './components/Footer'
 
@@ -19,10 +20,11 @@ export default function App() {
 
   return (
     <>
+      <a className="cg-skip" href="#main-content">Skip to main content</a>
       <Loader onDone={onDone} />
       <Cursor />
       <Header />
-      <main style={{ opacity: ready ? 1 : 0, transition: 'opacity .5s ease' }}>
+      <main id="main-content" tabIndex={-1} style={{ opacity: ready ? 1 : 0, transition: 'opacity .5s ease' }}>
         <Hero />
         <Statement />
         <Services />
@@ -31,6 +33,7 @@ export default function App() {
         <Industries />
         <WhyChoose />
         <Collaboration />
+        <Faq />
         <Contact />
       </main>
       <Footer />

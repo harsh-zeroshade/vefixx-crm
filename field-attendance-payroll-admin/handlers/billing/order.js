@@ -9,6 +9,7 @@ import { resolveCompanyId } from '../../lib/api/company.js';
 import { youpiConfig, createYoupiPayment } from '../../lib/api/youpi.js';
 import { round } from '../../lib/api/geo.js';
 import { todayDateString } from '../../lib/api/salary.js';
+import { enforceRateLimit } from '../../lib/api/rateLimit.js';
 
 const schema = z.object({
   plan_id: z.coerce.number().int().positive(),
@@ -37,6 +38,8 @@ export default async function handler(req, res) {
       if (!order) return sendError(res, 404, 'NOT_FOUND', { message: 'Order not found.' });
       return res.status(200).json({ order });
     }
+
+    if (!(await enforceRateLimit(req, res, `billing-order:${admin.id}`, { windowMs: 900_000, max: 12, durable: true, message: 'Too many payment attempts. Wait a few minutes and try again.' }))) return;
 
     const parsed = schema.safeParse(req.body || {});
     if (!parsed.success) return sendError(res, 400, 'VALIDATION_ERROR', { details: zodDetails(parsed.error) });

@@ -90,6 +90,18 @@ export default function Header() {
     }
   }, [sheet])
 
+  useEffect(() => {
+    if (!sheet && !mega) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSheet(false)
+        setMega(false)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [sheet, mega])
+
   const openMega = () => {
     if (closeTimer.current) window.clearTimeout(closeTimer.current)
     setMega(true)
@@ -127,6 +139,7 @@ export default function Header() {
                       className={current === item.href.slice(1) ? 'is-cur' : ''}
                       onFocus={item.mega ? openMega : undefined}
                       aria-expanded={item.mega ? mega : undefined}
+                      aria-controls={item.mega ? 'mega-menu' : undefined}
                     >
                       <span className="cghd-n">{item.n}</span>
                       {item.label}
@@ -146,6 +159,8 @@ export default function Header() {
               className="cghd-burger"
               onClick={() => setSheet(true)}
               aria-label="Open menu"
+              aria-expanded={sheet}
+              aria-controls="mobile-menu"
             >
               Menu
               <span className="cghd-bk" aria-hidden="true">
@@ -160,6 +175,9 @@ export default function Header() {
           <AnimatePresence>
             {mega && (
               <motion.div
+                id="mega-menu"
+                role="region"
+                aria-label="Services menu"
                 className="cghd-drawer"
                 initial={{ clipPath: 'inset(0 0 100% 0)' }}
                 animate={{ clipPath: 'inset(0 0 0% 0)' }}
@@ -233,6 +251,10 @@ export default function Header() {
       <AnimatePresence>
         {sheet && (
           <motion.div
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
             className="cghd-sheet"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -267,7 +289,7 @@ export default function Header() {
             </div>
             <div className="cghd-sin">
               <div className="cghd-shtop">
-                <a href="#top" className="cghd-logo" onClick={() => setSheet(false)}>
+                <a href="#top" className="cghd-logo" aria-label="Vefixx home" onClick={() => setSheet(false)}>
                   <img className="cghd-img" src="/images/logo.png" alt="" />
                 </a>
                 <button type="button" className="cghd-x" onClick={() => setSheet(false)}>

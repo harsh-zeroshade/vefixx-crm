@@ -442,7 +442,7 @@ export default function Payroll() {
                                       </span>
                                     )}
                                   </div>
-                                  <div className="mono text-[11px] text-[#546A85]">
+                                  <div className="mono text-[11px] text-[#8AA3C0]">
                                     {row.employee_code || '—'} · {row.email}
                                   </div>
                                 </div>
@@ -456,7 +456,7 @@ export default function Payroll() {
                             <td className="mono text-right text-[#F0F5FF]">{fmtCurrency(row.hourly_rate)}</td>
                             <td className="mono text-right text-[#C8D8EC]">
                               {row.days_worked}
-                              <span className="ml-1 text-[10px] text-[#546A85]">({row.shifts_completed} shifts)</span>
+                              <span className="ml-1 text-[10px] text-[#8AA3C0]">({row.shifts_completed} shifts)</span>
                             </td>
                             <td className="mono text-right text-[#F0F5FF]">{fmtHours(row.total_net_hours)}</td>
                             <td className="mono text-right text-sm font-semibold text-[#3B82F6]">{fmtCurrency(row.earned_salary)}</td>
@@ -512,19 +512,19 @@ export default function Payroll() {
                       </div>
                       <div className="mt-3 grid grid-cols-3 gap-2 text-[11px]">
                         <div className="panel-inset p-2.5">
-                          <div className="text-[10px] uppercase tracking-[0.1em] text-[#546A85]">Base</div>
+                          <div className="text-[10px] uppercase tracking-[0.1em] text-[#8AA3C0]">Base</div>
                           <div className="mono mt-0.5 text-[#F0F5FF]">{fmtCurrency(row.monthly_base_salary, 0)}</div>
                         </div>
                         <div className="panel-inset p-2.5">
-                          <div className="text-[10px] uppercase tracking-[0.1em] text-[#546A85]">Hourly</div>
+                          <div className="text-[10px] uppercase tracking-[0.1em] text-[#8AA3C0]">Hourly</div>
                           <div className="mono mt-0.5 text-[#F0F5FF]">{fmtCurrency(row.hourly_rate)}</div>
                         </div>
                         <div className="panel-inset p-2.5">
-                          <div className="text-[10px] uppercase tracking-[0.1em] text-[#546A85]">Net hours</div>
+                          <div className="text-[10px] uppercase tracking-[0.1em] text-[#8AA3C0]">Net hours</div>
                           <div className="mono mt-0.5 text-[#F0F5FF]">{row.total_net_hours.toFixed(2)} h</div>
                         </div>
                       </div>
-                      <div className="mt-2 text-[11px] text-[#546A85]">
+                      <div className="mt-2 text-[11px] text-[#8AA3C0]">
                         {row.days_worked} day{row.days_worked === 1 ? '' : 's'} worked · {row.shifts_completed} shift
                         {row.shifts_completed === 1 ? '' : 's'} · {row.working_days_in_month} × {row.standard_shift_hours}h divisor
                       </div>
@@ -541,7 +541,7 @@ export default function Payroll() {
             )}
           </div>
 
-          <div className="mt-4 flex items-start gap-2.5 px-1 text-[11px] leading-relaxed text-[#546A85]">
+          <div className="mt-4 flex items-start gap-2.5 px-1 text-[11px] leading-relaxed text-[#8AA3C0]">
             <Calculator className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3B82F6]/70" />
             <span>
               Working days are counted as Monday–Saturday (Sunday off) in {monthLabel(data.month)}. Each employee&apos;s hourly rate
@@ -568,18 +568,18 @@ export default function Payroll() {
               </button>
             </div>
             <div className="panel-inset p-4">
-              <div className="text-[10px] uppercase tracking-[0.1em] text-[#546A85]">Name as in bank account</div>
+              <div className="text-[10px] uppercase tracking-[0.1em] text-[#8AA3C0]">Name as in bank account</div>
               <div className="mt-1 text-[#F0F5FF]">{selected.bank_account_name || '—'}</div>
             </div>
             <div className="panel-inset p-4">
-              <div className="text-[10px] uppercase tracking-[0.1em] text-[#546A85]">Bank account number</div>
+              <div className="text-[10px] uppercase tracking-[0.1em] text-[#8AA3C0]">Bank account number</div>
               <div className="mono mt-1 text-[#F0F5FF]">{selected.bank_account || '—'}</div>
             </div>
             <div className="panel-inset p-4">
-              <div className="text-[10px] uppercase tracking-[0.1em] text-[#546A85]">IFSC</div>
+              <div className="text-[10px] uppercase tracking-[0.1em] text-[#8AA3C0]">IFSC</div>
               <div className="mono mt-1 text-[#F0F5FF]">{selected.bank_ifsc || '—'}</div>
             </div>
-            <div className="mt-2 text-[11px] text-[#546A85]">
+            <div className="mt-2 text-[11px] text-[#8AA3C0]">
               Monthly base salary: {fmtCurrency(selected.monthly_base_salary)} · Earned this month: {fmtCurrency(selected.earned_salary)}
             </div>
           </div>

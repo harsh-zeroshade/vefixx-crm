@@ -40,6 +40,7 @@ export default function InfoModal() {
           <motion.div
             role="dialog"
             aria-modal="true"
+            aria-labelledby="info-title"
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.97 }}
@@ -50,7 +51,7 @@ export default function InfoModal() {
               type="button"
               onClick={closeInfo}
               aria-label="Close"
-              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 transition-colors hover:text-white"
+              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/70 transition-colors hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -58,7 +59,7 @@ export default function InfoModal() {
             {content ? (
               <>
                 <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-volt">Vefixx</div>
-                <h3 className="mt-2 font-display text-2xl font-bold sm:text-3xl">{content.title}</h3>
+                <h3 id="info-title" className="mt-2 font-display text-2xl font-bold sm:text-3xl">{content.title}</h3>
                 <div className="mt-5 space-y-4 text-sm leading-relaxed text-white/70">
                   {content.body.split('\n\n').map((para, i) => (
                     <p key={i}>{para}</p>

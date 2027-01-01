@@ -376,7 +376,7 @@ export default function Sites() {
               <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8AA3C0]">
                 {sites.length} site{sites.length === 1 ? '' : 's'}
               </div>
-              <div className="text-[11px] text-[#546A85]">Click a site to edit</div>
+              <div className="text-[11px] text-[#8AA3C0]">Click a site to edit</div>
             </div>
 
             {sites.length === 0 && (
@@ -417,7 +417,7 @@ export default function Sites() {
                     </Badge>
                   </div>
 
-                  <div className="mono mt-3 text-[11px] text-[#546A85]">
+                  <div className="mono mt-3 text-[11px] text-[#8AA3C0]">
                     {Number(site.latitude).toFixed(5)}, {Number(site.longitude).toFixed(5)}
                   </div>
 
@@ -556,7 +556,7 @@ export default function Sites() {
                       required
                       aria-required="true"
                     />
-                    <div className="mt-1 text-[11px] text-[#546A85]">
+                    <div className="mt-1 text-[11px] text-[#8AA3C0]">
                       Address is required. It fills from the place search, the map pin, or Use my location.
                     </div>
                   </div>
@@ -603,7 +603,7 @@ export default function Sites() {
                               <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3B82F6]" />
                               <span className="min-w-0">
                                 <span className="block">{r.display_name}</span>
-                                <span className="mono mt-0.5 block text-[10px] text-[#546A85]">
+                                <span className="mono mt-0.5 block text-[10px] text-[#8AA3C0]">
                                   {r.lat.toFixed(5)}, {r.lng.toFixed(5)}
                                 </span>
                               </span>
@@ -624,7 +624,7 @@ export default function Sites() {
                           {draft.allowed_radius_meters}
                           <span className="ml-1 text-sm text-[#8AA3C0]">m</span>
                         </span>
-                        <span className="mono text-[11px] text-[#546A85]">
+                        <span className="mono text-[11px] text-[#8AA3C0]">
                           ≈ {(draft.allowed_radius_meters / 1609.34).toFixed(2)} mi
                         </span>
                       </div>
@@ -640,7 +640,7 @@ export default function Sites() {
                       className="range-lime"
                       style={{ '--pct': `${radiusPct}%` } as CSSProperties}
                     />
-                    <div className="mt-1.5 flex justify-between text-[10px] font-medium text-[#546A85]">
+                    <div className="mt-1.5 flex justify-between text-[10px] font-medium text-[#8AA3C0]">
                       <span>50 m</span>
                       <span>150 m</span>
                       <span>300 m</span>
@@ -677,7 +677,7 @@ export default function Sites() {
                         {locating ? 'Finding location…' : 'Use my location'}
                       </button>
                     </div>
-                    <div className="mt-0.5 text-[11px] text-[#546A85]">
+                    <div className="mt-0.5 text-[11px] text-[#8AA3C0]">
                       Use the button for this device. Search a place above, click the map, or type the values. Latitude, longitude and address fill each other.
                     </div>
                   </div>
@@ -734,8 +734,8 @@ export default function Sites() {
                   </div>
 
                   <div className="sm:col-span-2">
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#546A85]">Office hours (IST)</div>
-                    <div className="mt-0.5 text-[11px] text-[#546A85]">
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8AA3C0]">Office hours (IST)</div>
+                    <div className="mt-0.5 text-[11px] text-[#8AA3C0]">
                       The app shows these times to staff assigned to this site. Late and overtime counts use them too.
                     </div>
                     <div className="mt-3 grid gap-4 sm:grid-cols-3">
@@ -806,7 +806,7 @@ export default function Sites() {
                     <div className="mb-2 flex items-center justify-between gap-3">
                       <div>
                         <div className="label mb-0">Assign employees to this site</div>
-                        <div className="mt-0.5 text-[11px] text-[#546A85]">
+                        <div className="mt-0.5 text-[11px] text-[#8AA3C0]">
                           Selected employees will be moved to this geofence. Unselected staff currently here are unassigned.
                         </div>
                       </div>
@@ -849,7 +849,7 @@ export default function Sites() {
                               <Avatar name={emp.full_name} size="sm" />
                               <span className="min-w-0 flex-1">
                                 <span className="block truncate text-sm font-medium text-[#F0F5FF]">{emp.full_name}</span>
-                                <span className="block truncate text-[11px] text-[#546A85]">
+                                <span className="block truncate text-[11px] text-[#8AA3C0]">
                                   {emp.employee_code || '—'}
                                   {elsewhere ? ` · currently at ${emp.site_name || 'another site'}` : ''}
                                 </span>

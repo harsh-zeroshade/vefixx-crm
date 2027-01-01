@@ -3,6 +3,7 @@
 // by service category: Vefixx, ZeroShades Technology, or both.
 import { z } from 'zod';
 import { applyCors, sendError, methodNotAllowed, zodDetails } from '../lib/api/http.js';
+import { clientIp, enforceRateLimit } from '../lib/api/rateLimit.js';
 
 const VEFIXX_TO = 'info@vefixx.com';
 const ZEROSHADES_TO = 'hello@zeroshades.tech';
@@ -19,6 +20,7 @@ const ROUTES = {
   mobile: { label: 'Mobile Applications', to: [ZEROSHADES_TO] },
   integrated: { label: 'Integrated Technology Solutions', to: [VEFIXX_TO, ZEROSHADES_TO] },
   other: { label: 'Other Requirements', to: [VEFIXX_TO] },
+  demo: { label: 'Demo Request', to: [VEFIXX_TO] },
 };
 
 const CATEGORY_IDS = Object.keys(ROUTES);
@@ -37,32 +39,6 @@ const schema = z.object({
   category: z.enum(CATEGORY_IDS),
   message: z.string().trim().min(10, 'Message must be at least 10 characters.').max(4000),
 });
-
-// Local in-memory rate limiter: 5 enquiries per IP per 10 minutes.
-const hits = new Map();
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_HITS = 5;
-
-function rateLimited(ip) {
-  const now = Date.now();
-  if (hits.size > 2000) {
-    for (const [k, v] of hits) if (v.resetAt <= now) hits.delete(k);
-  }
-  const entry = hits.get(ip);
-  if (!entry || entry.resetAt <= now) {
-    hits.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    return null;
-  }
-  if (entry.count >= MAX_HITS) return Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
-  entry.count += 1;
-  return null;
-}
-
-function clientIp(req) {
-  const forwarded = req.headers?.['x-forwarded-for'] || req.headers?.['x-real-ip'] || '';
-  const ip = String(forwarded).split(',')[0].trim();
-  return ip || 'unknown';
-}
 
 function clean(value) {
   return String(value || '')
@@ -116,14 +92,15 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, message: 'Thank you. Your enquiry was received.' });
   }
 
-  const retryAfter = rateLimited(clientIp(req));
-  if (retryAfter) {
-    res.setHeader('Retry-After', String(retryAfter));
-    return sendError(res, 429, 'RATE_LIMITED', {
+  // Shared rate limit (5 enquiries per IP per 10 minutes) across all server instances.
+  if (
+    !(await enforceRateLimit(req, res, `enquiry:${clientIp(req)}`, {
+      windowMs: 600_000,
+      max: 5,
+      durable: true,
       message: 'Too many enquiries from this connection. Please wait a few minutes or email info@vefixx.com.',
-      retry_after_seconds: retryAfter,
-    });
-  }
+    }))
+  ) return;
 
   const parsed = schema.safeParse(body);
   if (!parsed.success) {

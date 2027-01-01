@@ -43,7 +43,45 @@ export const NAV = [
   { n: '03', label: 'Solutions', href: '#solutions' },
   { n: '04', label: 'Collaboration', href: '#collaboration' },
   { n: '05', label: 'Industries', href: '#industries' },
-  { n: '06', label: 'Contact', href: '#contact' },
+  { n: '06', label: 'FAQ', href: '#faq' },
+  { n: '07', label: 'Contact', href: '#contact' },
+]
+
+export type FaqItem = { q: string; a: string }
+
+export const FAQ: FaqItem[] = [
+  {
+    q: 'What does Vefixx do?',
+    a: 'Vefixx delivers physical technology infrastructure and support across India: CCTV and surveillance, building automation, networking and connectivity, IT infrastructure, and IT support and AMC. Digital services such as websites, applications and SaaS are delivered with ZeroShades Technology.',
+  },
+  {
+    q: 'Which locations does Vefixx serve?',
+    a: 'Vefixx executes projects across India (Pan India) and offers 24/7 support readiness with L1–L3 IT support capability.',
+  },
+  {
+    q: 'Does Vefixx build websites, mobile apps and software?',
+    a: 'Yes. Vefixx collaborates with ZeroShades Technology for digital engineering: website development, web and mobile applications, custom software, SaaS products, e-commerce, CMS, CRM and ERP, dashboards, APIs, UI/UX design and application security.',
+  },
+  {
+    q: 'Does Vefixx provide annual maintenance contracts (AMC)?',
+    a: 'Yes. The IT Support & AMC service covers helpdesk, desktop support, troubleshooting, preventive and corrective maintenance to keep systems running.',
+  },
+  {
+    q: 'Can Vefixx handle both physical infrastructure and software for one project?',
+    a: 'Yes. Integrated solutions combine Vefixx infrastructure with ZeroShades Technology software. Examples include smart office management, intelligent surveillance, enterprise infrastructure and smart buildings. Scope is confirmed for each project.',
+  },
+  {
+    q: 'How do I request a quote or start a project?',
+    a: 'Use the project enquiry form on this page, email info@vefixx.com, call +91 9277313083 or message on WhatsApp. Share your service category, site location and timeline. Your enquiry goes to the right team: Vefixx, ZeroShades Technology, or both.',
+  },
+  {
+    q: 'What is the Vefixx HRMS app?',
+    a: 'Vefixx HRMS is a field workforce platform for Indian teams. Employees use the Android app for geofenced selfie punch-in and punch-out. Admins see live GPS tracking, attendance, payroll in rupees with PF and ESI, leave, projects and daily tasks at vefixx.com/hrms.',
+  },
+  {
+    q: 'How do I contact Vefixx technical support?',
+    a: 'Email vefixx.support@gmail.com for technical assistance and AMC coordination, or use the enquiry form and choose the IT Support & AMC category.',
+  },
 ]
 
 export const SERVICES: Service[] = [

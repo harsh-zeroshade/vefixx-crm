@@ -20,7 +20,7 @@ export default function GlassCard({ children, className = '', glow = 'volt' }: G
     el.style.setProperty('--my', `${e.clientY - r.top}px`);
   };
 
-  const tint = glow === 'iris' ? 'rgba(139,92,255,0.14)' : 'rgba(34,230,255,0.11)';
+  const tint = glow === 'iris' ? 'rgba(139,92,246,0.14)' : 'rgba(59,130,246,0.12)';
 
   return (
     <motion.div

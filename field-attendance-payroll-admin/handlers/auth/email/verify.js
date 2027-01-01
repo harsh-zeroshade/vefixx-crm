@@ -30,7 +30,8 @@ export default async function handler(req, res) {
     if (!(await enforceRateLimit(req, res, `email-verify:${clientIp(req)}:${email}`, { windowMs: 600_000, max: 12, durable: true, message: 'Too many verification attempts. Try again later.' }))) return;
     const account = await findAccount(email);
     if (!account) {
-      return sendError(res, 404, 'ACCOUNT_NOT_FOUND', { message: 'No account exists for this email.' });
+      // Same answer for unknown and wrong codes so this endpoint cannot list accounts.
+      return sendError(res, 400, 'INVALID_VERIFICATION_CODE', { message: 'The code is incorrect or has expired. Request a new code.' });
     }
     if (account.row.email_verified) {
       return sendError(res, 400, 'ALREADY_VERIFIED', { message: 'This email is already verified. Please sign in.' });

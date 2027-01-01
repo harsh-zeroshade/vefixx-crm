@@ -22,10 +22,10 @@ export default function ConversionBanner() {
   return (
     <section id="demo" className="relative py-[clamp(4rem,2.6rem+5.5vw,7rem)]">
       <div className="mx-auto max-w-7xl px-4 sm:px-5">
-        <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#07080d] px-4 py-16 text-center sm:px-12 sm:py-28">
+        <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#08111F] px-4 py-16 text-center sm:px-12 sm:py-28">
           <HorizonCanvas />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#07080d] to-transparent" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-[#07080d] via-[#07080d]/85 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#08111F] to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-[#08111F] via-[#08111F]/85 to-transparent" />
 
           <div className="relative z-10 mx-auto max-w-3xl">
             <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full glass px-3 py-1.5 font-mono text-[9px] uppercase leading-relaxed tracking-[0.1em] text-volt sm:px-3.5 sm:text-[11px] sm:tracking-[0.22em]">
@@ -57,14 +57,14 @@ export default function ConversionBanner() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Work email"
                   aria-label="Work email"
-                  className="min-h-12 min-w-0 flex-1 rounded-full border border-white/12 bg-white/[0.04] px-5 py-3.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-volt/60"
+                  className="min-h-12 min-w-0 flex-1 rounded-full border border-white/12 bg-white/[0.04] px-5 py-3.5 text-sm text-white outline-none placeholder:text-white/55 focus:border-volt/60"
                 />
                 <input
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
                   placeholder="Company name"
                   aria-label="Company name"
-                  className="min-h-12 min-w-0 flex-1 rounded-full border border-white/12 bg-white/[0.04] px-5 py-3.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-volt/60 sm:max-w-[12.5rem]"
+                  className="min-h-12 min-w-0 flex-1 rounded-full border border-white/12 bg-white/[0.04] px-5 py-3.5 text-sm text-white outline-none placeholder:text-white/55 focus:border-volt/60 sm:max-w-[12.5rem]"
                 />
                 <button
                   type="submit"
@@ -75,7 +75,7 @@ export default function ConversionBanner() {
               </form>
             )}
 
-            {status === 'error' && <p className="mt-3 text-xs text-rose-400">{message}</p>}
+            {status === 'error' && <p role="alert" className="mt-3 text-xs text-rose-400">{message}</p>}
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-white/50">
               <span>Free for up to 25 staff</span>

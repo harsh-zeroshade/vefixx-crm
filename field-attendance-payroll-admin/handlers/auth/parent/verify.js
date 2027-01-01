@@ -23,7 +23,10 @@ export default async function handler(req, res) {
     const email = parsed.data.email.trim().toLowerCase();
     if (!(await enforceRateLimit(req, res, `parent-verify:${clientIp(req)}:${email}`, { windowMs: 600_000, max: 12, durable: true, message: 'Too many verification attempts. Try again later.' }))) return;
     const account = await findAccount(email);
-    if (!account) return sendError(res, 404, 'ACCOUNT_NOT_FOUND', { message: 'No account exists for this email.' });
+    if (!account) {
+      // Same answer for unknown and wrong codes so this endpoint cannot list accounts.
+      return sendError(res, 400, 'INVALID_PARENT_CODE', { message: 'The parent OTP is incorrect or has expired. Request a new code.' });
+    }
 
     if (account.row.parent_verified !== false) {
       return res.status(200).json({ verified: true, parent_verified: true, type: account.kind, email });

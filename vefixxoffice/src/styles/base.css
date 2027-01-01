@@ -68,6 +68,17 @@ a { color: inherit; }
 
 button { cursor: pointer; }
 
+/* Visible keyboard focus for every link and control. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--cg-brass);
+  outline-offset: 3px;
+}
+.cg-btn:focus-visible { outline: none; }
+
 .cg {
   position: relative;
   z-index: 10;
@@ -918,4 +929,26 @@ button { cursor: pointer; }
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* GIGW quick tip: "Skip to content" link, visible only when focused with the keyboard. */
+.cg-skip {
+  position: fixed;
+  top: -80px;
+  left: 12px;
+  z-index: 10000;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--cg-brass, #0b7dff);
+  color: #ffffff;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+.cg-skip:focus {
+  top: 12px;
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }

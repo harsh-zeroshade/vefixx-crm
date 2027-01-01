@@ -38,7 +38,7 @@ export default function EventsCard() {
   }
   if (!events.length) {
     return (
-      <div className="flex h-40 items-center justify-center rounded-2xl border border-white/8 bg-white/[0.02] text-sm text-white/30">
+      <div className="flex h-40 items-center justify-center rounded-2xl border border-white/8 bg-white/[0.02] text-sm text-white/55">
         No scheduled events yet
       </div>
     );
@@ -72,7 +72,7 @@ export default function EventsCard() {
             </button>
           ))}
         </div>
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">
+        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/55">
           {filtered.length} scheduled
         </span>
       </div>
@@ -133,7 +133,7 @@ export default function EventsCard() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-xs font-medium text-white/90">{e.title}</div>
-                    <div className="truncate font-mono text-[10px] text-white/40">
+                    <div className="truncate font-mono text-[10px] text-white/55">
                       {e.site} · {formatTimeIST(e.start_time)}–{formatTimeIST(e.end_time)} IST
                     </div>
                   </div>
@@ -145,7 +145,7 @@ export default function EventsCard() {
                     {e.status}
                   </span>
                   <ChevronDown
-                    className={`h-3.5 w-3.5 shrink-0 text-white/35 transition-transform ${open ? 'rotate-180' : ''}`}
+                    className={`h-3.5 w-3.5 shrink-0 text-white/55 transition-transform ${open ? 'rotate-180' : ''}`}
                   />
                 </button>
                 <AnimatePresence initial={false}>
@@ -158,7 +158,7 @@ export default function EventsCard() {
                       className="overflow-hidden"
                     >
                       <div className="border-t border-white/8 px-3.5 py-3">
-                        <div className="flex items-center justify-between font-mono text-[10px] text-white/45">
+                        <div className="flex items-center justify-between font-mono text-[10px] text-white/55">
                           <span>Owner · {e.owner}</span>
                           <span>
                             {e.attendees}/{e.capacity} assigned
@@ -181,7 +181,7 @@ export default function EventsCard() {
           })}
         </AnimatePresence>
         {!items.length && (
-          <li className="rounded-2xl border border-white/8 px-4 py-6 text-center text-xs text-white/40">
+          <li className="rounded-2xl border border-white/8 px-4 py-6 text-center text-xs text-white/55">
             Nothing scheduled for this day.
           </li>
         )}

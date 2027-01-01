@@ -9,6 +9,7 @@ import Bento from '../landing/components/Bento';
 import Impact from '../landing/components/Impact';
 import Walkthrough from '../landing/components/Walkthrough';
 import Customers from '../landing/components/Customers';
+import Faq from '../landing/components/Faq';
 import ConversionBanner from '../landing/components/ConversionBanner';
 import Footer from '../landing/components/Footer';
 import DemoModal from '../landing/components/DemoModal';
@@ -33,7 +34,7 @@ function DownloadSection() {
           style={{ fontSize: 'clamp(2rem, 1.41rem + 2.61vw, 3.5rem)', color: '#F0F5FF' }}
         >
           Your team punches in from the field.<br />
-          <span style={{ color: '#22e6ff' }}>You see it happen, live.</span>
+          <span style={{ color: '#60A5FA' }}>You see it happen, live.</span>
         </h2>
 
         <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/55">
@@ -60,7 +61,7 @@ function DownloadSection() {
           </a>
 
           {/* iOS — coming soon */}
-          <div className="inline-flex w-full max-w-xs cursor-not-allowed items-center justify-center gap-3 rounded-2xl px-5 py-4 text-white/30 glass opacity-50 sm:w-auto sm:max-w-none sm:px-6">
+          <div className="inline-flex w-full max-w-xs cursor-not-allowed items-center justify-center gap-3 rounded-2xl px-5 py-4 text-white/55 glass sm:w-auto sm:max-w-none sm:px-6">
             <svg viewBox="0 0 24 24" className="h-8 w-8" fill="currentColor">
               <path d="M16.4 12.7c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.8-2.8-.7-1.4 0-2.8.8-3.5 2.1-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.9-.7 1.3 0 1.7.7 2.9.7 1.2 0 2-1.1 2.7-2.1.8-1.2 1.2-2.4 1.2-2.5-.1 0-2.7-1-2.8-3.5ZM14.3 6.3c.6-.7 1-1.7.9-2.8-.9 0-2 .6-2.6 1.3-.6.6-1.1 1.7-.9 2.7 1 .1 2-.5 2.6-1.2Z"/>
             </svg>
@@ -71,7 +72,7 @@ function DownloadSection() {
           </div>
 
           {/* Play Store — coming soon */}
-          <div className="inline-flex w-full max-w-xs cursor-not-allowed items-center justify-center gap-3 rounded-2xl px-5 py-4 text-white/30 glass opacity-50 sm:w-auto sm:max-w-none sm:px-6">
+          <div className="inline-flex w-full max-w-xs cursor-not-allowed items-center justify-center gap-3 rounded-2xl px-5 py-4 text-white/55 glass sm:w-auto sm:max-w-none sm:px-6">
             <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none">
               <path d="M5 3l14 9-14 9V3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
             </svg>
@@ -82,7 +83,7 @@ function DownloadSection() {
           </div>
         </div>
 
-        <p className="mx-auto mt-6 max-w-lg text-sm leading-relaxed text-white/45">
+        <p className="mx-auto mt-6 max-w-lg text-sm leading-relaxed text-white/65">
           On Android, open the downloaded file and allow installs from this browser if asked.
           The iPhone app is coming soon.
           Your company administrator gives you your login ID. For a guided trial, request a demo above.
@@ -107,12 +108,13 @@ export default function LandingPage() {
     <AppProvider>
       <div className="relative min-h-dvh overflow-x-clip bg-obsidian text-ink">
         <Navbar />
-        <main>
+        <main id="main-content" tabIndex={-1}>
           <Hero />
           <Bento />
           <Impact />
           <Walkthrough />
           <Customers />
+          <Faq />
           <DownloadSection />
           <ConversionBanner />
         </main>

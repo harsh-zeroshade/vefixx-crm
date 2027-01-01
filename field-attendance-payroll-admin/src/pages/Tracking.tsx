@@ -30,7 +30,7 @@ interface SimBanner {
 }
 
 function BatteryIcon({ level }: { level: number | null }) {
-  if (level === null) return <BatteryLow className="h-4 w-4 text-[#546A85]" />;
+  if (level === null) return <BatteryLow className="h-4 w-4 text-[#8AA3C0]" />;
   if (level <= 20) return <BatteryLow className="h-4 w-4 text-[#F87171]" />;
   if (level <= 45) return <BatteryMedium className="h-4 w-4 text-[#FBBF24]" />;
   return <BatteryCharging className="h-4 w-4 text-[#3B82F6]" />;
@@ -262,7 +262,7 @@ export default function Tracking() {
                       <span className="text-[#ffb3b3]">{outsideCount} outside geofence</span>
                     </>
                   )}
-                  {lastUpdated && <span className="text-[#546A85]"> · synced {lastUpdated.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })} IST</span>}
+                  {lastUpdated && <span className="text-[#8AA3C0]"> · synced {lastUpdated.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })} IST</span>}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -382,14 +382,14 @@ export default function Tracking() {
 
                         <div className="mt-3 grid grid-cols-2 gap-2 text-[11px]">
                           <div className="panel-inset px-2.5 py-2">
-                            <div className="text-[10px] uppercase tracking-[0.12em] text-[#546A85]">Distance</div>
+                            <div className="text-[10px] uppercase tracking-[0.12em] text-[#8AA3C0]">Distance</div>
                             <div className="mono mt-0.5 text-sm text-[#F0F5FF]">
                               {fmtMeters(person.distance_from_site_meters)}
-                              <span className="ml-1 text-[10px] text-[#546A85]">/ {person.allowed_radius_meters} m</span>
+                              <span className="ml-1 text-[10px] text-[#8AA3C0]">/ {person.allowed_radius_meters} m</span>
                             </div>
                           </div>
                           <div className="panel-inset px-2.5 py-2">
-                            <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.12em] text-[#546A85]">
+                            <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.12em] text-[#8AA3C0]">
                               <span>Battery</span>
                               <BatteryIcon level={battery} />
                             </div>
@@ -407,10 +407,10 @@ export default function Tracking() {
                             <Signal className="h-3 w-3 text-[#38BDF8]" />
                             Last ping {person.last_ping ? timeAgo(person.last_ping.recorded_at) : 'pending'}
                             {person.last_ping && (
-                              <span className="mono text-[#546A85]">· {fmtTimeUTC(person.last_ping.recorded_at)}</span>
+                              <span className="mono text-[#8AA3C0]">· {fmtTimeUTC(person.last_ping.recorded_at)}</span>
                             )}
                           </span>
-                          <span className="inline-flex items-center gap-1 text-[#546A85]">
+                          <span className="inline-flex items-center gap-1 text-[#8AA3C0]">
                             <Route className="h-3 w-3" />
                             {person.ping_count}
                           </span>
@@ -450,7 +450,7 @@ export default function Tracking() {
               </div>
 
               {staff.length === 0 ? (
-                <div className="panel-inset mt-3 px-3 py-3 text-[11px] leading-relaxed text-[#546A85]">
+                <div className="panel-inset mt-3 px-3 py-3 text-[11px] leading-relaxed text-[#8AA3C0]">
                   Simulations need at least one employee with an active punch-in.
                 </div>
               ) : (
