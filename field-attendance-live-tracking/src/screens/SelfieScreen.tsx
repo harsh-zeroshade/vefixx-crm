@@ -33,6 +33,9 @@ export default function SelfieScreen({ route, navigation }: Props) {
   const { geo, submitPunch } = useShift();
 
   const cameraRef = useRef<CameraView>(null);
+  // Synchronous locks: stop a second tap before React state updates.
+  const submitLockRef = useRef(false);
+  const doneRef = useRef(false);
   const [permission, requestPermission] = useCameraPermissions();
   const [cameraAvailable, setCameraAvailable] = useState<boolean | null>(null);
   const [photo, setPhoto] = useState<SelfiePhoto | null>(null);
@@ -72,16 +75,19 @@ export default function SelfieScreen({ route, navigation }: Props) {
   };
 
   const submit = async () => {
-    if (!photo || submitting) return;
+    if (!photo || submitting || submitLockRef.current || doneRef.current) return;
+    submitLockRef.current = true;
     setSubmitting(true);
     setFailure(null);
     try {
       await submitPunch(mode, photo);
+      doneRef.current = true;
       setSuccess(true);
     } catch (e: any) {
       const ep = presentError(e);
       setFailure({ title: ep.title, hint: ep.hint ?? ep.title, backendText: ep.backendText ?? undefined, code: ep.code ?? undefined });
     } finally {
+      submitLockRef.current = false;
       setSubmitting(false);
     }
   };
@@ -127,6 +133,7 @@ export default function SelfieScreen({ route, navigation }: Props) {
 
   // Photo preview
   if (photo) {
+    const locked = submitting || success;
     return (
       <View style={{ flex: 1, backgroundColor: '#000' }}>
         <Image
@@ -153,7 +160,8 @@ export default function SelfieScreen({ route, navigation }: Props) {
         >
           <Pressable
             onPress={() => setPhoto(null)}
-            style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' }}
+            disabled={locked}
+            style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center', opacity: locked ? 0.4 : 1 }}
           >
             <Ionicons name="close" size={20} color="#fff" />
           </Pressable>
@@ -183,7 +191,7 @@ export default function SelfieScreen({ route, navigation }: Props) {
         >
           <Pressable
             onPress={submit}
-            disabled={submitting}
+            disabled={locked}
             style={({ pressed }) => ({
               height: 58,
               borderRadius: radius.xl,
@@ -192,11 +200,16 @@ export default function SelfieScreen({ route, navigation }: Props) {
               alignItems: 'center',
               justifyContent: 'center',
               gap: 10,
-              opacity: submitting ? 0.75 : 1,
+              opacity: locked ? 0.6 : 1,
             })}
           >
             {submitting ? (
-              <Spinner size={22} color="#fff" />
+              <>
+                <Spinner size={22} color="#fff" />
+                <Text style={{ fontSize: font.lg, fontWeight: '700', color: '#fff' }}>
+                  Please wait…
+                </Text>
+              </>
             ) : (
               <>
                 <Ionicons name={isIn ? 'log-in' : 'log-out'} size={22} color="#fff" />
@@ -209,6 +222,7 @@ export default function SelfieScreen({ route, navigation }: Props) {
 
           <Pressable
             onPress={() => setPhoto(null)}
+            disabled={locked}
             style={({ pressed }) => ({
               height: 46,
               borderRadius: radius.xl,
@@ -219,6 +233,7 @@ export default function SelfieScreen({ route, navigation }: Props) {
               alignItems: 'center',
               justifyContent: 'center',
               gap: 8,
+              opacity: locked ? 0.4 : 1,
             })}
           >
             <Ionicons name="refresh-outline" size={18} color="#fff" />
@@ -229,7 +244,7 @@ export default function SelfieScreen({ route, navigation }: Props) {
         {/* Failure dialog */}
         <AppDialog
           inline
-          visible={!!failure}
+          visible={!!failure && !success}
           tone="danger"
           icon="alert-circle"
           title={failure?.title ?? 'Punch failed'}
@@ -240,6 +255,24 @@ export default function SelfieScreen({ route, navigation }: Props) {
           actions={[
             { label: 'Retry', variant: 'primary', onPress: submit, loading: submitting },
             { label: 'Cancel', variant: 'secondary', onPress: () => { setFailure(null); navigation.goBack(); } },
+          ]}
+        />
+
+        {/* Success dialog: shown on top of the photo preview so the user sees the result */}
+        <AppDialog
+          inline
+          visible={success}
+          tone="success"
+          icon="checkmark-circle"
+          title={isIn ? 'Clocked In!' : 'Clocked Out!'}
+          description={
+            isIn
+              ? 'Your shift has started. Location tracking is now active.'
+              : 'Your shift has ended. Great work today!'
+          }
+          onRequestClose={handleSuccessClose}
+          actions={[
+            { label: 'Continue', variant: 'success', onPress: handleSuccessClose },
           ]}
         />
       </View>
@@ -352,23 +385,6 @@ export default function SelfieScreen({ route, navigation }: Props) {
         </Pressable>
 
       </View>
-
-      {/* Success dialog */}
-      <AppDialog
-        inline
-        visible={success}
-        tone="success"
-        icon="checkmark-circle"
-        title={isIn ? 'Clocked In!' : 'Clocked Out!'}
-        description={
-          isIn
-            ? 'Your shift has started. Location tracking is now active.'
-            : 'Your shift has ended. Great work today!'
-        }
-        actions={[
-          { label: 'Continue', variant: 'success', onPress: handleSuccessClose },
-        ]}
-      />
     </View>
   );
 }

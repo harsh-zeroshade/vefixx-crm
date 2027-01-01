@@ -154,6 +154,7 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
   const siteRef = useRef<Site | null>(null);
   const shiftRef = useRef<ShiftState | null>(null);
   const punchRef = useRef<PunchState>({ loading: false, mode: null, error: null });
+  const punchInFlightRef = useRef(false);
   const authenticated = status === 'authenticated' && Boolean(token);
 
   // Keep the face flag in sync when the signed-in employee changes (login, restart).
@@ -504,10 +505,21 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
 
   const submitPunch = useCallback(
     async (mode: PunchMode, photo: SelfiePhoto): Promise<AttendanceRecord | null> => {
+      // Ignore a second punch call while the first one is still running.
+      if (punchInFlightRef.current) {
+        throw new ApiError({
+          message: 'Your punch is already being sent. Please wait.',
+          kind: 'rejected',
+          code: 'PUNCH_IN_PROGRESS',
+          retryable: true,
+        });
+      }
+      punchInFlightRef.current = true;
       const currentFix = fixRef.current;
       const currentSite = siteRef.current;
 
       if (!currentFix) {
+        punchInFlightRef.current = false;
         const error = new ApiError({
           message: 'No GPS fix available yet. Wait for a location reading and retry.',
           kind: 'rejected',
@@ -570,10 +582,12 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
           setTrackingWarning(null);
         }
 
+        punchInFlightRef.current = false;
         setPunch({ loading: false, mode: null, error: null });
         void refreshHistory();
         return record;
       } catch (error) {
+        punchInFlightRef.current = false;
         const apiError = toApiError(error);
 
         const errCode = apiError.code?.toUpperCase();
