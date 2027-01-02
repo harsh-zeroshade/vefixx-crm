@@ -122,6 +122,21 @@ let activeToken: string | null = null;
 // we skip the socket handshake and send every ping over HTTPS right away.
 let httpOnly = false;
 
+function isServerlessOrigin(origin: string): boolean {
+  try {
+    const host = new URL(origin).hostname.toLowerCase();
+    return (
+      host === 'vefixx.com' ||
+      host.endsWith('.vefixx.com') ||
+      host.endsWith('.vercel.app') ||
+      host.endsWith('.onrender.com') ||
+      host.endsWith('.trycloudflare.com')
+    );
+  } catch {
+    return /vefixx\.com|vercel\.app|onrender\.com|trycloudflare\.com/i.test(origin);
+  }
+}
+
 function recordServerEvent(event: string, payload: unknown) {
   publish({
     serverEvents: [
@@ -137,34 +152,56 @@ function updatePing(id: string, patch: Partial<PingRecord>) {
   });
 }
 
-/** HTTP fallback: stores a ping when the realtime socket is unavailable (e.g. serverless deploy). */
-async function sendViaHttp(record: PingRecord): Promise<boolean> {
-  const cfg = getRuntimeConfig();
-  if (!cfg.baseUrl) return false;
+/** Sends one ping over HTTPS. Safe to call from a headless background task. */
+export async function sendPingHttp(payload: LocationUpdatePayload): Promise<boolean> {
   try {
-    const res = await fetch(buildUrl('/api/locations/ping'), {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${authStore.accessToken ?? ''}`,
-      },
-      body: JSON.stringify({
-        lat: record.lat,
-        lng: record.lng,
-        battery: record.battery,
-        accuracy: record.accuracy,
-        is_mocked: record.isMocked,
-        timestamp: record.timestamp,
-      }),
-    });
-    if (!res.ok) return false;
-    updatePing(record.id, { status: 'acked' });
-    publish({ lastAckAt: Date.now() });
-    return true;
+    const cfg = getRuntimeConfig();
+    if (!cfg.baseUrl || !authStore.accessToken) return false;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12_000);
+    try {
+      const res = await fetch(buildUrl('/api/locations/ping'), {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authStore.accessToken ?? ''}`,
+        },
+        body: JSON.stringify({
+          lat: payload.lat,
+          lng: payload.lng,
+          battery: payload.battery,
+          accuracy: payload.accuracy ?? null,
+          is_mocked: payload.is_mocked === true,
+          timestamp: payload.timestamp,
+        }),
+        signal: controller.signal,
+      });
+      if (!res.ok) return false;
+      publish({ lastAckAt: Date.now() });
+      return true;
+    } finally {
+      clearTimeout(timer);
+    }
   } catch {
     return false;
   }
+}
+
+/** HTTP fallback: stores a ping when the realtime socket is unavailable (e.g. serverless deploy). */
+async function sendViaHttp(record: PingRecord): Promise<boolean> {
+  const ok = await sendPingHttp({
+    lat: record.lat,
+    lng: record.lng,
+    battery: record.battery,
+    accuracy: record.accuracy,
+    is_mocked: record.isMocked,
+    timestamp: record.timestamp,
+  });
+  if (!ok) return false;
+  updatePing(record.id, { status: 'acked' });
+  publish({ lastAckAt: Date.now() });
+  return true;
 }
 
 function send(record: PingRecord) {
@@ -252,7 +289,7 @@ export function connectSocket(): void {
   }
 
   // Serverless hosts answer the REST API only — there is no Socket.io server.
-  if (/\.vercel\.app$/i.test(origin) || /\.onrender\.com$/i.test(origin) || /\.trycloudflare\.com$/i.test(origin)) {
+  if (isServerlessOrigin(origin)) {
     httpOnly = true;
     socket = null;
     publish({ state: 'connected', transport: 'live', url: origin, error: null });

@@ -181,8 +181,12 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refreshPermissions = useCallback(async () => {
-    const snapshot = await getPermissionSnapshot();
-    setPermissions(snapshot);
+    try {
+      const snapshot = await getPermissionSnapshot();
+      setPermissions(snapshot);
+    } catch {
+      // keep the previous permission snapshot on unexpected native errors
+    }
   }, []);
 
   const refreshSite = useCallback(async (silent = false) => {
@@ -635,19 +639,25 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
 
   /** Requests background location and promotes an active shift to the foreground service. */
   const upgradeTracking = useCallback(async () => {
-    const permission = await requestBackgroundLocationPermission();
-    await refreshPermissions();
-    if (permission !== 'granted') return false;
+    try {
+      const permission = await requestBackgroundLocationPermission();
+      await refreshPermissions();
+      if (permission !== 'granted') return false;
 
-    const tracking = await startShiftTracking();
-    setShift((current) => {
-      if (!current) return current;
-      const next = { ...current, trackingMode: tracking.mode };
-      void storageSet(STORAGE_KEYS.shift, JSON.stringify(next));
-      return next;
-    });
-    setTrackingWarning(tracking.warning ?? null);
-    return tracking.mode === 'background';
+      const tracking = await startShiftTracking();
+      setShift((current) => {
+        if (!current) return current;
+        const next = { ...current, trackingMode: tracking.mode };
+        void storageSet(STORAGE_KEYS.shift, JSON.stringify(next));
+        return next;
+      });
+      setTrackingWarning(tracking.warning ?? null);
+      return tracking.mode === 'background';
+    } catch {
+      // Never crash the app when the OS refuses background location.
+      setTrackingWarning('Background tracking could not start. Tracking while the app is open.');
+      return false;
+    }
   }, [refreshPermissions]);
 
   const value = useMemo<ShiftContextValue>(

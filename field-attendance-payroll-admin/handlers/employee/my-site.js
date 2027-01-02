@@ -45,26 +45,28 @@ export default async function handler(req, res) {
       });
     }
 
-    let site = null;
-    if (user.site_id) {
-      const { data, error } = await supabase.from('geofence_sites').select('*').eq('id', user.site_id).maybeSingle();
-      if (error) throw error;
-      site = data || null;
-    }
-    const active = await getActiveShift(user.id);
     const now = new Date();
     const workingDays = getWorkingDaysInMonth(now.getUTCFullYear(), now.getUTCMonth() + 1);
     const shiftHours = Number(user.standard_shift_hours) || 8;
     const hourlyRate = calculateHourlyRate(user.monthly_base_salary, workingDays, shiftHours);
-
-    // Late and overtime counts for the current month (office timing rules).
     const monthStart = `${todayDateString(now).slice(0, 7)}-01`;
-    const { data: monthLogs } = await supabase
-      .from('attendance_logs')
-      .select('punch_in_time, punch_out_time, punch_in_late_minutes, punch_out_overtime_minutes')
-      .eq('user_id', user.id)
-      .gte('work_date', monthStart)
-      .limit(500);
+
+    // Site, open shift and this month's logs are fetched in one round-trip.
+    const [siteRes, active, monthLogsRes] = await Promise.all([
+      user.site_id
+        ? supabase.from('geofence_sites').select('*').eq('id', user.site_id).maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+      getActiveShift(user.id),
+      supabase
+        .from('attendance_logs')
+        .select('punch_in_time, punch_out_time, punch_in_late_minutes, punch_out_overtime_minutes')
+        .eq('user_id', user.id)
+        .gte('work_date', monthStart)
+        .limit(500),
+    ]);
+    if (siteRes.error) throw siteRes.error;
+    const site = siteRes.data || null;
+    const monthLogs = monthLogsRes.data;
     let lateCount = 0;
     let overtimeCount = 0;
     let lateMinutes = 0;

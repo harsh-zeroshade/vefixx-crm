@@ -1,107 +1,65 @@
 // Single Vercel Serverless Function that routes all /api/* requests.
 // The Hobby plan allows at most 12 functions per deployment, so every handler
 // lives in /handlers and is imported here with a static route table.
-import adminAttendanceLogs from '../handlers/admin/attendance-logs.js';
-import adminInsights from '../handlers/admin/insights.js';
-import adminDailyTasks from '../handlers/admin/daily-tasks.js';
-import adminDashboard from '../handlers/admin/dashboard.js';
-import adminEmployees from '../handlers/admin/employees.js';
-import adminGeofenceAlerts from '../handlers/admin/geofence-alerts.js';
-import adminLiveLocations from '../handlers/admin/live-locations.js';
-import adminPayroll from '../handlers/admin/payroll.js';
-import adminProjects from '../handlers/admin/projects.js';
-import adminSimulatePing from '../handlers/admin/simulate-ping.js';
-import adminSites from '../handlers/admin/sites.js';
-import adminReverseGeocode from '../handlers/admin/reverse-geocode.js';
-import adminGeocode from '../handlers/admin/geocode.js';
-import attendanceHistory from '../handlers/attendance/history.js';
-import automationDailySummary from '../handlers/automation/daily-summary.js';
-import automationMissingPunches from '../handlers/automation/missing-punches.js';
-import automationPendingLeaves from '../handlers/automation/pending-leaves.js';
-import automationTrialExpiry from '../handlers/automation/trial-expiry.js';
-import billingOrder from '../handlers/billing/order.js';
-import billingSummary from '../handlers/billing/summary.js';
-import billingWebhook from '../handlers/billing/webhook.js';
-import attendancePunchIn from '../handlers/attendance/punch-in.js';
-import attendancePunchOut from '../handlers/attendance/punch-out.js';
-import authChangePassword from '../handlers/auth/change-password.js';
-import authEmailSend from '../handlers/auth/email/send.js';
-import authEmailVerify from '../handlers/auth/email/verify.js';
-import authLogin from '../handlers/auth/login.js';
-import authMe from '../handlers/auth/me.js';
-import authPasswordForgot from '../handlers/auth/password/forgot.js';
-import authPasswordReset from '../handlers/auth/password/reset.js';
-import authProfile from '../handlers/auth/profile.js';
-import authParentSend from '../handlers/auth/parent/send.js';
-import authParentVerify from '../handlers/auth/parent/verify.js';
-import authRegisterEmployee from '../handlers/auth/register-employee.js';
-import companyLogin from '../handlers/company/login.js';
-import companyRegister from '../handlers/company/register.js';
-import employeeDailyTasks from '../handlers/employee/daily-tasks.js';
-import employeeFace from '../handlers/employee/face.js';
-import employeeMySite from '../handlers/employee/my-site.js';
-import holidaysList from '../handlers/holidays/list.js';
-import enquiry from '../handlers/enquiry.js';
-import health from '../handlers/health.js';
-import leaveRequests from '../handlers/leave/requests.js';
-import leaveReview from '../handlers/leave/review.js';
-import leaveTypes from '../handlers/leave/types.js';
-import leavesIndex from '../handlers/leaves/index.js';
-import leavesBalance from '../handlers/leaves/balance.js';
-import leavesCancel from '../handlers/leaves/cancel.js';
-import locationsPing from '../handlers/locations/ping.js';
-import unsubscribe from '../handlers/unsubscribe.js';
+// Handlers are loaded on demand (dynamic import) so a cold start only parses
+// the one module a request needs instead of all 55 handlers.
 
 const routes = {
-  'admin/attendance-logs': adminAttendanceLogs,
-  'admin/insights': adminInsights,
-  'admin/daily-tasks': adminDailyTasks,
-  'admin/dashboard': adminDashboard,
-  'admin/employees': adminEmployees,
-  'admin/geofence-alerts': adminGeofenceAlerts,
-  'admin/live-locations': adminLiveLocations,
-  'admin/payroll': adminPayroll,
-  'admin/projects': adminProjects,
-  'admin/simulate-ping': adminSimulatePing,
-  'admin/sites': adminSites,
-  'admin/reverse-geocode': adminReverseGeocode,
-  'admin/geocode': adminGeocode,
-  'attendance/history': attendanceHistory,
-  'automation/daily-summary': automationDailySummary,
-  'automation/missing-punches': automationMissingPunches,
-  'automation/pending-leaves': automationPendingLeaves,
-  'automation/trial-expiry': automationTrialExpiry,
-  'billing/order': billingOrder,
-  'billing/summary': billingSummary,
-  'billing/youpi-webhook': billingWebhook,
-  'attendance/punch-in': attendancePunchIn,
-  'attendance/punch-out': attendancePunchOut,
-  'auth/change-password': authChangePassword,
-  'auth/email/send': authEmailSend,
-  'auth/email/verify': authEmailVerify,
-  'auth/login': authLogin,
-  'auth/me': authMe,
-  'auth/password/forgot': authPasswordForgot,
-  'auth/password/reset': authPasswordReset,
-  'auth/profile': authProfile,
-  'auth/parent/send': authParentSend,
-  'auth/parent/verify': authParentVerify,
-  'auth/register-employee': authRegisterEmployee,
-  'company/login': companyLogin,
-  'company/register': companyRegister,
-  'employee/daily-tasks': employeeDailyTasks,
-  'employee/face': employeeFace,
-  'employee/my-site': employeeMySite,
-  enquiry,
-  holidays: holidaysList,
-  health,
-  'leave/requests': leaveRequests,
-  'leave/review': leaveReview,
-  'leave/types': leaveTypes,
-  leaves: leavesIndex,
-  'leaves/balance': leavesBalance,
-  'locations/ping': locationsPing,
-  unsubscribe,
+  'admin/attendance-logs': () => import('../handlers/admin/attendance-logs.js'),
+  'admin/insights': () => import('../handlers/admin/insights.js'),
+  'admin/daily-tasks': () => import('../handlers/admin/daily-tasks.js'),
+  'admin/dashboard': () => import('../handlers/admin/dashboard.js'),
+  'admin/employees': () => import('../handlers/admin/employees.js'),
+  'admin/geofence-alerts': () => import('../handlers/admin/geofence-alerts.js'),
+  'admin/live-locations': () => import('../handlers/admin/live-locations.js'),
+  'admin/payroll': () => import('../handlers/admin/payroll.js'),
+  'admin/projects': () => import('../handlers/admin/projects.js'),
+  'admin/simulate-ping': () => import('../handlers/admin/simulate-ping.js'),
+  'admin/sites': () => import('../handlers/admin/sites.js'),
+  'admin/reverse-geocode': () => import('../handlers/admin/reverse-geocode.js'),
+  'admin/geocode': () => import('../handlers/admin/geocode.js'),
+  'attendance/history': () => import('../handlers/attendance/history.js'),
+  'attendance/punch-in': () => import('../handlers/attendance/punch-in.js'),
+  'attendance/punch-out': () => import('../handlers/attendance/punch-out.js'),
+  'auth/change-password': () => import('../handlers/auth/change-password.js'),
+  'auth/email/send': () => import('../handlers/auth/email/send.js'),
+  'auth/email/verify': () => import('../handlers/auth/email/verify.js'),
+  'auth/login': () => import('../handlers/auth/login.js'),
+  'auth/me': () => import('../handlers/auth/me.js'),
+  'auth/password/forgot': () => import('../handlers/auth/password/forgot.js'),
+  'auth/password/reset': () => import('../handlers/auth/password/reset.js'),
+  'auth/profile': () => import('../handlers/auth/profile.js'),
+  'auth/parent/send': () => import('../handlers/auth/parent/send.js'),
+  'auth/parent/verify': () => import('../handlers/auth/parent/verify.js'),
+  'auth/register-employee': () => import('../handlers/auth/register-employee.js'),
+  'automation/daily-summary': () => import('../handlers/automation/daily-summary.js'),
+  'automation/missing-punches': () => import('../handlers/automation/missing-punches.js'),
+  'automation/pending-leaves': () => import('../handlers/automation/pending-leaves.js'),
+  'automation/trial-expiry': () => import('../handlers/automation/trial-expiry.js'),
+  'billing/order': () => import('../handlers/billing/order.js'),
+  'billing/summary': () => import('../handlers/billing/summary.js'),
+  'billing/youpi-webhook': () => import('../handlers/billing/webhook.js'),
+  'company/login': () => import('../handlers/company/login.js'),
+  'company/register': () => import('../handlers/company/register.js'),
+  'employee/daily-tasks': () => import('../handlers/employee/daily-tasks.js'),
+  'employee/face': () => import('../handlers/employee/face.js'),
+  'employee/my-site': () => import('../handlers/employee/my-site.js'),
+  'holidays': () => import('../handlers/holidays/list.js'),
+  'leave/requests': () => import('../handlers/leave/requests.js'),
+  'leave/review': () => import('../handlers/leave/review.js'),
+  'leave/types': () => import('../handlers/leave/types.js'),
+  'leaves': () => import('../handlers/leaves/index.js'),
+  'leaves/balance': () => import('../handlers/leaves/balance.js'),
+  'locations/ping': () => import('../handlers/locations/ping.js'),
+  'super/account': () => import('../handlers/super/account.js'),
+  'super/companies': () => import('../handlers/super/companies.js'),
+  'super/login': () => import('../handlers/super/login.js'),
+  'super/payments': () => import('../handlers/super/payments.js'),
+  'super/plans': () => import('../handlers/super/plans.js'),
+  'super/stats': () => import('../handlers/super/stats.js'),
+  'enquiry': () => import('../handlers/enquiry.js'),
+  'health': () => import('../handlers/health.js'),
+  'unsubscribe': () => import('../handlers/unsubscribe.js'),
 };
 
 function routeKey(req) {
@@ -121,15 +79,29 @@ function routeKey(req) {
   return '';
 }
 
-export default async function handler(req, res) {
-  const key = routeKey(req).replace(/\/+$/, '');
-  let fn = routes[key];
-  if (!fn) {
+async function resolveHandler(key, req) {
+  if (key === 'leaves' || key.startsWith('leaves/')) {
     const cancelMatch = key.match(/^leaves\/(\d+)\/cancel$/);
     if (cancelMatch) {
       req.leaveId = cancelMatch[1];
-      fn = leavesCancel;
+      const mod = await import('../handlers/leaves/cancel.js');
+      return mod.default;
     }
+  }
+  const loader = routes[key];
+  if (!loader) return null;
+  const mod = await loader();
+  return mod.default;
+}
+
+export default async function handler(req, res) {
+  const key = routeKey(req).replace(/\/+$/, '');
+  let fn = null;
+  try {
+    fn = await resolveHandler(key, req);
+  } catch (err) {
+    console.error('[api] handler load failed:', key, err);
+    return res.status(500).json({ error: 'INTERNAL_ERROR', message: 'Something went wrong on our side. Please try again in a moment.' });
   }
   if (!fn) {
     return res.status(404).json({ error: 'NOT_FOUND', message: `API route not found: /api/${key}` });

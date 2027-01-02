@@ -16,6 +16,11 @@ const schema = z.object({
   timestamp: z.union([z.string(), z.number()]).optional().nullable(),
 });
 
+async function fetchSite(siteId) {
+  if (!siteId) return { data: null, error: null };
+  return supabase.from('geofence_sites').select('*').eq('id', siteId).maybeSingle();
+}
+
 export default async function handler(req, res) {
   if (applyCors(req, res)) return;
   if (req.method !== 'POST') return methodNotAllowed(res);
@@ -31,15 +36,28 @@ export default async function handler(req, res) {
     const input = parsed.data;
     if (parseBool(input.is_mocked)) return sendError(res, 403, 'MOCKED_LOCATION', { message: 'Mocked GPS pings are rejected' });
 
-    const active = await getActiveShift(user.id);
+    // Active shift, assigned site and the fake-GPS jump check run together.
+    const now = new Date();
+    const [active, siteRes, jump] = await Promise.all([
+      getActiveShift(user.id),
+      fetchSite(user.site_id),
+      detectLocationJump(user.id, input.lat, input.lng, now),
+    ]);
+    if (siteRes.error) throw siteRes.error;
     if (!active) return sendError(res, 409, 'NO_ACTIVE_SHIFT', { message: 'Location pings are only accepted while punched in' });
 
-    // Fake-GPS check: reject pings that jump faster than 250 km/h over 500 m+.
-    const jump = await detectLocationJump(user.id, input.lat, input.lng, new Date());
+    let site = siteRes.data || null;
+    const siteId = active.site_id ?? user.site_id ?? null;
+    if (active.site_id && (!site || site.id !== active.site_id)) {
+      const fallback = await fetchSite(active.site_id);
+      if (fallback.error) throw fallback.error;
+      site = fallback.data || site;
+    }
+
     if (jump.suspicious) {
       await logGeofenceAlert({
         userId: user.id,
-        siteId: active.site_id ?? null,
+        siteId: site?.id ?? siteId,
         lat: input.lat,
         lng: input.lng,
         distanceMeters: jump.distance_meters,
@@ -55,7 +73,7 @@ export default async function handler(req, res) {
       });
     }
 
-    let recordedAt = new Date().toISOString();
+    let recordedAt = now.toISOString();
     if (input.timestamp) {
       const t = new Date(input.timestamp);
       if (Number.isFinite(t.getTime())) recordedAt = t.toISOString();
@@ -78,36 +96,28 @@ export default async function handler(req, res) {
     if (error) throw error;
 
     // Geofence check for live tracking: log an outside-zone alert when the
-    // employee leaves the site radius (not during the 1:30–2:15 PM lunch break).
-    let lunchBreak = isLunchBreak();
+    // employee leaves the site radius (not during the 1:45–2:30 PM lunch break).
+    const lunchBreak = isLunchBreak(now, site);
     let distance = null;
     let allowedRadius = null;
     let outside = false;
     let alert = { logged: false, reason: 'INSIDE' };
-    if (active.site_id) {
-      const { data: site, error: siteErr } = await supabase
-        .from('geofence_sites')
-        .select('*')
-        .eq('id', active.site_id)
-        .maybeSingle();
-      if (siteErr) throw siteErr;
-      if (site) {
-        lunchBreak = isLunchBreak(new Date(), site);
-        allowedRadius = Number(site.allowed_radius_meters);
-        distance = round(calculateHaversineDistance(input.lat, input.lng, Number(site.latitude), Number(site.longitude)), 1);
-        outside = distance > allowedRadius;
-        if (outside) {
-          alert = await maybeLogOutsideAlert({
-            user,
-            site,
-            lat: input.lat,
-            lng: input.lng,
-            distanceMeters: distance,
-            allowedRadius,
-            gpsAccuracy: input.accuracy ?? null,
-            companyId: active.company_id ?? user.company_id ?? site.company_id ?? null,
-          });
-        }
+    if (site) {
+      allowedRadius = Number(site.allowed_radius_meters);
+      distance = round(calculateHaversineDistance(input.lat, input.lng, Number(site.latitude), Number(site.longitude)), 1);
+      outside = distance > allowedRadius;
+      if (outside) {
+        alert = await maybeLogOutsideAlert({
+          user,
+          site,
+          lat: input.lat,
+          lng: input.lng,
+          distanceMeters: distance,
+          allowedRadius,
+          gpsAccuracy: input.accuracy ?? null,
+          companyId: active.company_id ?? user.company_id ?? site.company_id ?? null,
+          at: now,
+        });
       }
     }
 

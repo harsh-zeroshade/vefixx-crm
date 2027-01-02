@@ -1,5 +1,5 @@
 export type Role = 'ADMIN' | 'EMPLOYEE';
-export type AttendanceStatus = 'PUNCHED_IN' | 'COMPLETED';
+export type AttendanceStatus = 'PUNCHED_IN' | 'COMPLETED' | 'ABSENT';
 export type AlertReason = 'OUT_OF_GEOFENCE' | 'MOCKED_LOCATION' | 'LOW_GPS_ACCURACY' | string;
 
 export interface User {
@@ -61,9 +61,9 @@ export interface AttendanceLog {
   site_id: number | null;
   work_date: string;
   status: AttendanceStatus;
-  punch_in_time: string;
-  punch_in_lat: number;
-  punch_in_lng: number;
+  punch_in_time: string | null;
+  punch_in_lat: number | null;
+  punch_in_lng: number | null;
   punch_in_distance_meters: number | null;
   punch_in_accuracy: number | null;
   punch_in_selfie_url: string | null;
@@ -85,6 +85,7 @@ export interface AttendanceLog {
   site_latitude?: number | null;
   site_longitude?: number | null;
   last_event_at?: string;
+  is_synthetic?: boolean;
 }
 
 export interface GeofenceAlert {
@@ -152,6 +153,19 @@ export interface DashboardKpis {
   working_days_in_month: number;
   late_today: number;
   overtime_today: number;
+  absent_today: number;
+  not_punched_today: number;
+  absent_marked: boolean;
+  absent_reason: string;
+  absent_cutoff: string;
+}
+
+export interface AbsentStaff {
+  id: number;
+  full_name: string;
+  employee_code: string | null;
+  site_id: number | null;
+  site_name: string | null;
 }
 
 export interface DashboardLiveStaff {
@@ -190,6 +204,7 @@ export interface DashboardData {
   today: string;
   month: string;
   kpis: DashboardKpis;
+  absent_staff: AbsentStaff[];
   live_staff: DashboardLiveStaff[];
   recent_alerts: GeofenceAlert[];
   recent_activity: AttendanceLog[];

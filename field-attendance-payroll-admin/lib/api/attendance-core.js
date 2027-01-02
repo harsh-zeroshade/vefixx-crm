@@ -346,3 +346,47 @@ export async function getActiveShift(userId) {
   if (error) throw error;
   return data || null;
 }
+
+// ── 2:00 PM absent rule ───────────────────────────────────────────────────────
+// On a working day (Monday–Saturday, not a company holiday), an active employee
+// who has not punched in by 2:00 PM IST is marked absent (status ABSENT).
+export const ABSENT_CUTOFF_MINUTES = 14 * 60; // 2:00 PM IST
+
+/** Calendar date (YYYY-MM-DD) in IST for the given instant. */
+export function istDateOf(date = new Date()) {
+  return new Date(date.getTime() + IST_OFFSET_MINUTES * 60_000).toISOString().slice(0, 10);
+}
+
+/** Day of week (0 = Sunday) in IST. */
+export function istWeekday(date = new Date()) {
+  return new Date(date.getTime() + IST_OFFSET_MINUTES * 60_000).getUTCDay();
+}
+
+/** Monday–Saturday are working days. */
+export function isWorkday(date = new Date()) {
+  return WORKDAY_NUMBERS.includes(istWeekday(date));
+}
+
+/** True from 2:00 PM IST onward. */
+export function isPastAbsentCutoff(date = new Date()) {
+  return istMinutesOfDay(date) >= ABSENT_CUTOFF_MINUTES;
+}
+
+/**
+ * Decides who is absent for the given day.
+ * Before 2:00 PM the missing employees are only "not punched in yet".
+ * From 2:00 PM onward they are marked absent.
+ * Returns { date, marked, reason, absent, not_punched_in }.
+ */
+export function computeAbsentState({ employees = [], presentUserIds = [], now = new Date(), holidayDates = [] } = {}) {
+  const date = istDateOf(now);
+  const active = employees.filter((u) => u && u.is_active !== false);
+  const present = presentUserIds instanceof Set ? presentUserIds : new Set(presentUserIds || []);
+  const missing = active.filter((u) => !present.has(u.id));
+  if (!isWorkday(now)) return { date, marked: false, reason: 'WEEKEND', absent: [], not_punched_in: [] };
+  if ((holidayDates || []).map((d) => String(d).slice(0, 10)).includes(date)) {
+    return { date, marked: false, reason: 'HOLIDAY', absent: [], not_punched_in: [] };
+  }
+  if (!isPastAbsentCutoff(now)) return { date, marked: false, reason: 'BEFORE_CUTOFF', absent: [], not_punched_in: missing };
+  return { date, marked: true, reason: 'PAST_CUTOFF', absent: missing, not_punched_in: missing };
+}

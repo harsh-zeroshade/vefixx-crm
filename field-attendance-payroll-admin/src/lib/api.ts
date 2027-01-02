@@ -49,7 +49,18 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+// Short-lived GET cache + in-flight de-duplication.
+// Several dashboard widgets poll at the same time; this stops them from sending
+// duplicate requests for the same URL within a few seconds.
+const GET_CACHE_TTL_MS = 4_000;
+const responseCache = new Map<string, { exp: number; data: unknown }>();
+const inflight = new Map<string, Promise<unknown>>();
+
+export function clearApiCache(): void {
+  responseCache.clear();
+}
+
+async function runApi<T>(path: string, options: RequestInit = {}, method: string): Promise<T> {
   const token = getToken();
   const headers: Record<string, string> = { ...(options.headers as Record<string, string> | undefined) };
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -57,12 +68,19 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
     headers['Content-Type'] = 'application/json';
   }
 
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 30_000);
   let res: Response;
   try {
-    res = await fetch(path, { ...options, headers });
-  } catch {
+    res = await fetch(path, { ...options, headers, signal: controller.signal });
+  } catch (err) {
+    window.clearTimeout(timeout);
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw new ApiError(0, 'TIMEOUT', 'The server took too long to answer. Please try again.');
+    }
     throw new ApiError(0, 'NETWORK_ERROR', 'Network error — could not reach the API. Check your connection and retry.');
   }
+  window.clearTimeout(timeout);
 
   const text = await res.text();
   let data: unknown = null;
@@ -89,7 +107,31 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
             : `Request failed (${res.status})`;
     throw new ApiError(res.status, code, message, body);
   }
+  if (method !== 'GET') clearApiCache();
   return data as T;
+}
+
+export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const method = (options.method || 'GET').toUpperCase();
+  if (method !== 'GET') return runApi<T>(path, options, method);
+
+  const key = `${getToken() || ''}|${path}`;
+  const cached = responseCache.get(key);
+  if (cached && cached.exp > Date.now()) return cached.data as T;
+  const pending = inflight.get(key);
+  if (pending) return pending as Promise<T>;
+
+  const request = runApi<T>(path, options, method)
+    .then((data) => {
+      if (responseCache.size > 200) responseCache.clear();
+      responseCache.set(key, { exp: Date.now() + GET_CACHE_TTL_MS, data });
+      return data;
+    })
+    .finally(() => {
+      inflight.delete(key);
+    });
+  inflight.set(key, request);
+  return request;
 }
 
 export function errorMessage(err: unknown): string {

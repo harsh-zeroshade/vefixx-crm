@@ -113,14 +113,14 @@ export default async function handler(req, res) {
         .order('created_at', { ascending: false })
         .limit(200);
       if (user.role === 'EMPLOYEE') q = q.eq('user_id', user.id);
-      const { data: rows, error } = await q;
-      if (error) throw error;
-
-      const { data: types, error: typeErr } = await supabase
-        .from('leave_types')
-        .select('id, name, code')
-        .eq('company_id', cid);
-      if (typeErr) throw typeErr;
+      const [rowsRes, typesRes] = await Promise.all([
+        q,
+        supabase.from('leave_types').select('id, name, code').eq('company_id', cid),
+      ]);
+      if (rowsRes.error) throw rowsRes.error;
+      if (typesRes.error) throw typesRes.error;
+      const rows = rowsRes.data;
+      const types = typesRes.data;
       const typeMap = new Map((types || []).map((t) => [t.id, t]));
       const leaves = (rows || []).map((r) => normalizeLeaveRequest(r, typeMap.get(r.leave_type_id)));
 

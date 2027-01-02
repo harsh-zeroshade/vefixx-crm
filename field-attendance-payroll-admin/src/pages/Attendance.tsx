@@ -379,6 +379,7 @@ export default function Attendance() {
               <option value="">Any status</option>
               <option value="COMPLETED">Completed</option>
               <option value="PUNCHED_IN">On shift</option>
+              <option value="ABSENT">Absent</option>
             </select>
           </div>
         </div>
@@ -473,7 +474,8 @@ export default function Attendance() {
                 <tbody>
                   {pagedLogs.map((log) => {
                     const active = log.status === 'PUNCHED_IN';
-                    const liveHours = active ? elapsedHoursSince(log.punch_in_time) : Number(log.net_working_hours) || 0;
+                    const absent = log.status === 'ABSENT';
+                    const liveHours = active && log.punch_in_time ? elapsedHoursSince(log.punch_in_time) : Number(log.net_working_hours) || 0;
                     return (
                       <tr key={log.id}>
                         <td>
@@ -496,21 +498,27 @@ export default function Attendance() {
                           <div className="text-[11px] text-[#8AA3C0]">{fmtShortDateUTC(log.work_date)}</div>
                         </td>
                         <td>
-                          <div className="flex items-center gap-2.5">
-                            <SelfieThumb url={log.punch_in_selfie_url} label="punch-in" onClick={() => openSelfie(log, 'in')} />
-                            <div>
-                              <div className="mono text-sm text-[#F0F5FF]">{fmtTimeUTC(log.punch_in_time)}</div>
-                              <div className="mt-1 flex items-center gap-1.5">
-                                <DistanceChip distance={log.punch_in_distance_meters} radius={log.site_allowed_radius} />
-                                {log.punch_in_accuracy !== null && (
-                                  <span className="mono text-[10px] text-[#8AA3C0]">±{Number(log.punch_in_accuracy).toFixed(0)} m</span>
-                                )}
+                          {absent ? (
+                            <span className="text-xs font-medium text-[#F87171]">Not punched in</span>
+                          ) : (
+                            <div className="flex items-center gap-2.5">
+                              <SelfieThumb url={log.punch_in_selfie_url} label="punch-in" onClick={() => openSelfie(log, 'in')} />
+                              <div>
+                                <div className="mono text-sm text-[#F0F5FF]">{fmtTimeUTC(log.punch_in_time)}</div>
+                                <div className="mt-1 flex items-center gap-1.5">
+                                  <DistanceChip distance={log.punch_in_distance_meters} radius={log.site_allowed_radius} />
+                                  {log.punch_in_accuracy !== null && (
+                                    <span className="mono text-[10px] text-[#8AA3C0]">±{Number(log.punch_in_accuracy).toFixed(0)} m</span>
+                                  )}
+                                </div>
                               </div>
                             </div>
-                          </div>
+                          )}
                         </td>
                         <td>
-                          {log.punch_out_time ? (
+                          {absent ? (
+                            <span className="text-xs text-[#8AA3C0]">—</span>
+                          ) : log.punch_out_time ? (
                             <div className="flex items-center gap-2.5">
                               <SelfieThumb url={log.punch_out_selfie_url} label="punch-out" onClick={() => openSelfie(log, 'out')} />
                               <div>
@@ -530,24 +538,26 @@ export default function Attendance() {
                             </div>
                           )}
                         </td>
-                        <td className="mono text-[#A8BDD4]">{Number(log.break_hours || 0).toFixed(2)} h</td>
+                        <td className="mono text-[#A8BDD4]">{absent ? '—' : `${Number(log.break_hours || 0).toFixed(2)} h`}</td>
                         <td>
-                          <div className="mono text-sm font-semibold text-[#F0F5FF]">{fmtHours(liveHours)}</div>
-                          {active ? (
+                          <div className="mono text-sm font-semibold text-[#F0F5FF]">{absent ? '—' : fmtHours(liveHours)}</div>
+                          {absent ? null : active ? (
                             <div className="text-[10px] text-[#38BDF8]">live</div>
                           ) : (
                             <div className="mono text-[10px] text-[#8AA3C0]">@ {fmtCurrency(log.hourly_rate)}/h</div>
                           )}
                         </td>
                         <td>
-                          {active ? (
+                          {active || absent ? (
                             <span className="text-xs text-[#8AA3C0]">—</span>
                           ) : (
                             <span className="mono text-sm font-semibold text-[#3B82F6]">{fmtCurrency(log.daily_earned_salary)}</span>
                           )}
                         </td>
                         <td>
-                          {active ? (
+                          {absent ? (
+                            <Badge tone="coral">Absent</Badge>
+                          ) : active ? (
                             <Badge tone="cyan">
                               <CircleDot className="h-3 w-3" /> On shift
                             </Badge>
@@ -556,6 +566,7 @@ export default function Attendance() {
                           )}
                         </td>
                         <td>
+                          {absent ? null : (
                           <div className="flex items-center justify-end gap-1">
                             <button
                               type="button"
@@ -576,6 +587,7 @@ export default function Attendance() {
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           </div>
+                          )}
                         </td>
                       </tr>
                     );
@@ -588,7 +600,8 @@ export default function Attendance() {
             <div className="divide-y divide-white/[0.06] md:hidden">
               {pagedLogs.map((log) => {
                 const active = log.status === 'PUNCHED_IN';
-                const liveHours = active ? elapsedHoursSince(log.punch_in_time) : Number(log.net_working_hours) || 0;
+                const absent = log.status === 'ABSENT';
+                const liveHours = active && log.punch_in_time ? elapsedHoursSince(log.punch_in_time) : Number(log.net_working_hours) || 0;
                 return (
                   <div key={log.id} className="p-4">
                     <div className="flex items-start justify-between gap-3">
@@ -601,20 +614,28 @@ export default function Attendance() {
                           </div>
                         </div>
                       </div>
-                      {active ? <Badge tone="cyan">On shift</Badge> : <Badge tone="lime">Completed</Badge>}
+                      {absent ? <Badge tone="coral">Absent</Badge> : active ? <Badge tone="cyan">On shift</Badge> : <Badge tone="lime">Completed</Badge>}
                     </div>
 
                     <div className="mt-3 grid grid-cols-2 gap-2.5">
                       <div className="panel-inset flex items-center gap-2.5 p-2.5">
+                        {absent ? (
+                          <div className="text-[11px] font-medium text-[#F87171]">Not punched in</div>
+                        ) : (
+                        <>
                         <SelfieThumb url={log.punch_in_selfie_url} label="punch-in" onClick={() => openSelfie(log, 'in')} />
                         <div className="min-w-0">
                           <div className="text-[10px] uppercase tracking-[0.12em] text-[#8AA3C0]">In</div>
                           <div className="mono text-xs text-[#F0F5FF]">{fmtTimeUTC(log.punch_in_time)}</div>
                           <DistanceChip distance={log.punch_in_distance_meters} radius={log.site_allowed_radius} />
                         </div>
+                        </>
+                        )}
                       </div>
                       <div className="panel-inset flex items-center gap-2.5 p-2.5">
-                        {log.punch_out_time ? (
+                        {absent ? (
+                          <div className="text-[11px] text-[#8AA3C0]">—</div>
+                        ) : log.punch_out_time ? (
                           <>
                             <SelfieThumb url={log.punch_out_selfie_url} label="punch-out" onClick={() => openSelfie(log, 'out')} />
                             <div className="min-w-0">
@@ -638,8 +659,9 @@ export default function Attendance() {
                       </span>
                       <span>
                         Earned{' '}
-                        <span className="mono text-[#3B82F6]">{active ? '—' : fmtCurrency(log.daily_earned_salary)}</span>
+                        <span className="mono text-[#3B82F6]">{active || absent ? '—' : fmtCurrency(log.daily_earned_salary)}</span>
                       </span>
+                      {!absent && (
                       <span className="ml-auto flex items-center gap-1">
                         <button
                           type="button"
@@ -658,6 +680,7 @@ export default function Attendance() {
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </span>
+                      )}
                     </div>
                   </div>
                 );

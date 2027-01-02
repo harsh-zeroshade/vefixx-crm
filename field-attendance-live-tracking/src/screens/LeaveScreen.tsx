@@ -685,67 +685,6 @@ function LeaveCard({ item, onCancel, cancelling }: LeaveCardProps) {
   );
 }
 
-// ─── Balance Card ─────────────────────────────────────────────────────────────
-
-function BalanceCard() {
-  const { colors, font, radius } = useTheme();
-  const { balance, balanceLoading } = useLeave();
-
-  if (balanceLoading && !balance) {
-    return (
-      <Card style={{ marginHorizontal: 16, marginBottom: 16 }}>
-        <View style={{ gap: 8 }}>
-          <Skeleton height={16} style={{ width: '40%' }} />
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Skeleton height={56} style={{ flex: 1 }} />
-            <Skeleton height={56} style={{ flex: 1 }} />
-            <Skeleton height={56} style={{ flex: 1 }} />
-          </View>
-        </View>
-      </Card>
-    );
-  }
-
-  if (!balance) return null;
-
-  const tiles: { label: string; value: number; color: string; bg: string }[] = [
-    { label: 'Sick', value: balance.sick, color: colors.warning, bg: colors.warningSoft },
-    { label: 'Casual', value: balance.casual, color: colors.primary, bg: colors.primarySoft },
-    { label: 'Earned', value: balance.earned, color: colors.success, bg: colors.successSoft },
-  ];
-
-  return (
-    <Card style={{ marginHorizontal: 16, marginBottom: 16 }}>
-      <Text style={{ fontSize: font.sm, fontWeight: '700', color: colors.textMuted, marginBottom: 10, letterSpacing: 0.5 }}>
-        LEAVE BALANCE
-      </Text>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        {tiles.map(({ label, value, color, bg }) => (
-          <View
-            key={label}
-            style={{
-              flex: 1,
-              alignItems: 'center',
-              backgroundColor: bg,
-              borderRadius: radius.lg,
-              paddingVertical: 12,
-              borderWidth: 1,
-              borderColor: color + '40',
-            }}
-          >
-            <Text style={{ fontSize: 22, fontWeight: '800', color, lineHeight: 28 }}>
-              {value}
-            </Text>
-            <Text style={{ fontSize: font.xs, fontWeight: '600', color, opacity: 0.8, marginTop: 2 }}>
-              {label}
-            </Text>
-          </View>
-        ))}
-      </View>
-    </Card>
-  );
-}
-
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 
 export default function LeaveScreen() {
@@ -798,7 +737,7 @@ export default function LeaveScreen() {
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, marginBottom: 16 }}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ fontSize: 22, fontWeight: '800', color: colors.text, letterSpacing: -0.7 }}>Leave management</Text>
-          <Text style={{ fontSize: 11, color: colors.textMuted, marginTop: 4 }}>View your balance and submit time-off requests.</Text>
+          <Text style={{ fontSize: 11, color: colors.textMuted, marginTop: 4 }}>Submit and track your time-off requests.</Text>
         </View>
         <Button
           label="Request"
@@ -808,9 +747,6 @@ export default function LeaveScreen() {
           onPress={() => setApplyVisible(true)}
         />
       </View>
-
-      {/* Balance */}
-      <BalanceCard />
 
       {leavesError && (
         <View style={{ marginBottom: 12 }}>

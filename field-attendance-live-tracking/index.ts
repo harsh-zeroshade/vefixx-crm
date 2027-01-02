@@ -1,5 +1,9 @@
 import { registerRootComponent } from 'expo';
 
+// Define the background location task before the app renders so a headless
+// wake-up (app killed) can always find the registered task.
+import './src/lib/tracking';
+
 import App from './App';
 
 // registerRootComponent calls AppRegistry.registerComponent('main', () => App);

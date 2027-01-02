@@ -6,7 +6,7 @@ import React, {
   useMemo,
   useState,
 } from 'react';
-import type { LeaveApplication, LeaveBalance, LeaveType } from '../types';
+import type { LeaveApplication, LeaveType } from '../types';
 import { ApiError, apiGet, apiPost, toApiError } from '../lib/apiClient';
 import { useAuth } from './AuthContext';
 
@@ -82,19 +82,6 @@ function normalizeLeave(raw: unknown): LeaveApplication | null {
   };
 }
 
-function normalizeLeaveBalance(raw: unknown): LeaveBalance {
-  const root = unwrap(raw);
-  const b = (key: string[]) => {
-    const v = pick(root, key);
-    return v != null ? Number(v) : 0;
-  };
-  return {
-    sick: b(['sick', 'sick_leave', 'sickLeave', 'sl']),
-    casual: b(['casual', 'casual_leave', 'casualLeave', 'cl']),
-    earned: b(['earned', 'privilege', 'pl', 'earned_leave', 'earnedLeave']),
-  };
-}
-
 function normalizeLeaveList(payload: unknown): LeaveApplication[] {
   const root = unwrap(payload);
   const list =
@@ -122,9 +109,6 @@ interface LeaveContextValue {
   leavesError: ApiError | null;
   refreshLeaves: () => Promise<void>;
 
-  balance: LeaveBalance | null;
-  balanceLoading: boolean;
-
   applyLeave: (input: ApplyLeaveInput) => Promise<LeaveApplication>;
   cancelLeave: (id: string) => Promise<void>;
 
@@ -143,9 +127,6 @@ export function LeaveProvider({ children }: { children: React.ReactNode }) {
   const [leavesLoading, setLeavesLoading] = useState(false);
   const [leavesError, setLeavesError] = useState<ApiError | null>(null);
 
-  const [balance, setBalance] = useState<LeaveBalance | null>(null);
-  const [balanceLoading, setBalanceLoading] = useState(false);
-
   const [applyLoading, setApplyLoading] = useState(false);
   const [applyError, setApplyError] = useState<ApiError | null>(null);
 
@@ -163,29 +144,14 @@ export function LeaveProvider({ children }: { children: React.ReactNode }) {
     }
   }, [authenticated]);
 
-  const refreshBalance = useCallback(async () => {
-    if (!authenticated) return;
-    setBalanceLoading(true);
-    try {
-      const payload = await apiGet<unknown>('/api/leaves/balance', { timeoutMs: 15_000 });
-      setBalance(normalizeLeaveBalance(payload));
-    } catch {
-      // Balance is optional — don't surface as an error
-    } finally {
-      setBalanceLoading(false);
-    }
-  }, [authenticated]);
-
   useEffect(() => {
     if (!authenticated) {
       setLeaves([]);
-      setBalance(null);
       setApplyError(null);
       return;
     }
     void refreshLeaves();
-    void refreshBalance();
-  }, [authenticated, refreshLeaves, refreshBalance]);
+  }, [authenticated, refreshLeaves]);
 
   const applyLeave = useCallback(
     async (input: ApplyLeaveInput): Promise<LeaveApplication> => {
@@ -224,7 +190,6 @@ export function LeaveProvider({ children }: { children: React.ReactNode }) {
         };
 
         setLeaves((prev) => [applied, ...prev]);
-        void refreshBalance();
         return applied;
       } catch (error) {
         const err = toApiError(error);
@@ -234,7 +199,7 @@ export function LeaveProvider({ children }: { children: React.ReactNode }) {
         setApplyLoading(false);
       }
     },
-    [refreshBalance]
+    []
   );
 
   const cancelLeave = useCallback(async (id: string) => {
@@ -243,11 +208,10 @@ export function LeaveProvider({ children }: { children: React.ReactNode }) {
       setLeaves((prev) =>
         prev.map((l) => (l.id === id ? { ...l, status: 'cancelled' as const } : l))
       );
-      void refreshBalance();
     } catch (error) {
       throw toApiError(error);
     }
-  }, [refreshBalance]);
+  }, []);
 
   const clearApplyError = useCallback(() => setApplyError(null), []);
 
@@ -257,8 +221,6 @@ export function LeaveProvider({ children }: { children: React.ReactNode }) {
       leavesLoading,
       leavesError,
       refreshLeaves,
-      balance,
-      balanceLoading,
       applyLeave,
       cancelLeave,
       applyLoading,
@@ -270,8 +232,6 @@ export function LeaveProvider({ children }: { children: React.ReactNode }) {
       leavesLoading,
       leavesError,
       refreshLeaves,
-      balance,
-      balanceLoading,
       applyLeave,
       cancelLeave,
       applyLoading,

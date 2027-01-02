@@ -94,19 +94,6 @@ export default function Leave() {
 
       {error && <ErrorBanner message={error} onRetry={() => load()} />}
 
-      {/* Leave type summary */}
-      <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        {leaveTypes.map(lt => (
-          <div key={lt.id} className="panel-inset flex items-center justify-between gap-3 px-4 py-3">
-            <div>
-              <div className="text-sm font-semibold" style={{ color:'#F0F5FF' }}>{lt.name}</div>
-              <div className="text-[11px]" style={{ color: '#8AA3C0' }}>{lt.code} · {lt.max_days_per_year} days/year</div>
-            </div>
-            <CalendarDays className="h-5 w-5" style={{ color:'#3B82F6' }} />
-          </div>
-        ))}
-      </div>
-
       <div className="panel overflow-hidden">
         {loading ? (
           <div className="p-6 space-y-3">{Array.from({length:5}).map((_,i) => <Skeleton key={i} className="h-16 w-full" />)}</div>

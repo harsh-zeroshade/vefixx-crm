@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
-import { requireAuth, publicUser } from '../../lib/api/auth.js';
+import { requireAuth, publicUser, invalidateUserCache } from '../../lib/api/auth.js';
 import { resolveCompanyId } from '../../lib/api/company.js';
 
 const bankAccountSchema = z.string().trim().max(30).optional().nullable();
@@ -96,6 +96,7 @@ export default async function handler(req, res) {
         .maybeSingle();
       if (error) throw error;
       if (!updated) return sendError(res, 404, 'EMPLOYEE_NOT_FOUND', { message: 'Employee not found' });
+      invalidateUserCache(id);
       const employees = await listEmployees(cid);
       return res.status(200).json({ employee: employees.find((e) => e.id === id), employees });
     }
@@ -106,6 +107,7 @@ export default async function handler(req, res) {
       if (id === admin.id) return sendError(res, 400, 'CANNOT_DELETE_SELF', { message: 'You cannot delete your own admin account' });
       const { error } = await supabase.from('users').delete().eq('id', id).eq('role', 'EMPLOYEE').eq('company_id', cid);
       if (error) throw error;
+      invalidateUserCache(id);
       return res.status(200).json({ ok: true, id });
     }
 

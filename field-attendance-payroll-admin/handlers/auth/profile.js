@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
-import { requireAuth, publicUser } from '../../lib/api/auth.js';
+import { requireAuth, publicUser, invalidateUserCache } from '../../lib/api/auth.js';
 
 const schema = z.object({
   full_name: z.string().trim().min(2, 'Full name must be at least 2 characters').max(80).optional(),
@@ -43,6 +43,7 @@ export default async function handler(req, res) {
       .select('*')
       .single();
     if (error) throw error;
+    invalidateUserCache(user.id);
     return res.status(200).json({ ok: true, user: publicUser({ ...user, ...updated }) });
   } catch (err) {
     console.error('[auth/profile] error:', err);

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import supabase from '../db-client.js';
 import { applyCors, sendError, methodNotAllowed, zodDetails } from '../../lib/api/http.js';
-import { requireAuth, hashPassword, verifyPassword, passwordPolicyError, publicUser } from '../../lib/api/auth.js';
+import { requireAuth, hashPassword, verifyPassword, passwordPolicyError, publicUser, invalidateUserCache } from '../../lib/api/auth.js';
 import { clientIp, enforceRateLimit } from '../../lib/api/rateLimit.js';
 
 const schema = z.object({
@@ -52,6 +52,7 @@ export default async function handler(req, res) {
       .select('*')
       .single();
     if (updateErr) throw updateErr;
+    invalidateUserCache(user.id);
 
     return res.status(200).json({
       ok: true,

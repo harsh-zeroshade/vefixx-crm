@@ -5,7 +5,7 @@ import { resolveCompanyId } from '../../lib/api/company.js';
 import { enrichLogs, enrichAlerts } from '../../lib/api/enrich.js';
 import { calculateHaversineDistance, round } from '../../lib/api/geo.js';
 import { getWorkingDaysInMonth, calculateHourlyRate, todayDateString } from '../../lib/api/salary.js';
-import { isLunchBreak, punchInLateMinutes, punchOutOvertimeMinutes } from '../../lib/api/attendance-core.js';
+import { isLunchBreak, punchInLateMinutes, punchOutOvertimeMinutes, computeAbsentState } from '../../lib/api/attendance-core.js';
 
 export default async function handler(req, res) {
   if (applyCors(req, res)) return;
@@ -43,23 +43,44 @@ export default async function handler(req, res) {
     const todayLogs = todayLogsRes.data || [];
     const sites = sitesRes.data || [];
     const alerts = alertsRes.data || [];
+    const holidays = holidaysRes.data || [];
     const employeeIds = employees.map((u) => u.id);
-    let pings = [];
-    if (employeeIds.length) {
-      const pingsRes = await supabase
-        .from('location_pings')
-        .select('*')
-        .in('user_id', employeeIds)
-        .gte('recorded_at', startOfToday)
-        .order('recorded_at', { ascending: true })
-        .limit(3000);
-      if (pingsRes.error) throw pingsRes.error;
-      pings = pingsRes.data || [];
-    }
+
+    // Run the ping query and both enrichment joins in parallel.
+    const [pingsRes, recentAlerts, enrichedToday] = await Promise.all([
+      employeeIds.length
+        ? supabase
+            .from('location_pings')
+            .select('*')
+            .in('user_id', employeeIds)
+            .gte('recorded_at', startOfToday)
+            .order('recorded_at', { ascending: true })
+            .limit(3000)
+        : Promise.resolve({ data: [], error: null }),
+      enrichAlerts(alerts.slice(0, 6)),
+      enrichLogs(todayLogs.slice(0, 12)),
+    ]);
+    if (pingsRes.error) throw pingsRes.error;
+    const pings = pingsRes.data || [];
 
     const userMap = new Map(employees.map((u) => [u.id, u]));
     const siteMap = new Map(sites.map((s) => [s.id, s]));
     const activeStaff = employees.filter((u) => u.is_active !== false);
+
+    // 2:00 PM IST rule: active employees with no punch-in today are marked absent after 2 PM.
+    const absentState = computeAbsentState({
+      employees: activeStaff,
+      presentUserIds: new Set(todayLogs.map((l) => l.user_id)),
+      now,
+      holidayDates: holidays.map((h) => h.date),
+    });
+    const absentStaff = absentState.absent.map((u) => ({
+      id: u.id,
+      full_name: u.full_name,
+      employee_code: u.employee_code || null,
+      site_id: u.site_id ?? null,
+      site_name: u.site_id ? siteMap.get(u.site_id)?.name || null : null,
+    }));
 
     // Today's accrued payroll = completed shifts today + live accrual for active shifts
     const lateToday = todayLogs.filter((l) => {
@@ -122,8 +143,7 @@ export default async function handler(req, res) {
     const attendanceRate = activeStaff.length ? Math.round((uniqueToday.size / activeStaff.length) * 100) : 0;
     const monthEarned = round((monthLogsRes.data || []).reduce((s, l) => s + (Number(l.daily_earned_salary) || 0), 0), 2);
 
-    const recentAlerts = await enrichAlerts(alerts.slice(0, 6));
-    const recentActivity = (await enrichLogs(todayLogs.slice(0, 12)))
+    const recentActivity = enrichedToday
       .map((l) => ({
         ...l,
         last_event_at: l.punch_out_time && new Date(l.punch_out_time) > new Date(l.punch_in_time) ? l.punch_out_time : l.punch_in_time,
@@ -164,12 +184,18 @@ export default async function handler(req, res) {
         working_days_in_month: workingDays,
         late_today: lateToday,
         overtime_today: overtimeToday,
+        absent_today: absentState.absent.length,
+        not_punched_today: absentState.not_punched_in.length,
+        absent_marked: absentState.marked,
+        absent_reason: absentState.reason,
+        absent_cutoff: '14:00',
       },
+      absent_staff: absentStaff,
       live_staff: liveStaff,
       recent_alerts: recentAlerts,
       recent_activity: recentActivity,
       sites_summary: sitesSummary,
-      upcoming_holidays: holidaysRes.data || [],
+      upcoming_holidays: holidays,
     });
   } catch (err) {
     console.error('[admin/dashboard] error:', err);

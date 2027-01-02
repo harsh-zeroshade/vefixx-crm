@@ -1,7 +1,6 @@
 import { Platform } from 'react-native';
 import * as Location from 'expo-location';
 import * as Battery from 'expo-battery';
-import { Camera } from 'expo-camera';
 import type { LocationFix, PermissionSnapshot, PermissionState } from '../types';
 import { FOREGROUND_WATCH_INTERVAL_MS } from './config';
 
@@ -22,7 +21,8 @@ async function safe<T>(fn: () => Promise<T>): Promise<T | null> {
 
 export async function getPermissionSnapshot(): Promise<PermissionSnapshot> {
   const [camera, foreground, background] = await Promise.all([
-    safe(() => Camera.getCameraPermissionsAsync()),
+    // Load the camera module only when it is needed (keeps headless location tasks light).
+    safe(async () => (await import('expo-camera')).Camera.getCameraPermissionsAsync()),
     safe(() => Location.getForegroundPermissionsAsync()),
     Platform.OS === 'web'
       ? Promise.resolve(null)
@@ -38,7 +38,7 @@ export async function getPermissionSnapshot(): Promise<PermissionSnapshot> {
 }
 
 export async function requestCameraPermission(): Promise<PermissionState> {
-  const result = await safe(() => Camera.requestCameraPermissionsAsync());
+  const result = await safe(async () => (await import('expo-camera')).Camera.requestCameraPermissionsAsync());
   return mapStatus(result?.status);
 }
 
@@ -90,7 +90,7 @@ export async function watchDeviceLocation(
 ): Promise<() => void> {
   const subscription = await Location.watchPositionAsync(
     {
-      accuracy: Location.Accuracy.BestForNavigation,
+      accuracy: Location.Accuracy.High,
       timeInterval: FOREGROUND_WATCH_INTERVAL_MS,
       distanceInterval: 0,
       mayShowUserSettingsDialog: true,
@@ -110,7 +110,7 @@ export async function watchDeviceLocation(
 
 export async function getCurrentDeviceFix(): Promise<LocationFix | null> {
   const location = await safe(() =>
-    Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.BestForNavigation })
+    Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High })
   );
   return location ? toFix(location, 'device') : null;
 }

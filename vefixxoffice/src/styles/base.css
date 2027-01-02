@@ -952,3 +952,31 @@ textarea:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 2px;
 }
+
+/* Lazy section skeleton: shown while a below-the-fold section chunk downloads. */
+.cg-section-skeleton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 3rem 1.5rem;
+  background: var(--cg-night, #060d1a);
+}
+.cg-section-skeleton-bar {
+  display: block;
+  width: min(680px, 82%);
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.05) 75%);
+  background-size: 200% 100%;
+  animation: cg-skeleton-shimmer 1.3s ease-in-out infinite;
+}
+.cg-section-skeleton-bar--short { width: min(420px, 55%); height: 10px; }
+@keyframes cg-skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cg-section-skeleton-bar { animation: none; }
+}

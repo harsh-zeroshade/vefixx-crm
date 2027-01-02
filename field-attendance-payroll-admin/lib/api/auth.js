@@ -84,6 +84,23 @@ export function extractToken(req) {
   return null;
 }
 
+// Columns the API needs. password_hash is deliberately left out of this query.
+const USER_COLUMNS =
+  'id, email, full_name, role, phone, designation, company_id, must_change_password, employee_code, ' +
+  'bank_account, bank_ifsc, bank_account_name, site_id, monthly_base_salary, standard_shift_hours, ' +
+  'is_active, face_descriptor, face_enrolled_at, face_photo_url, email_verified, age, parent_phone, ' +
+  'parent_verified, created_at';
+
+// Short-lived per-instance cache. The app polls every few seconds; this avoids a
+// database round-trip for every authenticated request on the same warm function.
+const USER_CACHE_TTL_MS = 15_000;
+const userCache = new Map();
+
+export function invalidateUserCache(id) {
+  if (id === undefined || id === null) userCache.clear();
+  else userCache.delete(Number(id));
+}
+
 /** Returns { user } or { error, status, message }. */
 export async function getAuthUser(req) {
   const token = extractToken(req);
@@ -94,14 +111,23 @@ export async function getAuthUser(req) {
   } catch {
     return { error: 'INVALID_TOKEN', status: 401, message: 'Invalid or expired token' };
   }
+
+  const cached = userCache.get(payload.sub);
+  if (cached && cached.exp > Date.now()) {
+    if (cached.user.is_active === false) return { error: 'ACCOUNT_DISABLED', status: 403, message: 'This account has been deactivated' };
+    return { user: cached.user };
+  }
+
   const { data: user, error } = await supabase
     .from('users')
-    .select('*')
+    .select(USER_COLUMNS)
     .eq('id', payload.sub)
     .maybeSingle();
   if (error) return { error: 'AUTH_LOOKUP_FAILED', status: 500, message: error.message };
   if (!user) return { error: 'UNAUTHORIZED', status: 401, message: 'User no longer exists' };
   if (user.is_active === false) return { error: 'ACCOUNT_DISABLED', status: 403, message: 'This account has been deactivated' };
+  if (userCache.size > 1000) userCache.clear();
+  userCache.set(user.id, { user, exp: Date.now() + USER_CACHE_TTL_MS });
   return { user };
 }
 

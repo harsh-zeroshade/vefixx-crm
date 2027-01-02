@@ -13,6 +13,7 @@ import {
   ShieldAlert,
   Sparkles,
   TrendingUp,
+  UserX,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -291,9 +292,18 @@ export default function Dashboard() {
         <KpiCard label="Today's accrued payroll" value={fmtCurrency(kpis.today_accrued_payroll)} sub={<>{kpis.completed_today} completed shift{kpis.completed_today===1?'':'s'} + live accrual <span style={{color: '#8AA3C0'}}>· {monthLabel(data.month)}: {fmtCurrency(kpis.month_earned)}</span></>} icon={<Wallet className="h-[18px] w-[18px]" />} accent="amber" delay={0.15} onClick={() => navigate('/payroll')}   />
       </div>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <KpiCard label="Late arrivals today" value={String(kpis.late_today)} sub={<>Punch-ins after 10:20 AM IST</>} icon={<Clock className="h-[18px] w-[18px]" />} accent="coral" delay={0.2} />
         <KpiCard label="Overtime today" value={String(kpis.overtime_today)} sub={<>Punch-outs after 7:30 PM IST</>} icon={<Clock className="h-[18px] w-[18px]" />} accent="blue" delay={0.25} />
+        <KpiCard
+          label={kpis.absent_marked ? 'Absent today' : 'Not punched in yet'}
+          value={String(kpis.absent_marked ? kpis.absent_today : kpis.not_punched_today)}
+          sub={kpis.absent_marked ? <>No punch-in before 2:00 PM IST — marked absent</> : <>Marked absent automatically after 2:00 PM IST</>}
+          icon={<UserX className="h-[18px] w-[18px]" />}
+          accent="amber"
+          delay={0.3}
+          onClick={() => navigate('/attendance')}
+        />
       </div>
 
       {/* Smart insights (rule-based + optional free AI summary) */}

@@ -3,6 +3,9 @@ import supabase from '../../handlers/db-client.js';
 
 export async function resolveCompanyId(user) {
   if (!user) return null;
+  // Fast path: requireAuth already loaded company_id with the user row.
+  if (user.company_id) return user.company_id;
+
   const { data: row, error } = await supabase
     .from('users')
     .select('company_id, email, role, site_id')
