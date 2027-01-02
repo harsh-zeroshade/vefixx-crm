@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   AlertCircle,
   ArrowRight,
   Building2,
   CheckCircle2,
+  ChevronLeft,
   CreditCard,
   Eye,
   EyeOff,
   Layers,
+  LayoutDashboard,
   Lock,
+  LogOut,
   Mail,
+  Menu,
   Pencil,
   RefreshCw,
   Search,
@@ -18,7 +23,9 @@ import {
   UserCog,
   Users,
   Wallet,
+  X,
   XCircle,
+  Zap,
 } from 'lucide-react';
 import { fmtCurrency } from '../lib/format';
 import { Avatar, Badge, EmptyState, ErrorBanner, Modal, PageHeader, Skeleton, Spinner } from '../components/ui';
@@ -77,14 +84,22 @@ type Payment = {
 };
 type SuperAdminAccount = { id: number; email: string; full_name: string; is_active: boolean; created_at?: string };
 
-const TABS = [
-  { id: 'overview', label: 'Overview', icon: Shield },
+const NAV_ITEMS = [
+  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'companies', label: 'Companies', icon: Building2 },
   { id: 'plans', label: 'Plans', icon: Layers },
   { id: 'payments', label: 'Billing', icon: CreditCard },
   { id: 'account', label: 'Account', icon: UserCog },
 ] as const;
-type TabId = (typeof TABS)[number]['id'];
+type TabId = (typeof NAV_ITEMS)[number]['id'];
+
+const PAGE_LABELS: Record<TabId, string> = {
+  overview: 'Overview',
+  companies: 'Companies',
+  plans: 'Plans',
+  payments: 'Billing',
+  account: 'Account',
+};
 
 function fmtDate(iso: string | null | undefined) {
   if (!iso) return '—';
@@ -95,6 +110,77 @@ function fmtDate(iso: string | null | undefined) {
 
 function morningGreeting() {
   return new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 17 ? 'Good afternoon' : 'Good evening';
+}
+
+const ACCENTS = {
+  blue: {
+    text: 'text-[#3B82F6]',
+    chip: 'border-[#3B82F6]/25 bg-[#3B82F6]/10',
+    line: 'from-[#3B82F6]/80',
+  },
+  cyan: {
+    text: 'text-[#38BDF8]',
+    chip: 'border-[#38BDF8]/25 bg-[#38BDF8]/10',
+    line: 'from-[#38BDF8]/80',
+  },
+  coral: {
+    text: 'text-[#F87171]',
+    chip: 'border-[#F87171]/25 bg-[#F87171]/10',
+    line: 'from-[#F87171]/80',
+  },
+  amber: {
+    text: 'text-[#FBBF24]',
+    chip: 'border-[#FBBF24]/25 bg-[#FBBF24]/10',
+    line: 'from-[#FBBF24]/80',
+  },
+} as const;
+
+function KpiCard({
+  label,
+  value,
+  sub,
+  icon,
+  accent,
+  delay,
+  loading,
+  onClick,
+}: {
+  label: string;
+  value: string;
+  sub?: React.ReactNode;
+  icon: React.ReactNode;
+  accent: keyof typeof ACCENTS;
+  delay: number;
+  loading?: boolean;
+  onClick?: () => void;
+}) {
+  if (loading) {
+    return (
+      <div className="panel p-5">
+        <Skeleton className="h-3 w-24" />
+        <Skeleton className="mt-4 h-9 w-28" />
+        <Skeleton className="mt-4 h-3 w-36" />
+      </div>
+    );
+  }
+  const a = ACCENTS[accent];
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay, duration: 0.35 }}
+      onClick={onClick}
+      className={`panel group relative overflow-hidden p-5 ${onClick ? 'cursor-pointer transition hover:border-white/15' : ''}`}
+    >
+      <div className={`absolute inset-x-0 top-0 h-px bg-gradient-to-r ${a.line} via-transparent to-transparent`} />
+      <div className="flex items-start justify-between gap-3">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8AA3C0]">{label}</div>
+        <div className={`grid h-9 w-9 place-items-center rounded-xl border ${a.chip} ${a.text}`}>{icon}</div>
+      </div>
+      <div className="mt-3 font-display text-[34px] font-semibold leading-none tracking-tight text-[#F0F5FF]">{value}</div>
+      {sub && <div className="mt-3 text-xs leading-relaxed text-[#8AA3C0]">{sub}</div>}
+    </motion.div>
+  );
 }
 
 function LoginScreen({ onLogin }: { onLogin: (email: string) => void }) {
@@ -123,59 +209,114 @@ function LoginScreen({ onLogin }: { onLogin: (email: string) => void }) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-5" style={{ background: '#060D1A' }}>
-      <div className="w-full max-w-md">
-        <div className="mb-8 flex items-center justify-center gap-3">
-          <Logo />
-          <div className="h-8 w-px" style={{ background: 'rgba(255,255,255,0.1)' }} />
-          <div className="flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold" style={{ background: 'rgba(248,113,113,0.12)', border: '1px solid rgba(248,113,113,0.3)', color: '#F87171' }}>
-            <Shield className="h-3 w-3" /> SUPER ADMIN
+    <div id="main-content" tabIndex={-1} style={{ display: 'flex', minHeight: '100dvh', background: '#060D1A' }}>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflowY: 'auto', padding: '32px 24px' }}>
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+          style={{ width: '100%', maxWidth: 400, margin: 'auto' }}
+        >
+          <div className="mb-6">
+            <Logo />
           </div>
-        </div>
-        <div className="panel p-8">
-          <h1 className="mb-1 font-display text-xl font-semibold" style={{ color: '#F0F5FF' }}>Platform Admin Login</h1>
-          <p className="mb-6 text-sm" style={{ color: '#8AA3C0' }}>Manage companies, plans and billing across Vefixx.</p>
-          <form onSubmit={handleLogin} className="space-y-4">
+
+          <div style={{ marginBottom: 24 }}>
+            <div style={{ fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#F87171' }}>
+              Platform admin access
+            </div>
+            <h1 style={{
+              margin: '6px 0 0',
+              fontFamily: '"Space Grotesk",ui-sans-serif,sans-serif',
+              fontSize: '1.625rem', fontWeight: 700, letterSpacing: '-0.02em',
+              color: '#F0F5FF', lineHeight: 1.2,
+            }}>
+              Sign in to platform admin
+            </h1>
+            <p style={{ marginTop: 6, fontSize: '0.8125rem', color: '#8AA3C0' }}>
+              Manage companies, plans and billing across Vefixx.
+            </p>
+          </div>
+
+          <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: 12 }} noValidate>
             <div>
               <label className="label" htmlFor="super-email">Email</label>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: '#8AA3C0' }} />
-                <input id="super-email" className="field pl-10" type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required />
+              <div style={{ position: 'relative' }}>
+                <Mail style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', width: 16, height: 16, color: '#8AA3C0', pointerEvents: 'none' }} />
+                <input
+                  id="super-email"
+                  type="email"
+                  autoComplete="username"
+                  className="field"
+                  style={{ paddingLeft: 42 }}
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  required
+                />
               </div>
             </div>
+
             <div>
               <label className="label" htmlFor="super-password">Password</label>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: '#8AA3C0' }} />
-                <input id="super-password" className="field pl-10 pr-11" type={showPwd ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" required />
-                <button type="button" onClick={() => setShowPwd(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 p-1" style={{ color: '#8AA3C0' }} aria-label={showPwd ? 'Hide password' : 'Show password'}>
-                  {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              <div style={{ position: 'relative' }}>
+                <Lock style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', width: 16, height: 16, color: '#8AA3C0', pointerEvents: 'none' }} />
+                <input
+                  id="super-password"
+                  type={showPwd ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  className="field"
+                  style={{ paddingLeft: 42, paddingRight: 48 }}
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPwd(v => !v)}
+                  aria-label={showPwd ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPwd}
+                  style={{
+                    position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)',
+                    background: 'none', border: 'none', cursor: 'pointer', color: '#8AA3C0',
+                    padding: 10, minWidth: 44, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                  }}
+                >
+                  {showPwd ? <EyeOff style={{ width: 16, height: 16 }} /> : <Eye style={{ width: 16, height: 16 }} />}
                 </button>
               </div>
             </div>
-            {error && <div className="flex items-start gap-2 rounded-xl px-3 py-2.5 text-sm" style={{ background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.3)', color: '#FCA5A5' }} role="alert"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#F87171]" />{error}</div>}
-            <button type="submit" className="btn btn-primary h-11 w-full" disabled={loading}>
-              {loading && <Spinner className="h-4 w-4" />} Sign in <ArrowRight className="h-4 w-4" />
+
+            {error && (
+              <div role="alert" style={{
+                display: 'flex', alignItems: 'flex-start', gap: 10,
+                borderRadius: 12, padding: '10px 14px', fontSize: '0.8125rem',
+                background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.3)', color: '#FCA5A5',
+              }}>
+                <AlertCircle style={{ width: 15, height: 15, flexShrink: 0, marginTop: 1, color: '#F87171' }} />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="btn btn-primary"
+              style={{ height: 46, fontSize: '0.9375rem', marginTop: 4 }}
+              disabled={loading}
+            >
+              {loading && <Spinner className="h-4 w-4" />}
+              {loading ? 'Signing in…' : 'Sign in to platform admin'}
+              {!loading && <ArrowRight style={{ width: 16, height: 16 }} />}
             </button>
           </form>
-        </div>
-      </div>
-    </div>
-  );
-}
 
-function StatCard({ label, value, sub, icon, color, loading }: { label: string; value: string; sub?: string; icon: React.ReactNode; color: string; loading?: boolean }) {
-  if (loading) {
-    return <div className="panel p-5"><Skeleton className="h-3 w-24" /><Skeleton className="mt-4 h-8 w-28" /></div>;
-  }
-  return (
-    <div className="panel p-5">
-      <div className="flex items-center justify-between">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: '#8AA3C0' }}>{label}</div>
-        <div className="grid h-9 w-9 place-items-center rounded-xl" style={{ background: `${color}18`, border: `1px solid ${color}30`, color }}>{icon}</div>
+          <div style={{ marginTop: 20, textAlign: 'center' }}>
+            <p style={{ fontSize: '0.6875rem', color: '#8AA3C0' }}>
+              Secured with JWT · Platform admin only
+            </p>
+          </div>
+        </motion.div>
       </div>
-      <div className="mt-3 font-display text-[30px] font-semibold leading-none" style={{ color: '#F0F5FF' }}>{value}</div>
-      {sub && <div className="mt-2 text-xs" style={{ color: '#8AA3C0' }}>{sub}</div>}
     </div>
   );
 }
@@ -184,6 +325,9 @@ export default function SuperAdmin() {
   const [loggedIn, setLoggedIn] = useState(!!getSuperToken());
   const [accountEmail, setAccountEmail] = useState(localStorage.getItem(SUPER_EMAIL_KEY) || '');
   const [tab, setTab] = useState<TabId>('overview');
+  const [collapsed, setCollapsed] = useState(() => window.innerWidth <= 768);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [now, setNow] = useState(() => new Date());
   const [stats, setStats] = useState<Stats | null>(null);
   const [companies, setCompanies] = useState<Company[]>([]);
   const [plans, setPlans] = useState<Plan[]>([]);
@@ -211,6 +355,27 @@ export default function SuperAdmin() {
   const [profileName, setProfileName] = useState('');
   const [pwdForm, setPwdForm] = useState({ current: '', next: '', confirm: '' });
   const [newAdmin, setNewAdmin] = useState({ email: '', full_name: '', password: '' });
+
+  // IST clock
+  useEffect(() => {
+    const tick = () => {
+      const ist = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+      setNow(ist);
+    };
+    tick();
+    const t = window.setInterval(tick, 1000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  // Close mobile drawer on tab change or resize to desktop
+  useEffect(() => { setMobileOpen(false); }, [tab]);
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth > 1024) setMobileOpen(false);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const logout = useCallback(() => {
     setSuperToken(null);
@@ -271,6 +436,11 @@ export default function SuperAdmin() {
   }, [companies, search]);
 
   if (!loggedIn) return <LoginScreen onLogin={(email) => { setAccountEmail(email); setLoggedIn(true); }} />;
+
+  const refreshCurrent = () => {
+    void loadCore();
+    if (tab === 'payments') void loadPayments();
+  };
 
   const runCompanyAction = async (body: Record<string, unknown>, okMsg: string) => {
     setBusy(true); setModalError(null);
@@ -365,309 +535,629 @@ export default function SuperAdmin() {
   const planAccent: Record<string, string> = { starter: '#22C55E', growth: '#3B82F6', pro: '#8B5CF6' };
   const orderTone = (s: string) => s === 'paid' ? 'lime' : s === 'pending' || s === 'awaiting_reconciliation' || s === 'manual_review' ? 'amber' : 'coral';
 
-  return (
-    <div className="min-h-screen" style={{ background: '#060D1A' }}>
-      <header className="sticky top-0 z-50 flex h-14 items-center justify-between gap-4 px-4 backdrop-blur-xl sm:px-6" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)', background: 'rgba(6,13,26,0.9)' }}>
-        <div className="flex items-center gap-3">
-          <Logo />
-          <div className="hidden items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold sm:flex" style={{ background: 'rgba(248,113,113,0.12)', border: '1px solid rgba(248,113,113,0.3)', color: '#F87171' }}>
-            <Shield className="h-3 w-3" /> SUPER ADMIN
-          </div>
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  const displayName = account?.full_name || 'Super Admin';
+  const firstName = displayName.split(' ')[0];
+
+  /* ── Sidebar inner markup (shared between desktop & mobile) ── */
+  const SidebarInner = ({ mobile = false }: { mobile?: boolean }) => {
+    const isCollapsed = mobile ? false : collapsed;
+    return (
+      <div className="flex h-full flex-col">
+        {/* Header: logo + toggle */}
+        <div
+          className="flex items-center border-b"
+          style={{
+            height: 64,
+            borderColor: 'rgba(255,255,255,0.07)',
+            padding: '0 18px',
+            justifyContent: 'space-between',
+            position: 'relative',
+          }}
+        >
+          <Logo collapsed={isCollapsed} />
+
+          {mobile && (
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Close nav menu"
+              style={{
+                position: 'absolute', right: 18, height: 36, width: 36,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                borderRadius: 8, border: 'none', cursor: 'pointer',
+                background: 'rgba(255,255,255,0.06)', color: '#8AA3C0',
+              }}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+
+          {!mobile && (
+            <button
+              type="button"
+              onClick={() => setCollapsed(v => !v)}
+              aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              style={{
+                position: 'absolute', right: 18, height: 36, width: 36,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                borderRadius: 8, border: 'none', cursor: 'pointer',
+                background: 'rgba(255,255,255,0.06)', color: '#8AA3C0',
+                transition: 'background 0.3s ease, color 0.3s ease, transform 0.4s ease',
+                transform: isCollapsed ? 'rotate(180deg)' : 'none',
+              }}
+              onMouseEnter={e => Object.assign((e.currentTarget as HTMLElement).style, { background: 'rgba(59,130,246,0.14)', color: '#3B82F6' })}
+              onMouseLeave={e => Object.assign((e.currentTarget as HTMLElement).style, { background: 'rgba(255,255,255,0.06)', color: '#8AA3C0' })}
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          )}
         </div>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <span className="hidden text-xs md:inline" style={{ color: '#8AA3C0' }}>{accountEmail}</span>
-          <button className="btn btn-ghost btn-sm" onClick={() => { void loadCore(); if (tab === 'payments') void loadPayments(); }} aria-label="Refresh data">
-            <RefreshCw className="h-3.5 w-3.5" />
-          </button>
-          <button className="btn btn-ghost btn-sm" onClick={logout}>Sign out</button>
-        </div>
-      </header>
 
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 sm:py-8">
-        <PageHeader
-          eyebrow="Platform Management"
-          title={`${morningGreeting()}, ${account?.full_name?.split(' ')[0] || 'Admin'}`}
-          subtitle="Manage every company, subscription plan and payment on Vefixx"
-          actions={
-            <div className="flex flex-wrap items-center gap-1 rounded-2xl p-1" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
-              {TABS.map(t => {
-                const Icon = t.icon;
-                const activeTab = tab === t.id;
-                return (
-                  <button key={t.id} onClick={() => { setTab(t.id); setError(null); }}
-                    className={`btn btn-sm inline-flex items-center gap-1.5 rounded-xl ${activeTab ? 'btn-primary' : 'btn-ghost'}`}
-                    aria-pressed={activeTab}>
-                    <Icon className="h-3.5 w-3.5" /> {t.label}
-                  </button>
-                );
-              })}
+        {/* Nav links */}
+        <div
+          className="no-scrollbar flex-1 overflow-hidden"
+          style={{ padding: '16px 10px', overflowY: isCollapsed ? 'hidden' : 'auto', overscrollBehavior: 'contain' }}
+        >
+          {!isCollapsed && (
+            <div
+              className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.2em]"
+              style={{ color: '#8AA3C0', whiteSpace: 'nowrap' }}
+            >
+              Platform
             </div>
-          }
-        />
+          )}
 
-        {notice && (
-          <div className="mb-4 flex items-center gap-2 rounded-xl px-4 py-3 text-sm" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)', color: '#86EFAC' }} role="status">
-            <CheckCircle2 className="h-4 w-4" /> {notice}
-          </div>
-        )}
-        {error && <ErrorBanner message={error} onRetry={() => { void loadCore(); if (tab === 'payments') void loadPayments(); }} />}
-
-        {/* ── Overview ── */}
-        {tab === 'overview' && (
-          <>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <StatCard loading={loading && !stats} label="Total companies" value={String(stats?.total_companies ?? 0)} sub={`${stats?.active_companies ?? 0} active · ${stats?.trial_companies ?? 0} on trial`} icon={<Building2 className="h-5 w-5" />} color="#3B82F6" />
-              <StatCard loading={loading && !stats} label="Total employees" value={String(stats?.total_employees ?? 0)} sub={`${stats?.total_admins ?? 0} company admins · ${stats?.total_sites ?? 0} sites`} icon={<Users className="h-5 w-5" />} color="#22C55E" />
-              <StatCard loading={loading && !stats} label="Active subscriptions" value={String(stats?.active_subscriptions ?? 0)} sub={`${stats?.expired_companies ?? 0} expired`} icon={<TrendingUp className="h-5 w-5" />} color="#8B5CF6" />
-              <StatCard loading={loading && !stats} label="Total revenue" value={fmtCurrency(stats?.total_revenue ?? 0, 0)} sub={`${stats?.paid_orders ?? 0} paid orders · ${stats?.pending_orders ?? 0} pending`} icon={<Wallet className="h-5 w-5" />} color="#FBBF24" />
-            </div>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <StatCard loading={loading && !stats} label="Paid orders" value={String(stats?.paid_orders ?? 0)} icon={<CreditCard className="h-5 w-5" />} color="#38BDF8" />
-              <StatCard loading={loading && !stats} label="Pending payments" value={String(stats?.pending_orders ?? 0)} icon={<AlertCircle className="h-5 w-5" />} color="#F87171" />
-              <StatCard loading={loading && !stats} label="Invoice revenue" value={fmtCurrency(stats?.invoice_revenue ?? 0, 0)} sub={`${stats?.pending_invoices ?? 0} unpaid invoices`} icon={<Layers className="h-5 w-5" />} color="#A78BFA" />
-              <StatCard loading={loading && !stats} label="Top companies" value={String(companies.filter(c => c.is_active).length)} sub="Open the Companies tab to manage" icon={<Building2 className="h-5 w-5" />} color="#86EFAC" />
-            </div>
-            <div className="panel mt-5 flex flex-wrap items-center justify-between gap-3 p-5">
-              <div>
-                <h2 className="font-display text-base font-semibold" style={{ color: '#F0F5FF' }}>Quick actions</h2>
-                <p className="mt-0.5 text-xs" style={{ color: '#8AA3C0' }}>Jump straight to the tool you need.</p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button className="btn btn-ghost btn-sm" onClick={() => setTab('companies')}><Building2 className="h-3.5 w-3.5" /> Manage companies</button>
-                <button className="btn btn-ghost btn-sm" onClick={() => setTab('plans')}><Layers className="h-3.5 w-3.5" /> Edit plans</button>
-                <button className="btn btn-ghost btn-sm" onClick={() => setTab('payments')}><CreditCard className="h-3.5 w-3.5" /> View billing</button>
-              </div>
-            </div>
-          </>
-        )}
-
-        {/* ── Companies ── */}
-        {tab === 'companies' && (
-          <div className="panel overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-              <div>
-                <h2 className="font-display text-base font-semibold" style={{ color: '#F0F5FF' }}>Registered companies</h2>
-                <p className="mt-0.5 text-xs" style={{ color: '#8AA3C0' }}>{filteredCompanies.length} of {companies.length} shown</p>
-              </div>
-              <div className="relative w-full sm:w-72">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2" style={{ color: '#8AA3C0' }} />
-                <input className="field pl-9" placeholder="Search name, email, phone…" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search companies" />
-              </div>
-            </div>
-            {loading && !companies.length ? (
-              <div className="p-6 space-y-3">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
-            ) : filteredCompanies.length === 0 ? (
-              <EmptyState icon={<Building2 className="h-5 w-5" />} title={companies.length ? 'No matching companies' : 'No companies yet'} message={companies.length ? 'Try a different search.' : 'Companies appear here after they register.'} />
-            ) : (
-              <div className="overflow-x-auto scroll-thin">
-                <table className="table-base">
-                  <thead><tr>
-                    <th>Company</th><th>Plan</th><th>Employees</th><th>Expires</th><th>Revenue</th><th>Status</th><th>Actions</th>
-                  </tr></thead>
-                  <tbody>
-                    {filteredCompanies.map(c => (
-                      <tr key={c.id}>
-                        <td>
-                          <div className="flex items-center gap-3">
-                            <Avatar name={c.name} size="sm" />
-                            <div className="min-w-0">
-                              <div className="font-medium" style={{ color: '#F0F5FF' }}>{c.name}</div>
-                              <div className="text-[11px]" style={{ color: '#8AA3C0' }}>{c.email}</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td><Badge tone={c.plan_slug === 'pro' ? 'violet' : c.plan_slug === 'growth' ? 'cyan' : 'lime'}>{c.plan_name || 'Starter'}</Badge></td>
-                        <td><span style={{ color: '#C8D8EC' }}>{c.employee_count}</span></td>
-                        <td><span className="mono text-[12px]" style={{ color: '#8AA3C0' }}>{fmtDate(c.plan_expires_at)}</span></td>
-                        <td><span className="mono text-[12px]" style={{ color: '#C8D8EC' }}>{fmtCurrency(c.paid_revenue, 0)}</span></td>
-                        <td><Badge tone={c.is_active ? 'lime' : 'coral'}>{c.is_active ? 'Active' : 'Disabled'}</Badge></td>
-                        <td>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <button className="btn btn-ghost btn-sm" onClick={() => { setPlanModal(c); setPlanSlug(c.plan_slug || 'growth'); setPlanMonths(12); setModalError(null); }}>Plan</button>
-                            <button className="btn btn-ghost btn-sm" onClick={() => openEditCompany(c)}><Pencil className="h-3 w-3" /> Edit</button>
-                            <button
-                              className={`btn btn-sm ${c.is_active ? 'btn-danger' : 'btn-success'}`}
-                              disabled={busy}
-                              onClick={() => void runCompanyAction({ id: c.id, action: 'toggle' }, `${c.name} ${c.is_active ? 'disabled' : 'enabled'}.`)}
-                            >
-                              {c.is_active ? 'Disable' : 'Enable'}
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ── Plans ── */}
-        {tab === 'plans' && (
-          <div className="grid gap-4 md:grid-cols-3">
-            {loading && !plans.length ? Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="panel p-6"><Skeleton className="h-4 w-24" /><Skeleton className="mt-4 h-9 w-32" /><Skeleton className="mt-4 h-20 w-full" /></div>
-            )) : plans.map(p => {
-              const accent = planAccent[p.slug] || '#38BDF8';
+          <nav className="flex flex-col gap-0.5">
+            {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+              const isActive = tab === id;
               return (
-                <div key={p.id} className="panel p-6">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="font-display text-lg font-semibold" style={{ color: '#F0F5FF' }}>{p.name}</div>
-                      <div className="mono text-[11px] uppercase tracking-wider" style={{ color: accent }}>{p.slug}</div>
-                    </div>
-                    <Badge tone={p.is_active !== false ? 'lime' : 'muted'}>{p.is_active !== false ? 'Active' : 'Hidden'}</Badge>
-                  </div>
-                  <div className="mt-4 font-display text-3xl font-semibold" style={{ color: '#F0F5FF' }}>
-                    {p.price_per_employee_per_month > 0 ? `${fmtCurrency(p.price_per_employee_per_month, 0)}` : 'Free'}
-                    {p.price_per_employee_per_month > 0 && <span className="ml-1 text-sm font-normal" style={{ color: '#8AA3C0' }}>/ employee / month</span>}
-                  </div>
-                  <div className="mt-2 text-xs" style={{ color: '#8AA3C0' }}>Up to {p.max_employees > 0 ? p.max_employees : 'unlimited'} employees</div>
-                  <ul className="mt-4 space-y-1.5 text-sm" style={{ color: '#C8D8EC' }}>
-                    {(p.features || []).map(f => <li key={f} className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5" style={{ color: accent }} /> {f}</li>)}
-                  </ul>
-                  <button className="btn btn-ghost mt-5 w-full" onClick={() => openEditPlan(p)}><Pencil className="h-3.5 w-3.5" /> Edit plan</button>
-                </div>
+                <button
+                  key={id}
+                  type="button"
+                  title={isCollapsed ? label : undefined}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => { setTab(id); setError(null); }}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 12,
+                    borderRadius: 8, padding: '10px 12px', width: '100%',
+                    textAlign: 'left', whiteSpace: 'nowrap', cursor: 'pointer',
+                    color: isActive ? '#F0F5FF' : '#8AA3C0',
+                    background: isActive ? 'rgba(59,130,246,0.14)' : 'transparent',
+                    border: 'none',
+                    borderLeft: isActive && !isCollapsed ? '3px solid #3B82F6' : '3px solid transparent',
+                    transition: 'background 0.25s ease, color 0.25s ease',
+                  }}
+                  onMouseEnter={e => { const el = e.currentTarget as HTMLElement; if (!el.style.borderLeft.includes('3B82F6')) { el.style.background = 'rgba(255,255,255,0.05)'; el.style.color = '#C8D8EC'; } }}
+                  onMouseLeave={e => { const el = e.currentTarget as HTMLElement; if (!el.style.borderLeft.includes('3B82F6')) { el.style.background = 'transparent'; el.style.color = '#8AA3C0'; } }}
+                >
+                  <Icon
+                    className="shrink-0"
+                    style={{ width: 18, height: 18, color: isActive ? '#3B82F6' : 'inherit', flexShrink: 0 }}
+                  />
+                  <span
+                    style={{
+                      opacity: isCollapsed ? 0 : 1,
+                      width: isCollapsed ? 0 : 'auto',
+                      overflow: 'hidden',
+                      fontSize: '0.875rem',
+                      fontWeight: 500,
+                      transition: 'opacity 0.3s ease, width 0.3s ease',
+                    }}
+                  >
+                    {label}
+                  </span>
+                </button>
               );
             })}
-          </div>
-        )}
+          </nav>
+        </div>
 
-        {/* ── Billing ── */}
-        {tab === 'payments' && (
-          <>
-            <div className="panel overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-                <div>
-                  <h2 className="font-display text-base font-semibold" style={{ color: '#F0F5FF' }}>Payment orders</h2>
-                  <p className="mt-0.5 text-xs" style={{ color: '#8AA3C0' }}>{orders.length} recent order{orders.length === 1 ? '' : 's'}</p>
-                </div>
-                <select className="field max-w-[200px]" value={orderFilter} onChange={e => setOrderFilter(e.target.value)} aria-label="Filter orders by status">
-                  <option value="">All statuses</option>
-                  {['paid', 'pending', 'awaiting_reconciliation', 'manual_review', 'failed', 'expired', 'cancelled'].map(s => <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>)}
-                </select>
+        {/* Footer: scope note + user */}
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.07)', padding: '12px 10px' }}>
+          {!isCollapsed && (
+            <div
+              className="mb-2 rounded-xl px-3 py-2.5"
+              style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid rgba(255,255,255,0.06)' }}
+            >
+              <div className="flex items-center gap-2 text-[11px]" style={{ color: '#8AA3C0' }}>
+                <Shield className="h-3 w-3 shrink-0" style={{ color: '#F87171' }} />
+                Platform admin access
               </div>
-              {loading && !orders.length ? (
-                <div className="p-6 space-y-3">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
-              ) : orders.length === 0 ? (
-                <EmptyState icon={<CreditCard className="h-5 w-5" />} title="No payment orders" message="Orders appear here when companies pay for a plan." />
-              ) : (
-                <div className="overflow-x-auto scroll-thin">
-                  <table className="table-base">
-                    <thead><tr><th>Company</th><th>Order</th><th>Plan</th><th>Months</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
-                    <tbody>
-                      {orders.map(o => (
-                        <tr key={o.id}>
-                          <td>
-                            <div className="font-medium" style={{ color: '#F0F5FF' }}>{o.company_name}</div>
-                            <div className="text-[11px]" style={{ color: '#8AA3C0' }}>{o.company_email || '—'}</div>
-                          </td>
-                          <td><span className="mono text-[11px]" style={{ color: '#A8BDD4' }}>{o.order_id || '—'}</span></td>
-                          <td><span style={{ color: '#C8D8EC' }}>{o.plan_name}</span></td>
-                          <td><span className="mono text-[12px]" style={{ color: '#C8D8EC' }}>{o.months ?? '—'}</span></td>
-                          <td><span className="mono text-[12px] font-semibold" style={{ color: '#F0F5FF' }}>{fmtCurrency(o.amount, 0)}</span></td>
-                          <td><Badge tone={orderTone(o.status)}>{o.status.replace(/_/g, ' ')}</Badge></td>
-                          <td><span className="mono text-[11px]" style={{ color: '#8AA3C0' }}>{fmtDate(o.paid_at || o.created_at)}</span></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              <p className="mt-1 text-[10px] leading-relaxed" style={{ color: '#8AA3C0' }}>Companies · plans · billing</p>
             </div>
+          )}
 
-            <div className="panel mt-5 overflow-hidden">
-              <div className="px-5 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-                <h2 className="font-display text-base font-semibold" style={{ color: '#F0F5FF' }}>Invoices</h2>
-                <p className="mt-0.5 text-xs" style={{ color: '#8AA3C0' }}>{invoices.length} recent invoice{invoices.length === 1 ? '' : 's'}</p>
-              </div>
-              {invoices.length === 0 ? (
-                <EmptyState icon={<Layers className="h-5 w-5" />} title="No invoices" message="Monthly invoices will show here once they are generated." />
-              ) : (
-                <div className="overflow-x-auto scroll-thin">
-                  <table className="table-base">
-                    <thead><tr><th>Company</th><th>Month</th><th>Employees</th><th>Amount</th><th>Status</th><th>Paid on</th></tr></thead>
-                    <tbody>
-                      {invoices.map(i => (
-                        <tr key={i.id}>
-                          <td><span className="font-medium" style={{ color: '#F0F5FF' }}>{i.company_name}</span></td>
-                          <td><span className="mono text-[12px]" style={{ color: '#C8D8EC' }}>{i.billing_month ? String(i.billing_month).slice(0, 7) : '—'}</span></td>
-                          <td><span className="mono text-[12px]" style={{ color: '#C8D8EC' }}>{i.employee_count ?? '—'}</span></td>
-                          <td><span className="mono text-[12px] font-semibold" style={{ color: '#F0F5FF' }}>{fmtCurrency(i.amount, 0)}</span></td>
-                          <td><Badge tone={orderTone(i.status)}>{i.status}</Badge></td>
-                          <td><span className="mono text-[11px]" style={{ color: '#8AA3C0' }}>{fmtDate(i.paid_at)}</span></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+          <div
+            className="flex items-center rounded-xl"
+            style={{
+              gap: isCollapsed ? 0 : 10,
+              padding: '8px 10px',
+              background: 'rgba(255,255,255,0.025)',
+              border: '1px solid rgba(255,255,255,0.07)',
+              overflow: 'hidden',
+              justifyContent: isCollapsed ? 'center' : 'flex-start',
+              transition: 'gap 0.3s ease',
+            }}
+          >
+            <Avatar name={displayName} size="sm" />
+            <div
+              style={{
+                flex: 1, minWidth: 0,
+                opacity: isCollapsed ? 0 : 1,
+                width: isCollapsed ? 0 : 'auto',
+                overflow: 'hidden',
+                transition: 'opacity 0.3s ease, width 0.3s ease',
+              }}
+            >
+              <div className="truncate text-sm font-semibold" style={{ color: '#F0F5FF', whiteSpace: 'nowrap' }}>{displayName}</div>
+              <div className="truncate text-[11px]" style={{ color: '#8AA3C0', whiteSpace: 'nowrap' }}>{account?.email || accountEmail}</div>
             </div>
-          </>
-        )}
-
-        {/* ── Account ── */}
-        {tab === 'account' && (
-          <div className="grid gap-5 lg:grid-cols-2">
-            <form className="panel p-6 space-y-4" onSubmit={saveProfile}>
-              <div>
-                <h2 className="font-display text-base font-semibold" style={{ color: '#F0F5FF' }}>Profile</h2>
-                <p className="mt-0.5 text-xs" style={{ color: '#8AA3C0' }}>Signed in as {account?.email || accountEmail}</p>
-              </div>
-              <div>
-                <label className="label" htmlFor="super-name">Full name</label>
-                <input id="super-name" className="field" value={profileName} onChange={e => setProfileName(e.target.value)} required minLength={2} maxLength={80} />
-              </div>
-              <button type="submit" className="btn btn-primary" disabled={busy}>{busy && <Spinner className="h-4 w-4" />} Save profile</button>
-            </form>
-
-            <form className="panel p-6 space-y-4" onSubmit={changePassword}>
-              <div>
-                <h2 className="font-display text-base font-semibold" style={{ color: '#F0F5FF' }}>Change password</h2>
-                <p className="mt-0.5 text-xs" style={{ color: '#8AA3C0' }}>Use at least 8 characters with a letter and a number.</p>
-              </div>
-              <div>
-                <label className="label" htmlFor="super-cur">Current password</label>
-                <input id="super-cur" className="field" type="password" autoComplete="current-password" value={pwdForm.current} onChange={e => setPwdForm(f => ({ ...f, current: e.target.value }))} required />
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="label" htmlFor="super-new">New password</label>
-                  <input id="super-new" className="field" type="password" autoComplete="new-password" value={pwdForm.next} onChange={e => setPwdForm(f => ({ ...f, next: e.target.value }))} required minLength={8} />
-                </div>
-                <div>
-                  <label className="label" htmlFor="super-confirm">Confirm password</label>
-                  <input id="super-confirm" className="field" type="password" autoComplete="new-password" value={pwdForm.confirm} onChange={e => setPwdForm(f => ({ ...f, confirm: e.target.value }))} required minLength={8} />
-                </div>
-              </div>
-              <button type="submit" className="btn btn-primary" disabled={busy}>{busy && <Spinner className="h-4 w-4" />} Update password</button>
-            </form>
-
-            <form className="panel p-6 space-y-4 lg:col-span-2" onSubmit={createAdmin}>
-              <div>
-                <h2 className="font-display text-base font-semibold" style={{ color: '#F0F5FF' }}>Add another super admin</h2>
-                <p className="mt-0.5 text-xs" style={{ color: '#8AA3C0' }}>Give a trusted person full platform access.</p>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div>
-                  <label className="label" htmlFor="new-admin-email">Email</label>
-                  <input id="new-admin-email" className="field" type="email" value={newAdmin.email} onChange={e => setNewAdmin(a => ({ ...a, email: e.target.value }))} required />
-                </div>
-                <div>
-                  <label className="label" htmlFor="new-admin-name">Full name</label>
-                  <input id="new-admin-name" className="field" value={newAdmin.full_name} onChange={e => setNewAdmin(a => ({ ...a, full_name: e.target.value }))} required minLength={2} />
-                </div>
-                <div>
-                  <label className="label" htmlFor="new-admin-pass">Temporary password</label>
-                  <input id="new-admin-pass" className="field" type="password" autoComplete="new-password" value={newAdmin.password} onChange={e => setNewAdmin(a => ({ ...a, password: e.target.value }))} required minLength={8} />
-                </div>
-              </div>
-              <button type="submit" className="btn btn-ghost" disabled={busy}>{busy && <Spinner className="h-4 w-4" />} Create super admin</button>
-            </form>
+            {!isCollapsed && (
+              <button
+                type="button"
+                onClick={logout}
+                title="Sign out"
+                aria-label="Sign out"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors"
+                style={{ color: '#8AA3C0' }}
+                onMouseEnter={e => Object.assign((e.currentTarget as HTMLElement).style, { background: 'rgba(248,113,113,0.12)', color: '#F87171' })}
+                onMouseLeave={e => Object.assign((e.currentTarget as HTMLElement).style, { background: 'transparent', color: '#8AA3C0' })}
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            )}
           </div>
-        )}
-      </main>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="flex min-h-dvh" style={{ background: '#060D1A' }}>
+
+      {/* ── Desktop sidebar ── */}
+      <aside
+        className="sticky top-0 hidden h-dvh flex-shrink-0 overflow-hidden lg:block"
+        style={{
+          width: collapsed ? 72 : 260,
+          transition: 'width 0.4s ease',
+          borderRight: '1px solid rgba(255,255,255,0.07)',
+          background: 'linear-gradient(180deg, #0A1424 0%, #060D1A 100%)',
+          zIndex: 100,
+        }}
+      >
+        <SidebarInner />
+      </aside>
+
+      {/* ── Mobile overlay + drawer ── */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-[1500] lg:hidden"
+          onClick={() => setMobileOpen(false)}
+          style={{ background: 'rgba(3,8,16,0.75)', backdropFilter: 'blur(4px)' }}
+        />
+      )}
+      <aside
+        className="fixed left-0 top-0 h-full lg:hidden"
+        style={{
+          width: 260, zIndex: 1600,
+          borderRight: '1px solid rgba(255,255,255,0.1)',
+          background: 'linear-gradient(180deg, #0A1424 0%, #060D1A 100%)',
+          transform: mobileOpen ? 'translateX(0)' : 'translateX(-100%)',
+          transition: 'transform 0.4s ease',
+          boxShadow: mobileOpen ? '0 0 40px rgba(0,0,0,0.6)' : 'none',
+        }}
+      >
+        <SidebarInner mobile />
+      </aside>
+
+      {/* ── Main content ── */}
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
+
+        {/* Top bar */}
+        <header
+          className="sticky top-0 z-[1200] flex h-16 items-center justify-between gap-3 px-4 backdrop-blur-xl sm:px-6"
+          style={{
+            borderBottom: '1px solid rgba(255,255,255,0.07)',
+            background: 'rgba(6,13,26,0.92)',
+          }}
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(v => !v)}
+              aria-label={mobileOpen ? 'Close nav menu' : 'Open nav menu'}
+              aria-expanded={mobileOpen}
+              className="flex h-11 w-11 items-center justify-center rounded-lg transition-colors lg:hidden"
+              style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#8AA3C0' }}
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+            <div className="hidden items-center gap-1.5 sm:flex" style={{ color: '#8AA3C0', fontSize: 12 }}>
+              <Zap className="h-3 w-3" style={{ color: '#3B82F6' }} />
+              <span className="font-semibold uppercase tracking-[0.16em]">Vefixx</span>
+              <span style={{ color: '#1A2D48' }}>/</span>
+              <span className="font-medium" style={{ color: '#C8D8EC' }}>{PAGE_LABELS[tab]}</span>
+            </div>
+            <div className="font-display text-sm font-semibold sm:hidden" style={{ color: '#F0F5FF' }}>{PAGE_LABELS[tab]}</div>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span
+              className="hidden items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold sm:inline-flex"
+              style={{ background: 'rgba(248,113,113,0.12)', border: '1px solid rgba(248,113,113,0.3)', color: '#F87171' }}
+            >
+              <Shield className="h-3 w-3" /> SUPER ADMIN
+            </span>
+            <div
+              className="mono rounded-lg px-2.5 py-1.5 text-[11px]"
+              style={{ border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.03)', color: '#8AA3C0' }}
+            >
+              {timeStr} <span style={{ color: '#8AA3C0' }}>IST</span>
+            </div>
+          </div>
+        </header>
+
+        {/* Page content */}
+        <main id="main-content" tabIndex={-1} className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <div className="mx-auto w-full max-w-[1480px]">
+
+            {/* ── Overview ── */}
+            {tab === 'overview' && (
+              <>
+                <PageHeader
+                  eyebrow="Platform"
+                  title={`${morningGreeting()}, ${firstName}`}
+                  subtitle="Manage every company, subscription plan and payment on Vefixx"
+                  actions={
+                    <button type="button" className="btn btn-primary" onClick={refreshCurrent} disabled={loading}>
+                      {loading ? <Spinner /> : <RefreshCw className="h-4 w-4" />}
+                      Refresh
+                    </button>
+                  }
+                />
+
+                {notice && (
+                  <div className="mb-4 flex items-center gap-2 rounded-xl px-4 py-3 text-sm" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)', color: '#86EFAC' }} role="status">
+                    <CheckCircle2 className="h-4 w-4" /> {notice}
+                  </div>
+                )}
+                {error && <ErrorBanner message={error} onRetry={refreshCurrent} />}
+
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  <KpiCard loading={loading && !stats} label="Total companies" value={String(stats?.total_companies ?? 0)} sub={`${stats?.active_companies ?? 0} active · ${stats?.trial_companies ?? 0} on trial`} icon={<Building2 className="h-[18px] w-[18px]" />} accent="blue" delay={0} onClick={() => setTab('companies')} />
+                  <KpiCard loading={loading && !stats} label="Total employees" value={String(stats?.total_employees ?? 0)} sub={`${stats?.total_admins ?? 0} company admins · ${stats?.total_sites ?? 0} sites`} icon={<Users className="h-[18px] w-[18px]" />} accent="cyan" delay={0.05} />
+                  <KpiCard loading={loading && !stats} label="Active subscriptions" value={String(stats?.active_subscriptions ?? 0)} sub={`${stats?.expired_companies ?? 0} expired`} icon={<TrendingUp className="h-[18px] w-[18px]" />} accent="blue" delay={0.1} onClick={() => setTab('plans')} />
+                  <KpiCard loading={loading && !stats} label="Total revenue" value={fmtCurrency(stats?.total_revenue ?? 0, 0)} sub={`${stats?.paid_orders ?? 0} paid orders · ${stats?.pending_orders ?? 0} pending`} icon={<Wallet className="h-[18px] w-[18px]" />} accent="amber" delay={0.15} onClick={() => setTab('payments')} />
+                </div>
+
+                <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  <KpiCard loading={loading && !stats} label="Paid orders" value={String(stats?.paid_orders ?? 0)} icon={<CreditCard className="h-[18px] w-[18px]" />} accent="cyan" delay={0.2} onClick={() => setTab('payments')} />
+                  <KpiCard loading={loading && !stats} label="Pending payments" value={String(stats?.pending_orders ?? 0)} icon={<AlertCircle className="h-[18px] w-[18px]" />} accent="coral" delay={0.25} onClick={() => setTab('payments')} />
+                  <KpiCard loading={loading && !stats} label="Invoice revenue" value={fmtCurrency(stats?.invoice_revenue ?? 0, 0)} sub={`${stats?.pending_invoices ?? 0} unpaid invoices`} icon={<Layers className="h-[18px] w-[18px]" />} accent="amber" delay={0.3} onClick={() => setTab('payments')} />
+                  <KpiCard loading={loading && !stats} label="Active companies" value={String(companies.filter(c => c.is_active).length)} sub="Open Companies to manage" icon={<Building2 className="h-[18px] w-[18px]" />} accent="blue" delay={0.35} onClick={() => setTab('companies')} />
+                </div>
+
+                <div className="panel mt-5 flex flex-wrap items-center justify-between gap-3 p-5">
+                  <div>
+                    <h2 className="font-display text-base font-semibold" style={{ color: '#F0F5FF' }}>Quick actions</h2>
+                    <p className="mt-0.5 text-xs" style={{ color: '#8AA3C0' }}>Jump straight to the tool you need.</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button className="btn btn-ghost btn-sm" onClick={() => setTab('companies')}><Building2 className="h-3.5 w-3.5" /> Manage companies</button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => setTab('plans')}><Layers className="h-3.5 w-3.5" /> Edit plans</button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => setTab('payments')}><CreditCard className="h-3.5 w-3.5" /> View billing</button>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* ── Companies ── */}
+            {tab === 'companies' && (
+              <>
+                <PageHeader
+                  eyebrow="Platform"
+                  title="Companies"
+                  subtitle={`${companies.length} registered compan${companies.length === 1 ? 'y' : 'ies'} on Vefixx`}
+                  actions={
+                    <button type="button" className="btn btn-ghost" onClick={refreshCurrent} disabled={loading}>
+                      {loading ? <Spinner /> : <RefreshCw className="h-4 w-4" />}
+                      Refresh
+                    </button>
+                  }
+                />
+                {notice && (
+                  <div className="mb-4 flex items-center gap-2 rounded-xl px-4 py-3 text-sm" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)', color: '#86EFAC' }} role="status">
+                    <CheckCircle2 className="h-4 w-4" /> {notice}
+                  </div>
+                )}
+                {error && <ErrorBanner message={error} onRetry={refreshCurrent} />}
+
+                <div className="panel overflow-hidden">
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+                    <div>
+                      <h2 className="font-display text-base font-semibold" style={{ color: '#F0F5FF' }}>Registered companies</h2>
+                      <p className="mt-0.5 text-xs" style={{ color: '#8AA3C0' }}>{filteredCompanies.length} of {companies.length} shown</p>
+                    </div>
+                    <div className="relative w-full sm:w-72">
+                      <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2" style={{ color: '#8AA3C0' }} />
+                      <input className="field pl-9" placeholder="Search name, email, phone…" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search companies" />
+                    </div>
+                  </div>
+                  {loading && !companies.length ? (
+                    <div className="p-6 space-y-3">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+                  ) : filteredCompanies.length === 0 ? (
+                    <EmptyState icon={<Building2 className="h-5 w-5" />} title={companies.length ? 'No matching companies' : 'No companies yet'} message={companies.length ? 'Try a different search.' : 'Companies appear here after they register.'} />
+                  ) : (
+                    <div className="overflow-x-auto scroll-thin border-t border-white/[0.06]">
+                      <table className="table-base min-w-[880px]">
+                        <thead><tr>
+                          <th>Company</th><th>Plan</th><th>Employees</th><th>Expires</th><th>Revenue</th><th>Status</th><th>Actions</th>
+                        </tr></thead>
+                        <tbody>
+                          {filteredCompanies.map(c => (
+                            <tr key={c.id}>
+                              <td>
+                                <div className="flex items-center gap-3">
+                                  <Avatar name={c.name} size="sm" />
+                                  <div className="min-w-0">
+                                    <div className="truncate font-medium" style={{ color: '#F0F5FF' }}>{c.name}</div>
+                                    <div className="truncate text-[11px]" style={{ color: '#8AA3C0' }}>{c.email}</div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td><Badge tone={c.plan_slug === 'pro' ? 'violet' : c.plan_slug === 'growth' ? 'cyan' : 'lime'}>{c.plan_name || 'Starter'}</Badge></td>
+                              <td><span style={{ color: '#C8D8EC' }}>{c.employee_count}</span></td>
+                              <td><span className="mono text-[12px]" style={{ color: '#8AA3C0' }}>{fmtDate(c.plan_expires_at)}</span></td>
+                              <td><span className="mono text-[12px]" style={{ color: '#C8D8EC' }}>{fmtCurrency(c.paid_revenue, 0)}</span></td>
+                              <td><Badge tone={c.is_active ? 'lime' : 'coral'}>{c.is_active ? 'Active' : 'Disabled'}</Badge></td>
+                              <td>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <button className="btn btn-ghost btn-sm" onClick={() => { setPlanModal(c); setPlanSlug(c.plan_slug || 'growth'); setPlanMonths(12); setModalError(null); }}>Plan</button>
+                                  <button className="btn btn-ghost btn-sm" onClick={() => openEditCompany(c)}><Pencil className="h-3 w-3" /> Edit</button>
+                                  <button
+                                    className={`btn btn-sm ${c.is_active ? 'btn-danger' : 'btn-success'}`}
+                                    disabled={busy}
+                                    onClick={() => void runCompanyAction({ id: c.id, action: 'toggle' }, `${c.name} ${c.is_active ? 'disabled' : 'enabled'}.`)}
+                                  >
+                                    {c.is_active ? 'Disable' : 'Enable'}
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            {/* ── Plans ── */}
+            {tab === 'plans' && (
+              <>
+                <PageHeader
+                  eyebrow="Platform"
+                  title="Subscription plans"
+                  subtitle="Prices, employee limits and features shown to companies."
+                  actions={
+                    <button type="button" className="btn btn-ghost" onClick={refreshCurrent} disabled={loading}>
+                      {loading ? <Spinner /> : <RefreshCw className="h-4 w-4" />}
+                      Refresh
+                    </button>
+                  }
+                />
+                {notice && (
+                  <div className="mb-4 flex items-center gap-2 rounded-xl px-4 py-3 text-sm" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)', color: '#86EFAC' }} role="status">
+                    <CheckCircle2 className="h-4 w-4" /> {notice}
+                  </div>
+                )}
+                {error && <ErrorBanner message={error} onRetry={refreshCurrent} />}
+
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  {loading && !plans.length ? Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="panel p-5"><Skeleton className="h-4 w-24" /><Skeleton className="mt-4 h-9 w-32" /><Skeleton className="mt-4 h-20 w-full" /></div>
+                  )) : plans.map(p => {
+                    const accent = planAccent[p.slug] || '#38BDF8';
+                    return (
+                      <div key={p.id} className="panel relative flex flex-col overflow-hidden p-5">
+                        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#3B82F6]/80 via-transparent to-transparent" />
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <div className="font-display text-lg font-semibold" style={{ color: '#F0F5FF' }}>{p.name}</div>
+                            <div className="mono text-[11px] uppercase tracking-wider" style={{ color: accent }}>{p.slug}</div>
+                          </div>
+                          <Badge tone={p.is_active !== false ? 'lime' : 'muted'}>{p.is_active !== false ? 'Active' : 'Hidden'}</Badge>
+                        </div>
+                        <div className="mt-3 flex items-end gap-1">
+                          <span className="font-display text-[30px] font-semibold leading-none" style={{ color: '#F0F5FF' }}>
+                            {p.price_per_employee_per_month > 0 ? fmtCurrency(p.price_per_employee_per_month, 0) : 'Free'}
+                          </span>
+                          {p.price_per_employee_per_month > 0 && <span className="pb-0.5 text-xs" style={{ color: '#8AA3C0' }}>/ employee / month</span>}
+                        </div>
+                        <div className="mt-2 text-xs" style={{ color: '#8AA3C0' }}>Up to {p.max_employees > 0 ? p.max_employees : 'unlimited'} employees</div>
+                        <ul className="mt-4 flex-1 space-y-2 text-sm" style={{ color: '#A8BDD4' }}>
+                          {(p.features || []).map(f => <li key={f} className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" style={{ color: accent }} /> <span>{f}</span></li>)}
+                        </ul>
+                        <button className="btn btn-ghost mt-5 w-full" onClick={() => openEditPlan(p)}><Pencil className="h-3.5 w-3.5" /> Edit plan</button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+
+            {/* ── Billing ── */}
+            {tab === 'payments' && (
+              <>
+                <PageHeader
+                  eyebrow="Platform"
+                  title="Billing"
+                  subtitle="Payment orders and invoices across all companies."
+                  actions={
+                    <button type="button" className="btn btn-ghost" onClick={() => loadPayments()} disabled={loading}>
+                      {loading ? <Spinner /> : <RefreshCw className="h-4 w-4" />}
+                      Refresh
+                    </button>
+                  }
+                />
+                {notice && (
+                  <div className="mb-4 flex items-center gap-2 rounded-xl px-4 py-3 text-sm" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)', color: '#86EFAC' }} role="status">
+                    <CheckCircle2 className="h-4 w-4" /> {notice}
+                  </div>
+                )}
+                {error && <ErrorBanner message={error} onRetry={() => loadPayments()} />}
+
+                <div className="panel overflow-hidden">
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+                    <div>
+                      <h2 className="font-display text-base font-semibold" style={{ color: '#F0F5FF' }}>Payment orders</h2>
+                      <p className="mt-0.5 text-xs" style={{ color: '#8AA3C0' }}>{orders.length} recent order{orders.length === 1 ? '' : 's'}</p>
+                    </div>
+                    <select className="field max-w-[200px]" value={orderFilter} onChange={e => setOrderFilter(e.target.value)} aria-label="Filter orders by status">
+                      <option value="">All statuses</option>
+                      {['paid', 'pending', 'awaiting_reconciliation', 'manual_review', 'failed', 'expired', 'cancelled'].map(s => <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>)}
+                    </select>
+                  </div>
+                  {loading && !orders.length ? (
+                    <div className="p-6 space-y-3">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
+                  ) : orders.length === 0 ? (
+                    <EmptyState icon={<CreditCard className="h-5 w-5" />} title="No payment orders" message="Orders appear here when companies pay for a plan." />
+                  ) : (
+                    <div className="overflow-x-auto scroll-thin border-t border-white/[0.06]">
+                      <table className="table-base min-w-[760px]">
+                        <thead><tr><th>Company</th><th>Order</th><th>Plan</th><th>Months</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+                        <tbody>
+                          {orders.map(o => (
+                            <tr key={o.id}>
+                              <td>
+                                <div className="font-medium" style={{ color: '#F0F5FF' }}>{o.company_name}</div>
+                                <div className="text-[11px]" style={{ color: '#8AA3C0' }}>{o.company_email || '—'}</div>
+                              </td>
+                              <td><span className="mono text-[11px]" style={{ color: '#A8BDD4' }}>{o.order_id || '—'}</span></td>
+                              <td><span style={{ color: '#C8D8EC' }}>{o.plan_name}</span></td>
+                              <td><span className="mono text-[12px]" style={{ color: '#C8D8EC' }}>{o.months ?? '—'}</span></td>
+                              <td><span className="mono text-[12px] font-semibold" style={{ color: '#F0F5FF' }}>{fmtCurrency(o.amount, 0)}</span></td>
+                              <td><Badge tone={orderTone(o.status)}>{o.status.replace(/_/g, ' ')}</Badge></td>
+                              <td><span className="mono text-[11px]" style={{ color: '#8AA3C0' }}>{fmtDate(o.paid_at || o.created_at)}</span></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+
+                <div className="panel mt-5 overflow-hidden">
+                  <div className="px-5 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+                    <h2 className="font-display text-base font-semibold" style={{ color: '#F0F5FF' }}>Invoices</h2>
+                    <p className="mt-0.5 text-xs" style={{ color: '#8AA3C0' }}>{invoices.length} recent invoice{invoices.length === 1 ? '' : 's'}</p>
+                  </div>
+                  {invoices.length === 0 ? (
+                    <EmptyState icon={<Layers className="h-5 w-5" />} title="No invoices" message="Monthly invoices will show here once they are generated." />
+                  ) : (
+                    <div className="overflow-x-auto scroll-thin border-t border-white/[0.06]">
+                      <table className="table-base min-w-[680px]">
+                        <thead><tr><th>Company</th><th>Month</th><th>Employees</th><th>Amount</th><th>Status</th><th>Paid on</th></tr></thead>
+                        <tbody>
+                          {invoices.map(i => (
+                            <tr key={i.id}>
+                              <td><span className="font-medium" style={{ color: '#F0F5FF' }}>{i.company_name}</span></td>
+                              <td><span className="mono text-[12px]" style={{ color: '#C8D8EC' }}>{i.billing_month ? String(i.billing_month).slice(0, 7) : '—'}</span></td>
+                              <td><span className="mono text-[12px]" style={{ color: '#C8D8EC' }}>{i.employee_count ?? '—'}</span></td>
+                              <td><span className="mono text-[12px] font-semibold" style={{ color: '#F0F5FF' }}>{fmtCurrency(i.amount, 0)}</span></td>
+                              <td><Badge tone={orderTone(i.status)}>{i.status}</Badge></td>
+                              <td><span className="mono text-[11px]" style={{ color: '#8AA3C0' }}>{fmtDate(i.paid_at)}</span></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            {/* ── Account ── */}
+            {tab === 'account' && (
+              <>
+                <PageHeader
+                  eyebrow="Platform"
+                  title="Account"
+                  subtitle="Your super admin profile and security."
+                />
+                {notice && (
+                  <div className="mb-4 flex items-center gap-2 rounded-xl px-4 py-3 text-sm" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)', color: '#86EFAC' }} role="status">
+                    <CheckCircle2 className="h-4 w-4" /> {notice}
+                  </div>
+                )}
+                {error && <ErrorBanner message={error} onRetry={refreshCurrent} />}
+
+                <div className="grid gap-5 lg:grid-cols-2">
+                  <form className="panel p-5 space-y-4" onSubmit={saveProfile}>
+                    <div>
+                      <h2 className="font-display text-base font-semibold" style={{ color: '#F0F5FF' }}>Profile</h2>
+                      <p className="mt-0.5 text-xs" style={{ color: '#8AA3C0' }}>Signed in as {account?.email || accountEmail}</p>
+                    </div>
+                    <div>
+                      <label className="label" htmlFor="super-name">Full name</label>
+                      <input id="super-name" className="field" value={profileName} onChange={e => setProfileName(e.target.value)} required minLength={2} maxLength={80} />
+                    </div>
+                    <button type="submit" className="btn btn-primary" disabled={busy}>{busy && <Spinner className="h-4 w-4" />} Save profile</button>
+                  </form>
+
+                  <form className="panel p-5 space-y-4" onSubmit={changePassword}>
+                    <div>
+                      <h2 className="font-display text-base font-semibold" style={{ color: '#F0F5FF' }}>Change password</h2>
+                      <p className="mt-0.5 text-xs" style={{ color: '#8AA3C0' }}>Use at least 8 characters with a letter and a number.</p>
+                    </div>
+                    <div>
+                      <label className="label" htmlFor="super-cur">Current password</label>
+                      <input id="super-cur" className="field" type="password" autoComplete="current-password" value={pwdForm.current} onChange={e => setPwdForm(f => ({ ...f, current: e.target.value }))} required />
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="label" htmlFor="super-new">New password</label>
+                        <input id="super-new" className="field" type="password" autoComplete="new-password" value={pwdForm.next} onChange={e => setPwdForm(f => ({ ...f, next: e.target.value }))} required minLength={8} />
+                      </div>
+                      <div>
+                        <label className="label" htmlFor="super-confirm">Confirm password</label>
+                        <input id="super-confirm" className="field" type="password" autoComplete="new-password" value={pwdForm.confirm} onChange={e => setPwdForm(f => ({ ...f, confirm: e.target.value }))} required minLength={8} />
+                      </div>
+                    </div>
+                    <button type="submit" className="btn btn-primary" disabled={busy}>{busy && <Spinner className="h-4 w-4" />} Update password</button>
+                  </form>
+
+                  <form className="panel p-5 space-y-4 lg:col-span-2" onSubmit={createAdmin}>
+                    <div>
+                      <h2 className="font-display text-base font-semibold" style={{ color: '#F0F5FF' }}>Add another super admin</h2>
+                      <p className="mt-0.5 text-xs" style={{ color: '#8AA3C0' }}>Give a trusted person full platform access.</p>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <div>
+                        <label className="label" htmlFor="new-admin-email">Email</label>
+                        <input id="new-admin-email" className="field" type="email" value={newAdmin.email} onChange={e => setNewAdmin(a => ({ ...a, email: e.target.value }))} required />
+                      </div>
+                      <div>
+                        <label className="label" htmlFor="new-admin-name">Full name</label>
+                        <input id="new-admin-name" className="field" value={newAdmin.full_name} onChange={e => setNewAdmin(a => ({ ...a, full_name: e.target.value }))} required minLength={2} />
+                      </div>
+                      <div>
+                        <label className="label" htmlFor="new-admin-pass">Temporary password</label>
+                        <input id="new-admin-pass" className="field" type="password" autoComplete="new-password" value={newAdmin.password} onChange={e => setNewAdmin(a => ({ ...a, password: e.target.value }))} required minLength={8} />
+                      </div>
+                    </div>
+                    <button type="submit" className="btn btn-ghost" disabled={busy}>{busy && <Spinner className="h-4 w-4" />} Create super admin</button>
+                  </form>
+                </div>
+              </>
+            )}
+          </div>
+        </main>
+      </div>
 
       {/* Plan modal */}
       <Modal open={!!planModal} onClose={() => setPlanModal(null)} title={`Manage plan — ${planModal?.name}`} maxWidth="max-w-md">
