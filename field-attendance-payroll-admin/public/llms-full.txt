@@ -78,7 +78,7 @@ Modules:
 - Projects, daily tasks, work logs and alerts.
 
 Employee Android app:
-- Download: https://github.com/harsh-zeroshade/vefixx-crm/releases/download/v1.0.0/vefixx-employee.apk
+- Download: https://github.com/harsh-zeroshade/vefixx-crm/releases/download/v1.0.7/vefixx-employee.apk
 - iOS app: coming soon.
 - Features: selfie clock-in / out, geofence verification, live GPS tracking, daily tasks, monthly salary slips, profile and bank details, leave requests.
 - First login uses the login ID from the company administrator and requires a password change.

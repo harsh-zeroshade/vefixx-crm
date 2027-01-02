@@ -53,7 +53,7 @@ Corporate offices, healthcare, education, retail, manufacturing, hospitality, co
 - Leave management: casual, sick and earned leave with balances. Employees apply in the app; admins approve.
 - Geofence sites: set a radius for each site (50-500 m) on a map.
 - Projects, daily tasks and work logs.
-- Employee Android app: https://github.com/harsh-zeroshade/vefixx-crm/releases/download/v1.0.0/vefixx-employee.apk
+- Employee Android app: https://github.com/harsh-zeroshade/vefixx-crm/releases/download/v1.0.7/vefixx-employee.apk
 - Plans shown on the register page: Starter Free (up to 25 staff), Growth Rs 15/employee/month (up to 200 staff), Pro Rs 30/employee/month (unlimited). 14-day free trial, no credit card. Free forever for up to 25 employees.
 
 ## Frequently asked questions
